@@ -1,0 +1,109 @@
+/* PhysicsLab homepage colour system v1 — unified Academic Blue + Violet */
+body.student-home-clean{
+ --home-bg:#f7f9ff;--home-section:#f1f5ff;--home-card:#ffffff;--home-raised:#ffffff;--home-soft:#edf2ff;--home-violet-soft:#f3efff;
+ --home-ink:#13213d;--home-muted:#61708d;--home-line:#d9e3f3;--home-primary:#315fdf;--home-primary-deep:#2349bd;--home-violet:#7051cf;--home-cyan:#087f9c;--home-success:#17805f;--home-warm:#b76a0b;
+ --home-shadow:0 22px 60px rgba(31,58,118,.10);--home-shadow-sm:0 9px 28px rgba(31,58,118,.075);
+ --sh-blue:var(--home-primary);--sh-violet:var(--home-violet);--sh-cyan:var(--home-cyan);--sh-ink:var(--home-ink);--sh-muted:var(--home-muted);--sh-line:var(--home-line);--sh-card:var(--home-card);--sh-soft:var(--home-soft);
+ --bg-main:var(--home-bg);--bg-base:var(--home-bg);--card-bg:var(--home-card);--glass-bg:rgba(255,255,255,.91);--glass-border:var(--home-line);--text-main:var(--home-ink);--text-muted:var(--home-muted);--primary:var(--home-primary);
+ background:var(--home-bg)!important;color:var(--home-ink)!important;color-scheme:light;
+}
+body.student-home-clean.dark-mode{
+ --home-bg:#070c18;--home-section:#0a1120;--home-card:#101a2d;--home-raised:#14213a;--home-soft:#182641;--home-violet-soft:#1e1d3c;
+ --home-ink:#eef4ff;--home-muted:#9cacc6;--home-line:#293a56;--home-primary:#79a1ff;--home-primary-deep:#527be9;--home-violet:#b09cff;--home-cyan:#4bc3d6;--home-success:#55c59a;--home-warm:#f1b85b;
+ --home-shadow:0 25px 75px rgba(0,0,0,.40);--home-shadow-sm:0 10px 30px rgba(0,0,0,.25);
+ --sh-blue:var(--home-primary);--sh-violet:var(--home-violet);--sh-cyan:var(--home-cyan);--sh-ink:var(--home-ink);--sh-muted:var(--home-muted);--sh-line:var(--home-line);--sh-card:var(--home-card);--sh-soft:var(--home-soft);
+ --bg-main:var(--home-bg);--bg-base:var(--home-bg);--card-bg:var(--home-card);--glass-bg:rgba(16,26,45,.94);--glass-border:var(--home-line);--text-main:var(--home-ink);--text-muted:var(--home-muted);--primary:var(--home-primary);
+ background:var(--home-bg)!important;color:var(--home-ink)!important;color-scheme:dark;
+}
+body.student-home-clean:after{opacity:.16!important;background:radial-gradient(circle at 13% 9%,color-mix(in srgb,var(--home-primary) 13%,transparent),transparent 34%),radial-gradient(circle at 88% 20%,color-mix(in srgb,var(--home-violet) 10%,transparent),transparent 31%)!important}
+body.student-home-clean.dark-mode:after{opacity:.45!important}
+/* Navigation */
+body.student-home-clean header.app-nav{border:1px solid var(--home-line)!important;background:color-mix(in srgb,var(--home-card) 94%,transparent)!important;color:var(--home-ink)!important;box-shadow:0 14px 40px color-mix(in srgb,var(--home-primary) 10%,transparent)!important}
+body.student-home-clean header.app-nav:after{background:linear-gradient(90deg,transparent,var(--home-primary),var(--home-violet),transparent)!important;opacity:.78}
+body.student-home-clean .app-nav :is(a,button){color:var(--home-ink)}
+body.student-home-clean .app-nav .nav-links a:hover{color:var(--home-primary)!important;background:var(--home-soft)!important}
+body.student-home-clean :is(.theme-toggle,.plab-nav-btn,.student-stage-chip){border-color:var(--home-line)!important;background:var(--home-raised)!important;color:var(--home-primary)!important}
+body.student-home-clean #plabNavSheet{border-color:var(--home-line)!important;background:var(--home-card)!important;box-shadow:var(--home-shadow)!important}
+body.student-home-clean #plabNavSheet :is(a,button){border-color:var(--home-line)!important;background:var(--home-soft)!important;color:var(--home-ink)!important}
+/* Hero */
+body.student-home-clean .hero{background:radial-gradient(650px 330px at 17% 5%,color-mix(in srgb,var(--home-primary) 14%,transparent),transparent 68%),radial-gradient(620px 300px at 86% 20%,color-mix(in srgb,var(--home-violet) 12%,transparent),transparent 70%),linear-gradient(180deg,var(--home-bg),var(--home-section))!important;color:var(--home-ink)!important}
+body.student-home-clean .hero:before{background:linear-gradient(rgba(49,95,223,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(49,95,223,.035) 1px,transparent 1px)!important;background-size:44px 44px!important;opacity:.7}
+body.student-home-clean.dark-mode .hero:before{background:linear-gradient(rgba(121,161,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(121,161,255,.035) 1px,transparent 1px)!important;background-size:44px 44px!important}
+body.student-home-clean .hero .badge{border-color:color-mix(in srgb,var(--home-primary) 28%,var(--home-line))!important;background:color-mix(in srgb,var(--home-primary) 8%,var(--home-card))!important;color:var(--home-primary)!important;box-shadow:none!important}
+body.student-home-clean .hero h1{color:var(--home-ink)!important}.student-home-clean .text-gradient{background:linear-gradient(105deg,var(--home-primary-deep),var(--home-primary) 46%,var(--home-violet))!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+body.student-home-clean .hero p,body.student-home-clean .hero:after{color:var(--home-muted)!important}
+body.student-home-clean .btn.btn-primary{border-color:transparent!important;background:linear-gradient(130deg,var(--home-primary-deep),var(--home-primary),var(--home-violet))!important;color:#fff!important;box-shadow:0 13px 30px color-mix(in srgb,var(--home-primary) 25%,transparent)!important}
+/* Student workspace */
+body.student-home-clean .student-home{background:linear-gradient(180deg,var(--home-section),var(--home-bg))!important;color:var(--home-ink)!important}
+body.student-home-clean .student-home:before{background-image:linear-gradient(color-mix(in srgb,var(--home-primary) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--home-primary) 7%,transparent) 1px,transparent 1px)!important}
+body.student-home-clean :is(.student-search,.student-workspace-bar,.student-intent,.student-choice-panel,.student-link,.student-resume,.student-featured a){border-color:var(--home-line)!important;background:var(--home-card)!important;color:var(--home-ink)!important;box-shadow:var(--home-shadow-sm)!important}
+body.student-home-clean .student-search{background:var(--home-raised)!important}.student-home-clean .student-search input{color:var(--home-ink)!important}.student-home-clean .student-search input::placeholder{color:var(--home-muted)!important}
+body.student-home-clean .student-search button{background:linear-gradient(135deg,var(--home-primary-deep),var(--home-primary))!important;color:#fff!important}
+body.student-home-clean .student-search-results{border-color:var(--home-line)!important;background:var(--home-raised)!important;box-shadow:var(--home-shadow)!important}.student-home-clean .student-search-results a{color:var(--home-ink)!important}.student-home-clean .student-search-results a:hover{background:var(--home-soft)!important}
+body.student-home-clean .student-context{border-color:var(--home-line)!important;background:var(--home-card)!important}.student-home-clean .student-context button{border-color:transparent!important;background:transparent!important;color:var(--home-muted)!important}.student-home-clean .student-context button.on{border-color:color-mix(in srgb,var(--home-primary) 30%,var(--home-line))!important;background:var(--home-soft)!important;color:var(--home-primary)!important}
+body.student-home-clean .student-workspace-bar{background:linear-gradient(120deg,color-mix(in srgb,var(--home-primary) 6%,var(--home-card)),color-mix(in srgb,var(--home-violet) 5%,var(--home-card)))!important}
+body.student-home-clean .student-workspace-actions button{border-color:var(--home-line)!important;background:var(--home-raised)!important;color:var(--home-primary)!important}
+body.student-home-clean :is(.student-section-head h2,.student-intent b,.student-choice-top b,.student-link b,.student-featured b,.student-resume b){color:var(--home-ink)!important}
+body.student-home-clean :is(.student-section-head p,.student-intent small,.student-link small,.student-featured small,.student-resume small,.student-workspace-copy small,.student-workspace-actions>span){color:var(--home-muted)!important}
+body.student-home-clean :is(.student-intent i,.student-link,.student-featured a i){background:var(--home-soft)!important;color:var(--tone,var(--home-primary))!important}
+body.student-home-clean .student-intent:hover,body.student-home-clean .student-intent.on{background:color-mix(in srgb,var(--tone,var(--home-primary)) 5%,var(--home-card))!important}
+body.student-home-clean .student-choice-panel{background:var(--home-card)!important}.student-home-clean .student-link{box-shadow:none!important}.student-home-clean .student-resume a{background:var(--home-primary)!important;color:#fff!important}
+body.student-home-clean .student-home-foot :is(a,button){color:var(--home-muted)!important}.student-home-clean .student-home-foot :is(a,button):hover{color:var(--home-primary)!important}
+/* Inspiration section and reader */
+body.student-home-clean .physics-inspiration{background:linear-gradient(180deg,var(--home-bg),var(--home-section))!important;color:var(--home-ink)!important}
+body.student-home-clean .inspire-card{border-color:var(--home-line)!important;background:linear-gradient(135deg,var(--home-card),color-mix(in srgb,var(--home-violet) 4%,var(--home-card)))!important;box-shadow:var(--home-shadow)!important}
+body.student-home-clean .inspire-copy h2,body.student-home-clean .inspire-reflection p{color:var(--home-ink)!important}.student-home-clean .inspire-copy>p{color:var(--home-muted)!important}.student-home-clean .inspire-copy>span,.student-home-clean .inspire-kicker>span{color:var(--home-primary)!important}.student-home-clean .inspire-copy h3{color:var(--home-violet)!important}
+body.student-home-clean .inspire-reflection{border-color:var(--home-warm)!important;background:color-mix(in srgb,var(--home-warm) 8%,var(--home-card))!important}.student-home-clean .inspire-reflection small,.student-home-clean .inspire-reflection:before{color:var(--home-warm)!important}
+body.student-home-clean .inspire-actions a{border-color:var(--home-line)!important;background:var(--home-raised)!important;color:var(--home-primary)!important}.student-home-clean .inspire-actions a:first-child{border-color:var(--home-primary)!important;background:var(--home-primary)!important;color:#fff!important}
+body.student-home-clean .inspire-controls button{border-color:var(--home-line)!important;background:var(--home-raised)!important;color:var(--home-primary)!important}
+body.student-home-clean .inspire-reader article{border-color:var(--home-line)!important;background:var(--home-card)!important;color:var(--home-ink)!important}.student-home-clean .inspire-reader article>p{color:var(--home-muted)!important}.student-home-clean .inspire-reader blockquote{background:color-mix(in srgb,var(--home-warm) 8%,var(--home-card))!important}.student-home-clean .inspire-reader-source{border-color:var(--home-line)!important;background:var(--home-soft)!important}.student-home-clean .inspire-reader-source button{border-color:var(--home-line)!important;background:var(--home-raised)!important;color:var(--home-primary)!important}
+/* Revealed learning, laboratory, practice and SUBA sections */
+body.student-home-clean .student-revealed{background:var(--home-section)!important;color:var(--home-ink)!important}
+body.student-home-clean :is(.home-accordion,.card,.chapter-card,.interactive-card,.dojo-workspace,.dojo-panel,.dojo-canvas,.theater-container,.modal-content,.plab-modes,.plab-ai-entry,.plab-continue,.empty-state){border-color:var(--home-line)!important;background:var(--home-card)!important;color:var(--home-ink)!important;box-shadow:var(--home-shadow-sm)!important}
+body.student-home-clean :is(.home-acc-toggle,.chapter-card h3,.interactive-card h3,.dojo-workspace h2,.dojo-workspace h3,.plab-modes-t,.plab-ai-tx h3){color:var(--home-ink)!important}
+body.student-home-clean :is(.chapter-card p,.interactive-card p,.dojo-workspace p,.plab-modes-sub,.plab-ai-tx p,.plab-mode-info){color:var(--home-muted)!important}
+body.student-home-clean :is(.plab-mode-btn,.plab-chip,.pg-paper,.plab-sheet,.flashcard,.formula-card){border-color:var(--home-line)!important;background:var(--home-soft)!important;color:var(--home-ink)!important}
+body.student-home-clean :is(input,select,textarea){border-color:var(--home-line)!important;background:var(--home-raised)!important;color:var(--home-ink)!important}
+/* Modals, passes and stage selection */
+body.student-home-clean :is(.student-stage-card,.suba-pass-card){border-color:var(--home-line)!important;background:var(--home-card)!important;color:var(--home-ink)!important;box-shadow:var(--home-shadow)!important}.student-home-clean :is(.student-stage-card,.suba-pass-card) p{color:var(--home-muted)!important}.student-home-clean .student-stage-grid button{border-color:var(--home-line)!important;background:var(--home-soft)!important;color:var(--home-ink)!important}.student-home-clean .student-stage-grid button:hover,.student-home-clean .student-stage-grid button.on{border-color:var(--home-primary)!important;background:color-mix(in srgb,var(--home-primary) 10%,var(--home-card))!important;color:var(--home-primary)!important}.student-home-clean .suba-pass-price{border-color:var(--home-line)!important;background:var(--home-soft)!important}
+/* Footer and floating controls */
+body.student-home-clean footer{margin-top:0!important;border-color:var(--home-line)!important;background:var(--home-section)!important;color:var(--home-muted)!important}.student-home-clean footer :is(a,strong){color:var(--home-ink)!important}
+body.student-home-clean .plab-dock{border-color:var(--home-line)!important;background:color-mix(in srgb,var(--home-card) 95%,transparent)!important;box-shadow:var(--home-shadow)!important}.student-home-clean .plab-dock :is(button,a){color:var(--home-muted)!important}.student-home-clean .plab-dock :is(button,a):hover{background:var(--home-soft)!important;color:var(--home-primary)!important}
+body.student-home-clean .plab-progress>i{background:linear-gradient(90deg,var(--home-primary-deep),var(--home-primary),var(--home-violet))!important}
+@media(max-width:760px){body.student-home-clean header.app-nav{background:var(--home-card)!important}.student-home-clean .inspire-card{box-shadow:var(--home-shadow-sm)!important}}
+@media(prefers-reduced-motion:reduce){body.student-home-clean *{scroll-behavior:auto}}
+
+/* v2 · Explicit mode locks prevent mixed light/dark surfaces from legacy rules. */
+body.student-home-clean:not(.dark-mode){
+ --home-bg:#f7f9fd;--home-section:#eef3fb;--home-card:#ffffff;--home-raised:#ffffff;--home-soft:#eaf0fa;--home-violet-soft:#f2effc;
+ --home-ink:#15233b;--home-muted:#5f6f88;--home-line:#d3deee;--home-primary:#315fce;--home-primary-deep:#2449a7;--home-violet:#6d55b5;--home-cyan:#197e91;--home-warm:#a96609;
+ background:#f7f9fd!important;color:#15233b!important;color-scheme:light!important;
+}
+body.student-home-clean.dark-mode{
+ --home-bg:#070c16;--home-section:#0a1120;--home-card:#101a2b;--home-raised:#142139;--home-soft:#19263d;--home-violet-soft:#211f3b;
+ --home-ink:#f2f6ff;--home-muted:#a8b5ca;--home-line:#2a3a54;--home-primary:#82a8ff;--home-primary-deep:#587fe9;--home-violet:#b4a1ff;--home-cyan:#54c4d5;--home-warm:#f3bd64;
+ background:#070c16!important;color:#f2f6ff!important;color-scheme:dark!important;
+}
+/* Bright story treatment: white editorial card, clear ink, restrained colour. */
+body.student-home-clean:not(.dark-mode) .physics-inspiration{background:linear-gradient(180deg,#f7f9fd 0%,#eef3fb 100%)!important;color:#15233b!important}
+body.student-home-clean:not(.dark-mode) .physics-inspiration:before{background:radial-gradient(540px 260px at 8% 14%,rgba(49,95,206,.075),transparent 72%),radial-gradient(500px 250px at 92% 78%,rgba(109,85,181,.065),transparent 72%)!important}
+body.student-home-clean:not(.dark-mode) .inspire-kicker>span{color:#315fce!important}.student-home-clean:not(.dark-mode) .inspire-kicker>small{color:#73819a!important}
+body.student-home-clean:not(.dark-mode) .inspire-card{border-color:#cbd8ea!important;background:#ffffff!important;box-shadow:0 24px 65px rgba(37,64,112,.12)!important}
+body.student-home-clean:not(.dark-mode) .inspire-copy{background:linear-gradient(145deg,#ffffff 0%,#f8faff 100%)!important}
+body.student-home-clean:not(.dark-mode) .inspire-copy>span{color:#315fce!important}.student-home-clean:not(.dark-mode) .inspire-copy h2{color:#14223a!important}.student-home-clean:not(.dark-mode) .inspire-copy h3{color:#7058b7!important}.student-home-clean:not(.dark-mode) .inspire-copy>p{color:#596a84!important}
+body.student-home-clean:not(.dark-mode) .inspire-reflection{border-left-color:#d58a19!important;background:#fff8e9!important}.student-home-clean:not(.dark-mode) .inspire-reflection:before,.student-home-clean:not(.dark-mode) .inspire-reflection small{color:#a96306!important}.student-home-clean:not(.dark-mode) .inspire-reflection p{color:#5a482c!important}
+body.student-home-clean:not(.dark-mode) .inspire-actions a{border-color:#cbd8ea!important;background:#ffffff!important;color:#315fce!important}.student-home-clean:not(.dark-mode) .inspire-actions a:first-child{border-color:#315fce!important;background:#315fce!important;color:#ffffff!important}
+body.student-home-clean:not(.dark-mode) .inspire-controls button{border-color:#cbd8ea!important;background:#ffffff!important;color:#315fce!important;box-shadow:0 7px 18px rgba(37,64,112,.08)!important}
+/* Dark story treatment: one continuous deep surface with high-contrast type. */
+body.student-home-clean.dark-mode .physics-inspiration{background:linear-gradient(180deg,#070c16 0%,#0a1120 100%)!important;color:#f2f6ff!important}
+body.student-home-clean.dark-mode .physics-inspiration:before{background:radial-gradient(560px 280px at 9% 12%,rgba(130,168,255,.11),transparent 72%),radial-gradient(520px 280px at 92% 80%,rgba(180,161,255,.09),transparent 72%)!important}
+body.student-home-clean.dark-mode .inspire-kicker>span{color:#82a8ff!important}.student-home-clean.dark-mode .inspire-kicker>small{color:#8f9db4!important}
+body.student-home-clean.dark-mode .inspire-card{border-color:#2c4264!important;background:#101a2b!important;box-shadow:0 30px 80px rgba(0,0,0,.38)!important}
+body.student-home-clean.dark-mode .inspire-copy{background:linear-gradient(145deg,#101a2b 0%,#111d32 100%)!important}
+body.student-home-clean.dark-mode .inspire-copy>span{color:#82a8ff!important}.student-home-clean.dark-mode .inspire-copy h2{color:#f4f7ff!important;text-shadow:none!important}.student-home-clean.dark-mode .inspire-copy h3{color:#b4a1ff!important}.student-home-clean.dark-mode .inspire-copy>p{color:#aab7ca!important}
+body.student-home-clean.dark-mode .inspire-reflection{border-left-color:#f0ae45!important;background:#182238!important}.student-home-clean.dark-mode .inspire-reflection:before,.student-home-clean.dark-mode .inspire-reflection small{color:#f3bd64!important}.student-home-clean.dark-mode .inspire-reflection p{color:#d8e1f0!important}
+body.student-home-clean.dark-mode .inspire-actions a{border-color:#30435f!important;background:#142139!important;color:#dce7ff!important}.student-home-clean.dark-mode .inspire-actions a:first-child{border-color:#638ced!important;background:#638ced!important;color:#07101f!important}
+body.student-home-clean.dark-mode .inspire-controls button{border-color:#30435f!important;background:#142139!important;color:#dce7ff!important}
+/* The reader follows the same explicit mode instead of inherited legacy colours. */
+body.student-home-clean:not(.dark-mode) .inspire-reader article{border-color:#cbd8ea!important;background:#ffffff!important;color:#15233b!important}.student-home-clean:not(.dark-mode) .inspire-reader article>p{color:#596a84!important}.student-home-clean:not(.dark-mode) .inspire-reader-source{background:#eef3fb!important;border-color:#d3deee!important}
+body.student-home-clean.dark-mode .inspire-reader article{border-color:#2a3a54!important;background:#101a2b!important;color:#f2f6ff!important}.student-home-clean.dark-mode .inspire-reader article>p{color:#a8b5ca!important}.student-home-clean.dark-mode .inspire-reader-source{background:#19263d!important;border-color:#2a3a54!important}.student-home-clean.dark-mode .inspire-reader-source p{color:#a8b5ca!important}

@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<script data-cfasync="false">window.__PLAB_BUILD = "v9.43"; window.__plabRenderErrors = 0;
+try {
+    if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); return this; };
+    }
+    if (window.Path2D && !Path2D.prototype.roundRect) {
+        Path2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+    }
+    if (!window.Path2D) {
+        window.Path2D = function PlabPath() {};
+        window.Path2D.prototype.moveTo = function () {}; window.Path2D.prototype.lineTo = function () {};
+        window.Path2D.prototype.arc = function () {}; window.Path2D.prototype.rect = function () {};
+        window.Path2D.prototype.closePath = function () {}; window.Path2D.prototype.bezierCurveTo = function () {};
+        window.Path2D.prototype.quadraticCurveTo = function () {};
+    }
+} catch (e) {}
+window.addEventListener('error', function (e) {
+    setTimeout(function () {
+        var s = document.getElementById('plabBootStrip');
+        if (s && !/CORE LIVE/.test(s.textContent)) {
+            s.dataset.err = '1';
+            s.style.color = '#F87171'; s.style.borderColor = 'rgba(248,113,113,0.65)';
+            s.textContent = '✖ ERROR: ' + String(e.message || 'unknown').slice(0, 90) + ' @ line ' + (e.lineno || '?') + ' · build ' + (window.__PLAB_BUILD || 'unknown');
+        }
+    }, 0);
+}, true);</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style id="plab-mobile">
+/* v9.60 - mobile comfort + smoothness: no sideways scroll, no iOS zoom, scrollable tables,
+   canvases scale to the screen, lighter shadows on phones */
+html, body { max-width: 100%; overflow-x: hidden; }
+canvas { max-width: 100%; height: auto; }
+img, svg { max-width: 100%; height: auto; }
+@media (max-width: 760px) {
+    input[type="text"], input[type="number"], input[type="range"], select, textarea, button { font-size: 16px; max-width: 100%; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.3rem; }
+    table { display: block; max-width: 100%; overflow-x: auto; }
+    pre { max-width: 100%; overflow-x: auto; }
+    .plabFormulas { flex-wrap: wrap; gap: 6px; }
+    .plabFormulas .pf-chip { font-size: 0.64rem; padding: 5px 10px; }
+    .plabHelpCard { width: min(92vw, 340px); max-height: 78vh; overflow-y: auto; }
+    .card, .panel { box-shadow: 0 6px 16px rgba(2, 6, 23, 0.12) !important; }
+    * { scrollbar-width: thin; }
+}
+</style>
+
+    <title>Photoelectric Effect Laboratory | PhysicsLab</title>
+    
+    <!-- Fonts -->
+    <!-- FontAwesome -->
+    <!-- Chart.js -->
+
+    <style>
+        /* --- CORE DESIGN SYSTEM --- */
+        :root {
+            --bg-base: #020617;
+            --bg-panel: rgba(15, 23, 42, 0.85);
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(0, 229, 255, 0.25);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --cyan: #38c6d9;
+            --amber: #f4b860;
+            --magenta: #a78bfa; 
+            --green: #63c79b; /* For DG Mode */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        
+        body { 
+            background: var(--bg-base); 
+            background-image: 
+                radial-gradient(rgba(0, 229, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 30px 30px, 90px 90px, 90px 90px;
+            width: 100vw; height: 100vh; overflow: hidden; 
+            font-family: 'Inter', sans-serif; color: var(--text-main);
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 310px 1fr 420px;
+            grid-template-rows: 64px 1fr;
+            width: 100vw; height: 100vh;
+            gap: 12px;
+            padding: 12px;
+        }
+
+        /* --- HEADER & SWITCHER --- */
+        .navbar {
+            grid-column: 1 / 4; grid-row: 1;
+            background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color); border-radius: 12px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+        
+        .brand {
+            font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900; 
+            color: var(--cyan); letter-spacing: 1.5px;
+            display: flex; align-items: center; gap: 12px; text-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+        }
+
+        .mode-switcher {
+            display: flex; background: rgba(0,0,0,0.6); border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); overflow: hidden;
+        }
+        .mode-btn {
+            padding: 8px 20px; background: transparent; border: none; color: var(--text-muted); font-family: 'Orbitron', sans-serif; 
+            font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.3s; text-transform: uppercase;
+        }
+        .mode-btn.active { background: var(--cyan); color: #000; box-shadow: 0 0 15px rgba(0,229,255,0.5); }
+        .mode-btn:hover:not(.active) { background: rgba(255,255,255,0.1); color: #fff; }
+
+        .btn-action {
+            background: rgba(0, 229, 255, 0.08); border: 1px solid var(--cyan); color: var(--cyan);
+            padding: 8px 16px; border-radius: 8px; font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700;
+            cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px; text-transform: uppercase;
+        }
+        .btn-action:hover { background: var(--cyan); color: #000; box-shadow: 0 0 15px var(--cyan); transform: translateY(-1px); }
+
+        /* --- PANELS --- */
+        .panel {
+            background: var(--bg-panel); backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color); border-radius: 12px;
+            display: flex; flex-direction: column; overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        
+        .panel-header {
+            padding: 13px 18px; background: rgba(0,0,0,0.35); border-bottom: 1px solid var(--border-color);
+            font-family: 'Orbitron', sans-serif; font-size: 11.5px; font-weight: 700; color: var(--cyan);
+            letter-spacing: 1px; display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .panel-content { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; height: 100%; }
+        .panel-content::-webkit-scrollbar { width: 5px; }
+        .panel-content::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.3); border-radius: 3px; }
+
+        /* --- CONTROLS & CHECKBOXES --- */
+        .control-box { background: var(--bg-card); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); }
+        .slider-header { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; }
+        .val-badge { background: rgba(0,0,0,0.6); color: var(--cyan); font-family: 'JetBrains Mono', monospace; padding: 2px 8px; border-radius: 4px; font-size: 11px; border: 1px solid rgba(0,229,255,0.3); }
+        
+        input[type="range"] { -webkit-appearance: none; width: 100%; height: 5px; background: rgba(255,255,255,0.12); border-radius: 3px; outline: none; margin-bottom: 6px; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--cyan); cursor: pointer; box-shadow: 0 0 10px var(--cyan); border: 2px solid #000; }
+        
+        select.dropdown { width: 100%; background: #0f172a; border: 1px solid var(--border-color); color: var(--text-main); padding: 9px; border-radius: 6px; outline: none; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; }
+        .spectrum-bar { height: 6px; width: 100%; background: linear-gradient(to right, #4b0082, #0000ff, #00ff00, #ffff00, #ff7f00, #ff0000, #8b0000); border-radius: 4px; margin-top: 4px; opacity: 0.85; }
+
+        .checkbox-container { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-main); font-weight: 500; cursor: pointer; margin-bottom: 8px; }
+        .checkbox-container input { cursor: pointer; accent-color: var(--cyan); width: 14px; height: 14px; }
+
+        /* --- CENTER WORKSPACE --- */
+        .workspace { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); background: #010308; box-shadow: inset 0 0 50px rgba(0,0,0,0.9); width: 100%; height: 100%; min-height: 400px; }
+        canvas#simCanvas { display: block; width: 100%; height: 100%; outline: none; position: absolute; top: 0; left: 0; }
+        
+        .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: 'Orbitron', sans-serif; font-size: 3vw; font-weight: 900; text-align: center; color: rgba(255, 255, 255, 0.02); pointer-events: none; z-index: 0; line-height: 1.2; }
+
+        /* --- TELEMETRY, TABS & DATA TABLE --- */
+        .telemetry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .data-box { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.06); padding: 10px; border-radius: 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+        .data-box .label { font-size: 8.5px; color: var(--text-muted); font-family: 'Orbitron', sans-serif; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; }
+        .data-box .value { font-size: 15px; font-weight: 700; color: var(--cyan); font-family: 'JetBrains Mono', monospace; text-shadow: 0 0 10px rgba(0,229,255,0.3); }
+        .data-box.highlight { border-color: rgba(244, 184, 96, 0.4); background: rgba(244, 184, 96, 0.06); }
+        .data-box.highlight .value { color: var(--amber); text-shadow: 0 0 10px rgba(244, 184, 96, 0.4); }
+
+        .tab-bar { display: flex; gap: 4px; margin-top: 4px; }
+        .tab-btn { flex: 1; padding: 8px 4px; background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: var(--text-muted); font-family: 'Orbitron', sans-serif; font-size: 9px; font-weight: 700; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+        .tab-btn.active { background: rgba(0, 229, 255, 0.1); color: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 12px rgba(0, 229, 255, 0.2); }
+        .tab-btn:hover:not(.active) { background: rgba(255,255,255,0.05); color: #fff; }
+
+        /* --- REPLACE .tab-content WITH THIS --- */
+        .tab-content { display: none !important; flex-direction: column; flex-grow: 1; background: var(--bg-card); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 12px; position: relative; }
+        .tab-content.active { display: flex !important; }
+
+        /* --- ADD THESE NEW MODE CLASSES DIRECTLY BELOW IT --- */
+        .pe-only { display: block; }
+        .dg-only { display: none; }
+        .telemetry-grid.pe-only { display: grid; }
+        .telemetry-grid.dg-only { display: none; }
+        .tab-bar.pe-only { display: flex; }
+        .tab-bar.dg-only { display: none; }
+        
+        body.dg-mode .pe-only { display: none !important; }
+        body.dg-mode .dg-only { display: block; }
+        body.dg-mode .telemetry-grid.dg-only { display: grid; }
+        body.dg-mode .tab-bar.dg-only { display: flex; }
+        .chart-container { position: relative; flex-grow: 1; width: 100%; min-height: 200px; }
+        
+        .btn-micro { position: absolute; top: 12px; right: 12px; z-index: 10; background: rgba(255,0,127,0.12); border: 1px solid var(--magenta); color: var(--magenta); font-size: 10px; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-family: 'Inter', sans-serif; font-weight: bold; transition: 0.2s; }
+        .btn-micro:hover { background: var(--magenta); color: #fff; box-shadow: 0 0 10px var(--magenta); }
+
+        /* Data Table Styling */
+        .data-table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 9px; margin-top: 8px;}
+        .data-table th { position: sticky; top: 0; background: #0f172a; color: var(--cyan); padding: 8px 4px; font-family: 'Orbitron', sans-serif; border: 1px solid rgba(255,255,255,0.1); }
+        .data-table td { padding: 6px 4px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
+    </style>
+<style id="plab-sim-skin">
+#plabSimBar { position:fixed; top:0; left:0; right:0; height:4px; z-index:2147483000; pointer-events:none; background:linear-gradient(90deg,#7C3AED 0 33.4%,#06B6D4 33.4% 66.7%,#F59E0B 66.7% 100%); box-shadow:0 1px 6px rgba(0,0,0,0.35); }
+#plabSimToast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:2147483000; background:rgba(2,6,23,0.88); color:#F8FAFC; border:1px solid rgba(0,229,255,0.4); font:700 12px/1 Inter,system-ui,sans-serif; padding:9px 16px; border-radius:99px; pointer-events:none; opacity:0; transition:opacity .5s; box-shadow:0 8px 24px rgba(0,0,0,0.4); max-width:86vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#plabSimToast.on { opacity:1; }
+#plabSimFs { position:fixed; right:12px; bottom:12px; z-index:2147483000; width:40px; height:40px; border-radius:50%; border:1px solid rgba(0,229,255,0.45); background:rgba(2,6,23,0.85); color:#00E5FF; font-size:16px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimFs:hover { transform:scale(1.1); }
+::-webkit-scrollbar { width:9px; height:9px; }
+::-webkit-scrollbar-thumb { background:rgba(0,229,255,0.35); border-radius:99px; }
+:focus-visible { outline:2px solid #00E5FF; outline-offset:2px; }
+</style>
+<script data-cfasync="false" id="plab-sim-skin-2">
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var b = document.createElement('div'); b.id = 'plabSimBar'; document.body.appendChild(b);
+        var tt = String(document.title || 'PhysicsLab Simulation');
+        if (tt.length > 48) tt = tt.slice(0, 46) + '…';
+        var t = document.createElement('div'); t.id = 'plabSimToast'; t.textContent = '⚡ ' + tt + ' · PhysicsLab Simulations'; document.body.appendChild(t);
+        requestAnimationFrame(function () { t.classList.add('on'); });
+        setTimeout(function () { t.classList.remove('on'); }, 3800);
+        var f = document.createElement('button'); f.id = 'plabSimFs'; f.type = 'button'; f.title = 'Fullscreen'; f.innerHTML = '\u26F6';
+        f.addEventListener('click', function () {
+            var el = document.documentElement;
+            if (document.fullscreenElement) { document.exitFullscreen(); return; }
+            if (el.requestFullscreen) el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        });
+        document.body.appendChild(f);
+    });
+})();
+</script>
+<style id="plab-sim-kit">
+#plabSimHome { position:fixed; left:12px; bottom:12px; z-index:2147483000; display:inline-flex; align-items:center; gap:7px; padding:9px 14px; border-radius:99px; border:1px solid rgba(0,229,255,0.45); background:rgba(2,6,23,0.85); color:#00E5FF; font:800 12px/1 Inter,system-ui,sans-serif; text-decoration:none; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimHome:hover { transform:scale(1.06); }
+#plabSimHelp { position:fixed; right:12px; bottom:60px; z-index:2147483000; width:40px; height:40px; border-radius:50%; border:1px solid rgba(244,184,96,0.55); background:rgba(2,6,23,0.85); color:#FFC107; font-size:17px; font-weight:900; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimHelp:hover { transform:scale(1.1); }
+#plabHelpOv { position:fixed; inset:0; z-index:2147483600; display:none; align-items:center; justify-content:center; background:rgba(2,6,23,0.78); backdrop-filter:blur(6px); }
+#plabHelpOv.on { display:flex; }
+.plabHelpCard { width:min(430px, 90vw); background:linear-gradient(160deg,#0F172A,#0B1226); border:1px solid rgba(0,229,255,0.35); border-radius:18px; padding:22px 22px 18px; color:#F8FAFC; font-family:Inter,system-ui,sans-serif; box-shadow:0 30px 80px rgba(0,0,0,0.6); }
+.plabHelpCard h3 { margin:0 0 4px; font-size:1.02rem; }
+.plabHelpCard .ph-tag { font-size:0.6rem; font-weight:800; letter-spacing:1.4px; color:#06B6D4; text-transform:uppercase; }
+.plabHelpCard ul { margin:12px 0 18px; padding-left:2px; list-style:none; }
+.plabHelpCard li { font-size:0.84rem; line-height:1.55; color:#CBD5E1; margin-bottom:9px; padding-left:24px; position:relative; }
+.plabHelpCard li::before { content:'\2192'; position:absolute; left:2px; color:#22D3EE; font-weight:900; }
+.plabHelpCard button { width:100%; border:none; border-radius:11px; padding:12px; background:linear-gradient(135deg,#06B6D4,#7C3AED); color:#fff; font:800 0.88rem Inter,system-ui,sans-serif; cursor:pointer; }
+input[type="range"] { accent-color:#00E5FF; }
+input[type="checkbox"] { accent-color:#00E5FF; }
+select { cursor:pointer; }
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%87%AE%F0%9F%87%B3%3C/text%3E%3C/svg%3E">
+<script data-cfasync="false" id="plab-sim-kit-2">
+(function () {
+    var TITLE = 'Photoelectric Effect Laboratory', HELP = ['Choose a metal, then tune the light’s wavelength and intensity.','Photons hit the plate — below the threshold frequency NOTHING is emitted, however bright.','Read the I–V curve and stopping potential; check Einstein’s equation against your data.'];
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var home = document.createElement('a');
+        home.id = 'plabSimHome'; home.href = '../index.html#student-home';
+        home.innerHTML = '\u2190 PhysicsLab';
+        document.body.appendChild(home);
+        var hb = document.createElement('button');
+        hb.id = 'plabSimHelp'; hb.type = 'button'; hb.title = 'How to use this lab'; hb.textContent = '?';
+        document.body.appendChild(hb);
+        var ov = document.createElement('div'); ov.id = 'plabHelpOv';
+        var lis = '';
+        for (var i = 0; i < HELP.length; i++) lis += '\u003Cli\u003E' + HELP[i] + '\u003C/li\u003E';
+        ov.innerHTML = '\u003Cdiv class="plabHelpCard"\u003E\u003Cdiv class="ph-tag"\u003EPhysicsLab Simulation\u003C/div\u003E\u003Ch3\u003E' + TITLE + '\u003C/h3\u003E\u003Cul\u003E' + lis + '\u003C/ul\u003E\u003Cbutton id="plabHelpOk" type="button"\u003EGot it \u2014 let me experiment\u003C/button\u003E\u003C/div\u003E';
+        document.body.appendChild(ov);
+        var key = 'plab-help-seen';
+        var seen = true;
+        try { seen = localStorage.getItem(key) === '1'; } catch (e) { seen = true; }
+        function show() { ov.classList.add('on'); setTimeout(function () { ov.classList.remove('on'); }, 15000); }
+        function hide() { ov.classList.remove('on'); try { localStorage.setItem(key, '1'); } catch (e2) {} }
+        if (!seen) setTimeout(show, 900);
+        ov.addEventListener('click', function (e) { if (e.target === ov) hide(); });
+        hb.addEventListener('click', show);
+        ov.addEventListener('click', function (e) { if (e.target === ov) hide(); });
+        document.getElementById('plabHelpOk').addEventListener('click', hide);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    });
+})();
+</script>
+<style id="plab-sim-kit-mq">
+@media (max-width:760px) {
+    #plabSimHome { padding:8px 11px; font-size:11px; opacity:0.55; }
+    #plabSimHelp, #plabSimFs { width:34px; height:34px; font-size:14px; opacity:0.55; }
+    #plabSimHome:hover, #plabSimHelp:hover, #plabSimFs:hover,
+    #plabSimHome:active, #plabSimHelp:active, #plabSimFs:active { opacity:1; transform:none; }
+}
+</style>
+<style id="plab-sim-kit2">
+#plabSimHome { left:auto !important; right:12px !important; bottom:108px !important; opacity:0.5; }
+#plabSimHelp { opacity:0.5; }
+#plabSimFs { opacity:0.5; }
+#plabSimHome.plab-dim, #plabSimHelp.plab-dim, #plabSimFs.plab-dim { opacity:0.22; }
+#plabSimHome:hover, #plabSimHelp:hover, #plabSimFs:hover,
+#plabSimHome:active, #plabSimHelp:active, #plabSimFs:active { opacity:1 !important; }
+@media (max-width:760px) { #plabSimHome { bottom:98px !important; } }
+</style>
+<script data-cfasync="false" id="plab-sim-kit2-2">
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var els = [document.getElementById('plabSimHome'), document.getElementById('plabSimHelp'), document.getElementById('plabSimFs')].filter(Boolean);
+        if (!els.length) return;
+        var t = null;
+        function dim() { els.forEach(function (e) { e.classList.add('plab-dim'); }); }
+        function wake() {
+            els.forEach(function (e) { e.classList.remove('plab-dim'); });
+            if (t) clearTimeout(t);
+            t = setTimeout(dim, 6000);
+        }
+        wake();
+        ['mousemove', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) { window.addEventListener(ev, wake, { passive: true }); });
+    });
+})();
+</script>
+<script data-cfasync="false" id="plab-chart-fallback">
+    /* v9.18: Chart.js CDN is loaded ASYNC (never blocks boot); a self-drawing
+       subset polyfill takes over instantly when the CDN is blocked/hanging. */
+    (function () {
+        function tickLabel(scale, v) {
+            try { if (scale.ticks && typeof scale.ticks.callback === 'function') return scale.ticks.callback(v); } catch (e) {}
+            return (v === 0 ? '0' : '' + v);
+        }
+        function gridStyle(cfg, val) {
+            var out = { color: 'rgba(255,255,255,0.07)', width: 1 };
+            try {
+                var c = { tick: { value: val } };
+                if (cfg && typeof cfg.color === 'function') out.color = cfg.color(c) || out.color;
+                else if (cfg && typeof cfg.color === 'string') out.color = cfg.color;
+                if (cfg && typeof cfg.lineWidth === 'function') out.width = cfg.lineWidth(c) || 1;
+                else if (cfg && typeof cfg.lineWidth === 'number') out.width = cfg.lineWidth;
+            } catch (e) {}
+            return out;
+        }
+        function MiniChart(canvas, config) {
+            var self = this;
+            MiniChart.instances = MiniChart.instances || [];
+            MiniChart.instances.push(this);
+            this.canvas = canvas;
+            this.config = config || {};
+            this.data = this.config.data || { datasets: [] };
+            if (!this.data.datasets) this.data.datasets = [];
+            this.options = this.config.options || {};
+            this.plugins = this.config.plugins || [];
+            this.dead = false;
+            var px = this.options.scales && this.options.scales.x || {};
+            var py = this.options.scales && this.options.scales.y || {};
+            function mkScale(o) {
+                return {
+                    min: typeof o.min === 'number' ? o.min : 0,
+                    max: typeof o.max === 'number' ? o.max : 1,
+                    ticks: o.ticks || {}, title: o.title || {}, grid: o.grid || {},
+                    t0: 0, t1: 0,
+                    getPixelForValue: function (v) {
+                        if (this.max === this.min) return (this.t0 + this.t1) / 2;
+                        return this.t0 + (v - this.min) / (this.max - this.min) * (this.t1 - this.t0);
+                    }
+                };
+            }
+            this.scales = { x: mkScale(px), y: mkScale(py) };
+            this.chartArea = { left: 46, top: 14, right: 286, bottom: 118 };
+            this.width = 300; this.height = 150;
+            this.ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+            this.hook = function (name) {
+                var plugs = self.plugins, opts = (self.options.plugins || {});
+                for (var i = 0; i < plugs.length; i++) {
+                    var p = plugs[i];
+                    if (p && typeof p[name] === 'function') {
+                        try { p[name](self, {}, opts[p.id] || {}); } catch (e) {}
+                    }
+                }
+            };
+            this.measure = function () {
+                var w = 300, hgt = 150;
+                try {
+                    w = (canvas.clientWidth && canvas.clientWidth > 40) ? canvas.clientWidth : (canvas.width || 300);
+                    hgt = (canvas.clientHeight && canvas.clientHeight > 40) ? canvas.clientHeight : (canvas.height || 150);
+                } catch (e) {}
+                w = Math.max(220, Math.round(w)); hgt = Math.max(220, Math.round(hgt));
+                if (canvas.width !== w) canvas.width = w;
+                if (canvas.height !== hgt) canvas.height = hgt;
+                self.width = w; self.height = hgt;
+                var L = 52, R = 18, T = 24, B = 46;
+                if (self.scales.x.title && self.scales.x.title.display) B += 16;
+                self.chartArea = { left: L, top: T, right: Math.max(L + 20, w - R), bottom: Math.max(T + 20, hgt - B) };
+                self.scales.x.t0 = self.chartArea.left; self.scales.x.t1 = self.chartArea.right;
+                self.scales.y.t0 = self.chartArea.bottom; self.scales.y.t1 = self.chartArea.top;
+            };
+            this.draw = function () {
+                if (self.dead) return;
+                self.measure();
+                var c = self.ctx;
+                if (!c) return;
+                var W = self.width, H = self.height, A = self.chartArea;
+                try {
+                    c.clearRect(0, 0, W, H);
+                    self.hook('beforeDraw');
+                    var fs = '10px Inter, sans-serif';
+                    // grid + tick labels
+                    function grid1(sc, horiz) {
+                        var step = (sc.ticks && sc.ticks.stepSize) || ((sc.max - sc.min) / 5) || 1;
+                        for (var v = sc.min; v <= sc.max + 1e-9; v += step) {
+                            var g = gridStyle(sc.grid, v);
+                            c.strokeStyle = g.color; c.lineWidth = g.width;
+                            c.beginPath();
+                            var p = sc.getPixelForValue(v);
+                            if (horiz) { c.moveTo(p, A.top); c.lineTo(p, A.bottom); }
+                            else { c.moveTo(A.left, p); c.lineTo(A.right, p); }
+                            c.stroke();
+                            c.fillStyle = '#94a3b8'; c.font = fs; c.textAlign = 'center'; c.textBaseline = 'top';
+                            if (horiz) c.fillText(tickLabel(sc, v), p, A.bottom + 5);
+                            else { c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(tickLabel(sc, v), A.left - 6, p); }
+                        }
+                        // zero axes darker
+                        c.strokeStyle = '#475569'; c.lineWidth = 1.5;
+                        c.beginPath();
+                        var zx = sc.getPixelForValue(0);
+                        if (horiz && zx >= A.left && zx <= A.right) { c.moveTo(zx, A.top); c.lineTo(zx, A.bottom); }
+                        if (!horiz && zx >= A.top && zx <= A.bottom) { c.moveTo(A.left, zx); c.lineTo(A.right, zx); }
+                        c.stroke();
+                    }
+                    grid1(self.scales.x, true);
+                    grid1(self.scales.y, false);
+                    // axis titles
+                    c.fillStyle = '#94a3b8'; c.font = '11px Inter, sans-serif';
+                    if (self.scales.x.title && self.scales.x.title.display) {
+                        c.textAlign = 'center'; c.textBaseline = 'bottom';
+                        c.fillText(self.scales.x.title.text, (A.left + A.right) / 2, H - 4);
+                    }
+                    if (self.scales.y.title && self.scales.y.title.display) {
+                        c.save(); c.translate(12, (A.top + A.bottom) / 2); c.rotate(-Math.PI / 2);
+                        c.textAlign = 'center'; c.textBaseline = 'top';
+                        c.fillText(self.scales.y.title.text, 0, 0); c.restore();
+                    }
+                    // datasets
+                    function pt(ds, d) { return { x: self.scales.x.getPixelForValue(d && typeof d.x === 'number' ? d.x : 0), y: self.scales.y.getPixelForValue(d && typeof d.y === 'number' ? d.y : 0) }; }
+                    self.data.datasets.forEach(function (ds) {
+                        if (!ds || !ds.data || !ds.data.length) return;
+                        var pts = ds.data.map(function (d) { return pt(ds, d); });
+                        if (ds.type !== 'scatter' && pts.length > 1) {
+                            c.save();
+                            c.lineWidth = ds.borderWidth || 2;
+                            c.lineJoin = 'round';
+                            for (var i = 0; i < pts.length - 1; i++) {
+                                var seg = { p0: { parsed: ds.data[i] }, p1: { parsed: ds.data[i + 1] } };
+                                var col = ds.borderColor || '#38bdf8', dash = undefined;
+                                try {
+                                    if (ds.segment && typeof ds.segment.borderColor === 'function') col = ds.segment.borderColor(seg) || col;
+                                    if (ds.segment && typeof ds.segment.borderDash === 'function') dash = ds.segment.borderDash(seg);
+                                } catch (e) {}
+                                c.strokeStyle = col;
+                                c.setLineDash(dash || []);
+                                c.beginPath();
+                                c.moveTo(pts[i].x, pts[i].y);
+                                c.lineTo(pts[i + 1].x, pts[i + 1].y);
+                                c.stroke();
+                            }
+                            c.setLineDash([]); c.restore();
+                        }
+                        var r = ds.pointRadius;
+                        if (r && r > 0) {
+                            c.save();
+                            pts.forEach(function (p) {
+                                c.beginPath(); c.arc(p.x, p.y, r, 0, 6.2832);
+                                c.fillStyle = ds.backgroundColor || '#fff'; c.fill();
+                                if (ds.borderColor) { c.strokeStyle = ds.borderColor; c.lineWidth = ds.borderWidth || 1; c.stroke(); }
+                            });
+                            c.restore();
+                        }
+                    });
+                    self.hook('beforeDatasetsDraw');
+                    self.hook('afterDatasetsDraw');
+                    self.hook('afterDraw');
+                } catch (e) {}
+            };
+            this.update = function () { this.draw(); };
+            this.resize = function () { this.draw(); };
+            this.destroy = function () {
+                this.dead = true;
+                try { var c = this.canvas.getContext('2d'); if (c) c.clearRect(0, 0, this.canvas.width, this.canvas.height); } catch (e) {}
+            };
+            this.draw();
+        }
+        if (typeof window.Chart === 'undefined' || !window.Chart.version) {
+            MiniChart.version = 'plab-1.0';
+            MiniChart.defaults = { color: '#94a3b8', font: { family: "'Inter', sans-serif" } };
+            MiniChart.register = function () {};
+            window.Chart = MiniChart;
+            var chartResizeTimer;
+            window.addEventListener('resize', function(){
+                clearTimeout(chartResizeTimer);
+                chartResizeTimer=setTimeout(function(){(MiniChart.instances||[]).forEach(function(chart){if(chart&&!chart.dead)chart.resize()})},80);
+            });
+        }
+    })();
+</script>
+<style id="plab-sim-theme">/* v9.26 unified theme: matches main page (tricolour + Inter) */
+html { scrollbar-color: #334155 #0B1226; scrollbar-width: thin; }
+body { font-family: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif !important; }
+h1, h2, h3 { font-family: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif !important; letter-spacing: 0.4px; }
+body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 2147483647; background: linear-gradient(90deg, #7C3AED 0 33%, #06B6D4 33% 66%, #F59E0B 66% 100%); pointer-events: none; }
+input[type="range"] { accent-color: #06B6D4; }
+input[type="checkbox"] { accent-color: #7C3AED; }
+::selection { background: rgba(255, 153, 51, 0.35); }
+#plabSimHome, #plabSimHelp { border-color: rgba(255, 153, 51, 0.45) !important; color: #67E8F9 !important; }
+</style>
+<style id="plab-canvas-beauty">/* v9.30 canvas + control glow */
+canvas { border-radius: 10px; box-shadow: 0 16px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(148,163,184,0.10); }
+input[type="range"]::-webkit-slider-thumb { box-shadow: 0 0 10px rgba(6,182,212,0.55); }
+input[type="range"]::-moz-range-thumb { box-shadow: 0 0 10px rgba(6,182,212,0.55); }
+</style>
+<style id="plab-labprem">
+    .plabTopBar { width:min(1020px,96vw); margin:10px auto 0; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .plabHome { font:700 0.72rem Inter,system-ui,sans-serif; color:#0B1226; background:linear-gradient(135deg,#06B6D4,#F8FAFC,#7C3AED); padding:6px 14px; border-radius:999px; text-decoration:none; box-shadow:0 2px 10px rgba(6,182,212,0.25); }
+    .plabHome:hover { filter:brightness(1.08); }
+    .plabChapter { font:600 0.68rem 'Space Mono',monospace; color:#7DD3FC; border:1px solid rgba(56,189,248,0.4); background:rgba(34,211,238,0.08); padding:5px 12px; border-radius:999px; letter-spacing:1px; text-align:right; }
+    .plabFormulas { width:min(1020px,96vw); margin:16px auto 0; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+    .plabFormulas .pf-t { color:#7DD3FC; letter-spacing:2.5px; font:700 0.62rem Inter,system-ui,sans-serif; width:100%; text-align:center; margin-bottom:2px; }
+    .plabFormulas .pf-chip { font:600 0.72rem 'Space Mono',monospace; color:#67E8F9; background:rgba(15,23,42,0.78); border:1px solid rgba(6,182,212,0.35); border-radius:999px; padding:6px 13px; }
+    .plabFoot { width:min(1020px,96vw); margin:20px auto 24px; border-top:3px solid; border-image:linear-gradient(90deg,#7C3AED,#06B6D4,#F59E0B) 1; padding-top:12px; text-align:center; font:600 0.75rem/1.8 Inter,system-ui,sans-serif; color:#94A3B8; }
+    .plabFoot a { color:#4ADE80; text-decoration:none; font-weight:700; }
+    .plabFoot b { color:#E2E8F0; }
+    @media (max-width:760px) { .plabChapter { font-size:0.58rem; padding:4px 9px; } .plabFormulas .pf-chip { font-size:0.64rem; padding:5px 10px; } }
+</style>
+<link rel="stylesheet" href="../plab-redesign.css?v=304">
+<link rel="stylesheet" href="../simulation-lab.css?v=304">
+<link rel="stylesheet" href="lab-clean.css?v=414">
+<link rel="stylesheet" href="../assets/photoelectric-clean.css?v=467">
+</head>
+<body>
+<div class="plabTopBar"><a class="plabHome" href="../index.html#student-home">⌂ All Labs</a><span class="plabChapter">XII · DUAL NATURE</span></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="navbar">
+            <div class="brand">⚛ PHOTOELECTRIC EFFECT</div>
+            
+            <div class="mode-switcher">
+                <button class="mode-btn active" id="btn-mode-pe" onclick="setMode('pe')">Photoelectric</button>
+                <button class="mode-btn" id="btn-mode-dg" onclick="setMode('dg')">Davisson-Germer</button>
+            </div>
+
+            <div style="display:flex; gap: 12px;">
+                <button class="layout-toggle" id="toggleControls" type="button" aria-pressed="false" title="Show or hide experiment controls">◀ <span>Controls</span></button>
+                <button class="layout-toggle" id="toggleAnalysis" type="button" aria-pressed="false" title="Show or hide graphs and data"><span>Analysis</span> ▶</button>
+                <!-- NEW HOME BUTTON -->
+                <a href="../index.html" class="btn-action" style="text-decoration: none;">
+                    ⌂ Home
+                </a>
+                <button class="btn-action" onclick="generateReport()">📄 Report</button>
+                <button class="btn-action" onclick="resetSim()">⟲ Reset</button>
+            </div>
+        </header>
+
+        <!-- LEFT SIDEBAR: CONTROLS -->
+        <aside class="panel">
+            <div class="panel-header">
+                <span>⚙ Parameters</span>
+            </div>
+            <div class="panel-content">
+                
+                <!-- PHOTOELECTRIC CONTROLS -->
+                <div class="control-box pe-only">
+                    <div class="slider-header"><span>Target Material (Work Function Φ)</span></div>
+                    <select class="dropdown" id="metalSelect">
+                        <option value="2.28">Sodium (Na) — Φ = 2.28 eV</option>
+                        <option value="4.31">Zinc (Zn) — Φ = 4.31 eV</option>
+                        <option value="4.70">Copper (Cu) — Φ = 4.70 eV</option>
+                        <option value="5.65">Platinum (Pt) — Φ = 5.65 eV</option>
+                        <option value="3.10">Mystery Metal X</option>
+                        <option value="4.50">Mystery Metal Y</option>
+                    </select>
+                </div>
+
+                <div class="control-box pe-only">
+                    <div class="slider-header"><span>Light Wavelength (λ)</span><span id="waveVal" class="val-badge">400 nm</span></div>
+                    <input type="range" id="waveSlider" min="150" max="750" value="400">
+                    <div class="spectrum-bar"></div>
+                </div>
+
+                <div class="control-box pe-only">
+                    <div class="slider-header"><span>Light Intensity (Power)</span><span id="intensityVal" class="val-badge">60 %</span></div>
+                    <input type="range" id="intensitySlider" min="0" max="100" value="60">
+                </div>
+
+                <div class="control-box pe-only">
+                    <div class="slider-header"><span>Applied Potential (V)</span><span id="voltageVal" class="val-badge">+0.00 V</span></div>
+                    <input type="range" id="voltageSlider" min="-5" max="5" step="0.1" value="0">
+                    <div style="display:flex; justify-content:space-between; font-size:9px; color:#64748b; margin-top:4px;">
+                        <span>-5V (Retarding)</span><span>0V</span><span>+5V (Accelerating)</span>
+                    </div>
+                </div>
+
+                <div class="control-box pe-only" style="margin-top: auto;">
+                    <div class="slider-header" style="margin-bottom: 12px;"><span style="color: var(--cyan);">▤ Tools & Overlays</span></div>
+                    <label class="checkbox-container"><input type="checkbox" id="showEField"> Show Electric Field Vectors (E)</label>
+                </div>
+
+                <!-- DAVISSON-GERMER CONTROLS -->
+                <div class="control-box dg-only">
+                    <div class="slider-header"><span>Projectile Particle</span></div>
+                    <select class="dropdown" id="particleSelect">
+                        <option value="electron">Electron (e⁻)</option>
+                        <option value="proton">Proton (p⁺)</option>
+                        <option value="alpha">Alpha Particle (α²⁺)</option>
+                    </select>
+                </div>
+
+                <div class="control-box dg-only">
+                    <div class="slider-header"><span style="color: var(--green);">Accelerating Voltage (V)</span><span id="dgVoltVal" class="val-badge" style="color: var(--green); border-color: rgba(99,199,155,0.4);">54 V</span></div>
+                    <input type="range" id="dgVoltSlider" min="40" max="68" step="1" value="54" style="accent-color: var(--green);">
+                    <div style="display:flex; justify-content:space-between; font-size:9px; color:#64748b; margin-top:4px;">
+                        <span>40V</span><span style="color: var(--green);">Peak (54V)</span><span>68V</span>
+                    </div>
+                </div>
+
+                <div class="control-box dg-only">
+                    <div class="slider-header"><span style="color: var(--cyan);">Detector Angle (θ)</span><span id="dgAngleVal" class="val-badge">50 °</span></div>
+                    <input type="range" id="dgAngleSlider" min="0" max="90" step="1" value="50">
+                    <div style="display:flex; justify-content:space-between; font-size:9px; color:#64748b; margin-top:4px;">
+                        <span>0° (Normal)</span><span>90°</span>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- CENTER: APPARATUS CANVAS -->
+        <main class="workspace" id="canvasContainer">
+            <div class="watermark" id="bg-watermark">QUANTUM<br><span style="font-size: 1.5vw; color: rgba(255,255,255,0.015); letter-spacing: 12px;">MECHANICS</span></div>
+            <canvas id="simCanvas"></canvas>
+        </main>
+
+        <!-- RIGHT SIDEBAR: TABS & GRAPHS -->
+        <aside class="panel">
+            <div class="panel-header">
+                <span>📈 Graphical Analysis</span>
+            </div>
+            <div class="panel-content">
+                
+                <!-- PE TELEMETRY -->
+                <div class="telemetry-grid pe-only" id="tele-pe">
+                    <div class="data-box">
+                        <div class="label">Photon Energy (E)</div>
+                        <div class="value" id="outEnergy">0.00 eV</div>
+                    </div>
+                    <div class="data-box">
+                        <div class="label">Max Kinetic (K_max)</div>
+                        <div class="value" id="outKinetic">0.00 eV</div>
+                    </div>
+                    <div class="data-box">
+                        <div class="label">Stopping Potential (V₀)</div>
+                        <div class="value" id="outStopping">0.00 V</div>
+                    </div>
+                    <div class="data-box highlight">
+                        <div class="label">Photocurrent (I)</div>
+                        <div class="value" id="outCurrent">0.000 µA</div>
+                    </div>
+                </div>
+
+                <!-- DG TELEMETRY -->
+                <div class="telemetry-grid dg-only" id="tele-dg">
+                    <div class="data-box"><div class="label">Accelerating Volt.</div><div class="value" id="outDgVolt" style="color:var(--green);">0 V</div></div>
+                    <div class="data-box" style="border-color: rgba(57, 255, 20, 0.4); background: rgba(99,199,155,0.05);"><div class="label">De Broglie Wave (λ)</div><div class="value" style="color:#63c79b;" id="outLdb">0.00 nm</div></div>
+                    <div class="data-box"><div class="label">Detector Angle (θ)</div><div class="value" id="outDgAngle" style="color:var(--cyan);">0 °</div></div>
+                    <div class="data-box highlight"><div class="label">Scattered Intensity</div><div class="value" id="outDgInt">0.00</div></div>
+                </div>
+
+                
+
+                <!-- PE TABS -->
+                <div class="tab-bar pe-only" id="tabs-pe">
+                    <button class="tab-btn active" id="btnTab1" onclick="switchTab(1)">I-V Curve</button>
+                    <button class="tab-btn" id="btnTab2" onclick="switchTab(2)">I vs Int.</button>
+                    <button class="tab-btn" id="btnTab3" onclick="switchTab(3)">K_max vs ν</button>
+                    <button class="tab-btn" id="btnTab4" onclick="switchTab(4)" style="color:var(--amber); border-color:rgba(244,184,96,0.3);">⊞ Data</button>
+                </div>
+
+                <!-- DG TABS -->
+                <div class="tab-bar dg-only" id="tabs-dg">
+                    <button class="tab-btn active" id="btnTab5" onclick="switchTab(5)">Intensity vs θ</button>
+                    <button class="tab-btn" id="btnTab6" onclick="switchTab(6)" style="color:var(--amber); border-color:rgba(244,184,96,0.3);">⊞ Data</button>
+                </div>
+
+                <!-- PE TAB CONTENT -->
+                <div class="tab-content active pe-only" id="tab1">
+                    <button class="btn-micro" onclick="snapshotCurve()">📷 Save Trace</button>
+                    <div class="chart-container"><canvas id="ivChart"></canvas></div>
+                </div>
+
+                <div class="tab-content pe-only" id="tab2">
+                    <div class="chart-container"><canvas id="intChart"></canvas></div>
+                </div>
+
+                <div class="tab-content pe-only" id="tab3">
+                    <div style="padding: 0 4px 12px 4px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px;">
+                        <span style="font-size: 10px; color: var(--text-muted);">Calculate slope (ΔK_max / Δν) to find Planck's constant.</span>
+                        <button class="btn-micro" onclick="calculatePlanck()" style="position:static; background: rgba(0, 229, 255, 0.1); border-color: var(--cyan); color: var(--cyan);">🧮 Calculate 'h'</button>
+                    </div>
+                    <div id="planckResult" style="display: none; text-align: center; color: var(--cyan); font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: bold; margin-bottom: 8px; background: rgba(0,0,0,0.4); padding: 8px; border-radius: 6px;"></div>
+                    <div class="chart-container"><canvas id="freqChart"></canvas></div>
+                </div>
+
+                <div class="tab-content pe-only" id="tab4" style="padding:0; overflow:hidden;">
+                    <div style="padding: 12px; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <button class="btn-micro" onclick="logDataPE()" style="position:static; background: rgba(57, 255, 20, 0.1); border-color: var(--green); color: var(--green);">＋ Record Data</button>
+                        <button class="btn-micro" onclick="exportCSVPE()" style="position:static; background: rgba(0,229,255,0.1); border-color: var(--cyan); color: var(--cyan);">⬇ Export CSV</button>
+                    </div>
+                    <div style="flex-grow: 1; overflow-y: auto;">
+                        <table class="data-table" id="logTablePE">
+                            <thead><tr><th>λ (nm)</th><th>Int (%)</th><th>V (V)</th><th>I (µA)</th><th>K_max (eV)</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- DG TAB CONTENT -->
+                <div class="tab-content dg-only" id="tab5">
+                    <div class="chart-container"><canvas id="dgChart"></canvas></div>
+                </div>
+
+                <div class="tab-content dg-only" id="tab6" style="padding:0; overflow:hidden;">
+                    <div style="padding: 12px; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <button class="btn-micro" onclick="logDataDG()" style="position:static; background: rgba(57, 255, 20, 0.1); border-color: var(--green); color: var(--green);">＋ Record Data</button>
+                        <button class="btn-micro" onclick="exportCSVDG()" style="position:static; background: rgba(0,229,255,0.1); border-color: var(--cyan); color: var(--cyan);">⬇ Export CSV</button>
+                    </div>
+                    <div style="flex-grow: 1; overflow-y: auto;">
+                        <table class="data-table" id="logTableDG">
+                            <thead><tr><th>Volt (V)</th><th>λ_dB (nm)</th><th>Angle θ(°)</th><th>Intensity</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+    </div>
+
+<script data-cfasync="false" id="photoelectric-layout-controls">
+(function(){
+    var app=document.querySelector('.app-container'),controls=document.getElementById('toggleControls'),analysis=document.getElementById('toggleAnalysis');
+    if(!app||!controls||!analysis)return;
+    function apply(){
+        var left=app.classList.contains('controls-collapsed'),right=app.classList.contains('analysis-collapsed');
+        controls.setAttribute('aria-pressed',left?'true':'false');analysis.setAttribute('aria-pressed',right?'true':'false');
+        controls.innerHTML=(left?'▶':'◀')+' <span>Controls</span>';analysis.innerHTML='<span>Analysis</span> '+(right?'◀':'▶');
+        try{localStorage.setItem('plab-photoelectric-layout',JSON.stringify({left:left,right:right}))}catch(e){}
+        setTimeout(function(){window.dispatchEvent(new Event('resize'))},260);
+    }
+    try{var saved=JSON.parse(localStorage.getItem('plab-photoelectric-layout')||'{}');if(saved.left)app.classList.add('controls-collapsed');if(saved.right)app.classList.add('analysis-collapsed')}catch(e){}
+    controls.addEventListener('click',function(){app.classList.toggle('controls-collapsed');apply()});
+    analysis.addEventListener('click',function(){app.classList.toggle('analysis-collapsed');apply()});
+    apply();
+})();
+</script>
+
+    <!-- JAVASCRIPT LOGIC -->
+<script data-cfasync="false">
+        const hc = 1240; 
+        const canvas = document.getElementById("simCanvas");
+        const ctx = canvas.getContext("2d");
+        const container = document.getElementById("canvasContainer");
+
+        const ui = {
+            metal: document.getElementById('metalSelect'),
+            wave: document.getElementById('waveSlider'),
+            intensity: document.getElementById('intensitySlider'),
+            voltage: document.getElementById('voltageSlider'),
+            showEField: document.getElementById('showEField'),
+            valWave: document.getElementById('waveVal'),
+            valInt: document.getElementById('intensityVal'),
+            valVolt: document.getElementById('voltageVal'),
+            outE: document.getElementById('outEnergy'),
+            outK: document.getElementById('outKinetic'),
+            outV0: document.getElementById('outStopping'),
+            outI: document.getElementById('outCurrent'),
+            
+            // DG UI Elements
+            dgVoltSlider: document.getElementById('dgVoltSlider'),
+            dgAngleSlider: document.getElementById('dgAngleSlider'),
+            dgVoltVal: document.getElementById('dgVoltVal'),
+            dgAngleVal: document.getElementById('dgAngleVal'),
+            outDgVolt: document.getElementById('outDgVolt'),
+            outLdb: document.getElementById('outLdb'),
+            outDgAngle: document.getElementById('outDgAngle'),
+            outDgInt: document.getElementById('outDgInt'),
+            particle: document.getElementById('particleSelect')
+        };
+
+        let appMode = 'pe'; // 'pe' or 'dg'
+        let electrons = [];
+        let photons = [];
+        let ivChart, intChart, freqChart, dgChart;
+        let savedTraces = []; 
+        let dataLogPE = [];
+        let dataLogDG = [];
+        let photonAccumulator = 0;
+        let bursts = []; // impact / struggle / anode-glow effects
+
+        let physicsState = { Phi: 2.28, lambda: 400, intensity: 60, voltage: 0, freq: 0, E: 0, kMax: 0, V0: 0, current: 0, satCurrent: 0, dgVolt: 54, dgAngle: 50, dgInt: 0, l_db: 0, peakTheta: 50 };
+
+        // --- MASTER MODE SWITCHER ---
+        function setMode(mode) {
+            appMode = mode;
+            if (mode === 'pe') {
+                document.body.classList.remove('dg-mode');
+                document.getElementById('btn-mode-pe').classList.add('active'); 
+                document.getElementById('btn-mode-dg').classList.remove('active');
+                document.getElementById('bg-watermark').innerHTML = `QUANTUM<br><span style="font-size: 1.5vw; color: rgba(255,255,255,0.015); letter-spacing: 12px;">MECHANICS</span>`;
+                switchTab(1);
+            } else {
+                document.body.classList.add('dg-mode');
+                document.getElementById('btn-mode-pe').classList.remove('active'); 
+                document.getElementById('btn-mode-dg').classList.add('active');
+                document.getElementById('bg-watermark').innerHTML = `ELECTRON<br><span style="font-size: 1.5vw; color: rgba(255,255,255,0.015); letter-spacing: 12px;">DIFFRACTION</span>`;
+                switchTab(5);
+            }
+            updatePhysicsAndCharts();
+        }
+
+        function switchTab(tabIndex) {
+            for(let i=1; i<=6; i++) {
+                let btn = document.getElementById(`btnTab${i}`);
+                let tab = document.getElementById(`tab${i}`);
+                if (btn) btn.classList.remove('active');
+                if (tab) tab.classList.remove('active');
+            }
+            let activeBtn = document.getElementById(`btnTab${tabIndex}`);
+            let activeTab = document.getElementById(`tab${tabIndex}`);
+            if (activeBtn) activeBtn.classList.add('active');
+            if (activeTab) activeTab.classList.add('active');
+
+            // Force Chart.js to recalculate layout and redraw immediately
+            if (appMode === 'pe') {
+                if (ivChart) { ivChart.resize(); ivChart.update(); }
+                if (intChart) { intChart.resize(); intChart.update(); }
+                if (freqChart) { freqChart.resize(); freqChart.update(); }
+            } else if (appMode === 'dg') {
+                if (dgChart) { dgChart.resize(); updatePhysicsAndCharts(); }
+            }
+        }
+
+        let dpr = window.devicePixelRatio || 1;
+        function resize() {
+            let rect = container.getBoundingClientRect();
+            if (rect.width === 0) return;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+        }
+        window.addEventListener('resize', resize);
+        setTimeout(resize, 100);
+
+        function getWavelengthColor(wl) {
+            let R, G, B;
+            if(wl >= 380 && wl < 440) { R = -(wl - 440)/60; G = 0; B = 1; }
+            else if(wl >= 440 && wl < 490) { R = 0; G = (wl - 440)/50; B = 1; }
+            else if(wl >= 490 && wl < 510) { R = 0; G = 1; B = -(wl - 510)/20; }
+            else if(wl >= 510 && wl < 580) { R = (wl - 510)/70; G = 1; B = 0; }
+            else if(wl >= 580 && wl < 645) { R = 1; G = -(wl - 645)/65; B = 0; }
+            else if(wl >= 645 && wl <= 780) { R = 1; G = 0; B = 0; }
+            else { R = 0; G = 0; B = 0; } 
+            
+            if (R===0 && G===0 && B===0) {
+                if (wl < 380) return `rgba(168, 85, 247, 0.95)`; 
+                if (wl > 780) return `rgba(139, 0, 0, 0.95)`;   
+            }
+            return `rgb(${Math.round(R * 255)}, ${Math.round(G * 255)}, ${Math.round(B * 255)})`;
+        }
+
+        // --- DATA LOGGER FUNCTIONS ---
+        function logDataPE() {
+            let { lambda, intensity, voltage, current, kMax } = physicsState;
+            dataLogPE.push({ lambda, intensity, voltage, current, kMax });
+            let tbody = document.querySelector('#logTablePE tbody');
+            let tr = document.createElement('tr');
+            tr.innerHTML = `<td>${lambda}</td><td>${intensity}</td><td>${voltage.toFixed(2)}</td><td style="color:var(--cyan); font-weight:bold;">${current.toFixed(3)}</td><td>${kMax.toFixed(2)}</td>`;
+            tbody.appendChild(tr); tbody.parentElement.parentElement.scrollTop = tbody.parentElement.parentElement.scrollHeight;
+        }
+
+        function exportCSVPE() {
+            if (dataLogPE.length === 0) return alert("Observation log is empty!");
+            let csv = "Wavelength (nm),Intensity (%),Voltage (V),Current (uA),K_max (eV)\n";
+            dataLogPE.forEach(r => csv += `${r.lambda},${r.intensity},${r.voltage},${r.current},${r.kMax}\n`);
+            let blob = new Blob([csv], { type: 'text/csv' }); let url = window.URL.createObjectURL(blob);
+            let a = document.createElement('a'); a.setAttribute('hidden', ''); a.setAttribute('href', url); a.setAttribute('download', 'photoelectric_data.csv');
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        }
+
+        function logDataDG() {
+            let { dgVolt, l_db, dgAngle, dgInt } = physicsState;
+            dataLogDG.push({ dgVolt, l_db, dgAngle, dgInt });
+            let tbody = document.querySelector('#logTableDG tbody'); let tr = document.createElement('tr');
+            tr.innerHTML = `<td>${dgVolt}</td><td style="color:var(--green);">${l_db.toFixed(3)}</td><td>${dgAngle}</td><td style="color:var(--amber); font-weight:bold;">${dgInt.toFixed(1)}</td>`;
+            tbody.appendChild(tr); tbody.parentElement.parentElement.scrollTop = tbody.parentElement.parentElement.scrollHeight;
+        }
+
+        function exportCSVDG() {
+            if (dataLogDG.length === 0) return alert("Observation log is empty!");
+            let csv = "Accelerating Voltage (V),De Broglie Wavelength (nm),Detector Angle (deg),Intensity\n";
+            dataLogDG.forEach(r => csv += `${r.dgVolt},${r.l_db.toFixed(3)},${r.dgAngle},${r.dgInt.toFixed(1)}\n`);
+            let blob = new Blob([csv], { type: 'text/csv' }); let url = window.URL.createObjectURL(blob);
+            let a = document.createElement('a'); a.setAttribute('hidden', ''); a.setAttribute('href', url); a.setAttribute('download', 'davisson_germer_data.csv');
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        }
+
+        function generateReport() {
+            const win = window.open('', '_blank');
+            win.document.write(`
+                <html><head><title>Lab Report - Virtual Physics Lab</title>
+                <style>
+                    body { font-family: 'Segoe UI', sans-serif; background: #020617; color: #f8fafc; padding: 30px; }
+                    h1 { color: #38c6d9; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+                    h2 { color: #f4b860; margin-top: 30px; }
+                    img { max-width: 100%; border: 1px solid #334155; border-radius: 8px; margin-bottom: 20px; background: #010308; }
+                    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-family: monospace; font-size: 14px; }
+                    th, td { border: 1px solid #334155; padding: 10px; text-align: center; }
+                    th { background: #0f172a; color: #38c6d9; }
+                    .print-btn { background: #38c6d9; color: #000; border: none; padding: 10px 20px; font-weight: bold; cursor: pointer; border-radius: 5px; margin-bottom: 20px;}
+                    @media print { .print-btn { display: none; } body { background: #fff; color: #000; } th { background: #eee; color: #000; } }
+                <\/style>
+                <\/head><body>
+                <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+                <h1>Virtual Physics Lab Report</h1>
+                <p><strong>Experiment Mode:</strong> ${appMode === 'pe' ? 'Photoelectric Effect' : 'Davisson-Germer Electron Diffraction'}</p>
+                <p><strong>Timestamp:</strong> ${new Date().toLocaleString()}</p>
+                
+                <h2>1. Apparatus Configuration</h2>
+                <img src="${canvas.toDataURL()}" alt="Exported photoelectric-effect simulation graph">
+                
+                <h2>2. Observation Data Log</h2>
+                ${appMode === 'pe' ? 
+                    (dataLogPE.length > 0 ? document.getElementById('logTablePE').outerHTML : "<p>No data recorded.</p>") :
+                    (dataLogDG.length > 0 ? document.getElementById('logTableDG').outerHTML : "<p>No data recorded.</p>")
+                }
+                <\/body><\/html>
+            `);
+            win.document.close();
+        }
+
+        // --- PHOTON CLASS (Squiggly Waves) ---
+        class Photon {
+            constructor(startX, startY, targetX, targetY, color) {
+                this.x = startX;
+                this.y = startY;
+                let dx = targetX - startX;
+                let dy = targetY - startY;
+                let dist = Math.hypot(dx, dy);
+                let speed = 9.0; 
+                this.vx = (dx / dist) * speed;
+                this.vy = (dy / dist) * speed;
+                this.color = color;
+                this.active = true;
+                
+                this.angle = Math.atan2(dy, dx);
+                this.length = 24; 
+                this.phaseOffset = Math.random() * Math.PI * 2;
+            }
+            update(cathodeX) {
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                if (this.x <= cathodeX) {
+                    this.active = false;
+                    if (physicsState.kMax > 0 && electrons.length < 240) {
+                        electrons.push(new Electron(cathodeX + 2, this.y, physicsState.kMax, physicsState.voltage));
+                        bursts.push({ type: 'burst', x: cathodeX + 6, y: this.y, t: 0, color: this.color });
+                    } else {
+                        // photon had E < Φ: electron struggles out and falls back — the threshold, visualised
+                        bursts.push({ type: 'struggle', x: cathodeX + 6, y: this.y, t: 0, color: '#f59e0b' });
+                    }
+                }
+            }
+            draw(ctx, timePhase) {
+                ctx.strokeStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 8;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                
+                for (let i = -this.length/2; i <= this.length/2; i+=2) {
+                    let px = this.x + Math.cos(this.angle) * i;
+                    let py = this.y + Math.sin(this.angle) * i;
+                    let perpX = -Math.sin(this.angle);
+                    let perpY = Math.cos(this.angle);
+                    let waveAmp = Math.sin(i * 0.4 + this.phaseOffset - timePhase) * 4.5;
+                    
+                    if (i === -this.length/2) { ctx.moveTo(px + perpX * waveAmp, py + perpY * waveAmp); } 
+                    else { ctx.lineTo(px + perpX * waveAmp, py + perpY * waveAmp); }
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        // --- ELECTRON CLASS (Orange with Motion Blur) ---
+        class Electron {
+            constructor(x, y, kMax, voltage) {
+                this.x = x; 
+                this.y = y;
+                let energy = kMax * (0.2 + 0.8 * Math.random());
+                this.energy = energy;
+                let speedScale = Math.sqrt(8.5); 
+                let speed = Math.sqrt(energy) * speedScale; 
+                
+                let angle = (Math.random() - 0.5) * 0.4; 
+                this.vx = speed * Math.cos(angle);
+                this.vy = speed * Math.sin(angle);
+                
+                this.targetVoltage = voltage;
+                this.active = true;
+                this.tail = [];
+            }
+            update(cathodeX, anodeX, voltage, measuredCurrent) {
+                this.tail.push({x: this.x, y: this.y});
+                if(this.tail.length > 6) this.tail.shift();
+
+                // Follow the live electric field rather than retaining the voltage at emission.
+                this.targetVoltage = voltage;
+                let accel = this.targetVoltage * 0.015;
+                this.vx += accel;
+
+                // At the displayed stopping condition, no electron may touch the collector.
+                // K(x) = K₀ + eV·x/d gives the individual turning point.
+                if (measuredCurrent === 0 && voltage < 0 && this.vx > 0) {
+                    let span = anodeX - cathodeX;
+                    let fraction = Math.max(0.04, Math.min(0.94, this.energy / Math.abs(voltage)));
+                    let turningX = cathodeX + span * fraction;
+                    if (this.x + this.vx >= turningX) {
+                        this.x = turningX;
+                        this.vx = -Math.max(0.35, Math.abs(this.vx) * 0.62);
+                        this.tail = [{x:this.x,y:this.y}];
+                        bursts.push({ type: 'struggle', x: this.x, y: this.y, t: 0, color: '#f4b860' });
+                    }
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.vx < 0 && this.x <= cathodeX) this.active = false;
+                if (this.x >= anodeX) {
+                    this.active = false;
+                    if (measuredCurrent > 0) bursts.push({ type: 'anode', x: anodeX - 5, y: this.y, t: 0, color: '#fde047' });
+                }
+                if (Math.abs(this.y) > 65) this.active = false;
+            }
+            draw(ctx) {
+                if (this.tail.length > 1) {
+                    ctx.beginPath();
+                    ctx.moveTo(this.tail[0].x, this.tail[0].y);
+                    for(let i=1; i<this.tail.length; i++) ctx.lineTo(this.tail[i].x, this.tail[i].y);
+                    ctx.strokeStyle = "rgba(249, 115, 22, 0.4)"; 
+                    ctx.lineWidth = 6;
+                    ctx.lineCap = "round";
+                    ctx.stroke();
+                }
+
+                let grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, 4.5);
+                grad.addColorStop(0, "#fde047"); 
+                grad.addColorStop(1, "#ea580c"); 
+                ctx.beginPath(); 
+                ctx.arc(this.x, this.y, 4.5, 0, Math.PI * 2);
+                ctx.fillStyle = grad; 
+                ctx.fill();
+            }
+        }
+
+        // --- MASTER CANVAS ROUTER ---
+        function renderCanvas(timePhase) {
+            if (appMode === 'pe') renderPhotoelectric(timePhase);
+            else renderDavissonGermer(timePhase);
+        }
+
+        // --- ORIGINAL PHOTOELECTRIC RENDER ---
+        function renderPhotoelectric(timePhase) {
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            let cssWidth = canvas.width / dpr;
+            let cssHeight = canvas.height / dpr;
+            if (cssWidth < 100) return;
+
+            ctx.scale(dpr, dpr);
+            let cx = cssWidth / 2; 
+            let cy = cssHeight / 2 - 40; 
+            
+            ctx.save(); 
+            ctx.translate(cx, cy);
+
+            let { kMax, lambda, intensity, voltage, current } = physicsState;
+            let colorStr = getWavelengthColor(lambda);
+            if (lambda < 400) colorStr = '#a855f7'; 
+
+            let tubeHalfW = 150;
+            let tubeHalfH = 65;
+            let cathodeX = -130;
+            let anodeX = 130;
+
+            // 1. EXTERNAL CIRCUIT WIRES (Perfectly Connected)
+            ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2.5; ctx.lineJoin = "round";
+            let wireBottomY = 160;
+            let dropL = -175; 
+            let dropR = 175;  
+            
+            ctx.beginPath(); ctx.moveTo(cathodeX, 0); ctx.lineTo(dropL, 0); ctx.lineTo(dropL, wireBottomY); ctx.lineTo(-30, wireBottomY); ctx.stroke();
+            ctx.fillStyle = "#94a3b8"; ctx.beginPath(); ctx.arc(cathodeX - 4, 0, 3, 0, Math.PI*2); ctx.fill(); // Contact joint
+            
+            // Animated Current Arrow (I)
+            if (current > 0.01) {
+                let arrowOffset = (timePhase * 40) % 70;
+                ctx.fillStyle = "#f4b860";
+                ctx.beginPath(); ctx.moveTo(dropL, 110 - arrowOffset); ctx.lineTo(dropL - 6, 120 - arrowOffset); ctx.lineTo(dropL + 6, 120 - arrowOffset); ctx.fill();
+                ctx.font = "italic bold 15px Inter"; ctx.fillText("I", dropL - 18, 90);
+            }
+
+            ctx.beginPath(); ctx.moveTo(anodeX, 0); ctx.lineTo(dropR, 0); ctx.lineTo(dropR, wireBottomY); ctx.lineTo(30, wireBottomY); ctx.stroke(); 
+            ctx.fillStyle = "#94a3b8"; ctx.beginPath(); ctx.arc(anodeX + 4, 0, 3, 0, Math.PI*2); ctx.fill(); // Contact joint
+
+            // 2. PROPER VARIABLE BATTERY SYMBOL
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 2.5; 
+            ctx.beginPath(); ctx.moveTo(-30, wireBottomY); ctx.lineTo(-20, wireBottomY); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(30, wireBottomY); ctx.lineTo(20, wireBottomY); ctx.stroke();
+
+            if (voltage < 0) {
+                ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-20, wireBottomY - 16); ctx.lineTo(-20, wireBottomY + 16); ctx.stroke();
+                ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-6, wireBottomY - 8); ctx.lineTo(-6, wireBottomY + 8); ctx.stroke();
+                ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-6, wireBottomY); ctx.lineTo(6, wireBottomY); ctx.stroke();
+                ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(6, wireBottomY - 16); ctx.lineTo(6, wireBottomY + 16); ctx.stroke();
+                ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(20, wireBottomY - 8); ctx.lineTo(20, wireBottomY + 8); ctx.stroke();
+                ctx.fillStyle = "#ef4444"; ctx.font = "bold 14px Inter"; ctx.textAlign = "center"; ctx.fillText("+", -35, wireBottomY - 15);
+                ctx.fillStyle = "#38bdf8"; ctx.fillText("-", 35, wireBottomY - 15);
+            } else {
+                ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-20, wireBottomY - 8); ctx.lineTo(-20, wireBottomY + 8); ctx.stroke();
+                ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, wireBottomY - 16); ctx.lineTo(-6, wireBottomY + 16); ctx.stroke();
+                ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-6, wireBottomY); ctx.lineTo(6, wireBottomY); ctx.stroke(); 
+                ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(6, wireBottomY - 8); ctx.lineTo(6, wireBottomY + 8); ctx.stroke();
+                ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(20, wireBottomY - 16); ctx.lineTo(20, wireBottomY + 16); ctx.stroke();
+                ctx.fillStyle = "#38bdf8"; ctx.font = "bold 14px Inter"; ctx.textAlign = "center"; ctx.fillText("-", -35, wireBottomY - 15);
+                ctx.fillStyle = "#ef4444"; ctx.fillText("+", 35, wireBottomY - 15);
+            }
+            
+            // Strike arrow
+            ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(-25, wireBottomY + 20); ctx.lineTo(25, wireBottomY - 20); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(15, wireBottomY - 20); ctx.lineTo(25, wireBottomY - 20); ctx.lineTo(21, wireBottomY - 12); ctx.stroke();
+            ctx.fillStyle = "#94a3b8"; ctx.font = "11px Inter"; ctx.fillText("Variable Source", 0, wireBottomY + 38);
+
+            // 3. SMART DIGITAL INLINE SENSORS (HUDs)
+            let hudWidth = 80; let hudHeight = 24;
+            let jA = current > 0.005 ? (Math.random() - 0.5) * (0.01 * current) : 0;
+            let dispI = Math.max(0, current + jA).toFixed(3);
+            
+            ctx.fillStyle = "#010308"; ctx.fillRect(dropR - 4, 80 - hudHeight/2 - 2, 8, hudHeight + 4); // Cut wire visually
+            ctx.fillStyle = "rgba(15, 23, 42, 0.9)"; ctx.strokeStyle = "rgba(244, 184, 96, 0.6)"; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.roundRect(dropR - hudWidth/2, 80 - hudHeight/2, hudWidth, hudHeight, 4); ctx.fill(); ctx.stroke();
+            
+            ctx.fillStyle = "#f4b860"; ctx.beginPath(); ctx.arc(dropR - hudWidth/2 + 12, 80, 3, 0, Math.PI*2); ctx.fill();
+            ctx.shadowColor = "#f4b860"; ctx.shadowBlur = 6; ctx.fill(); ctx.shadowBlur = 0;
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 11px 'JetBrains Mono'"; ctx.textAlign = "left"; ctx.textBaseline="middle"; 
+            ctx.fillText(`${dispI} µA`, dropR - hudWidth/2 + 22, 80);
+
+            let vHudY = wireBottomY - 35;
+            ctx.fillStyle = "rgba(15, 23, 42, 0.9)"; ctx.strokeStyle = "rgba(0, 229, 255, 0.6)";
+            ctx.beginPath(); ctx.roundRect(-hudWidth/2, vHudY - hudHeight/2, hudWidth, hudHeight, 4); ctx.fill(); ctx.stroke();
+            
+            ctx.fillStyle = "#38c6d9"; ctx.beginPath(); ctx.arc(-hudWidth/2 + 12, vHudY, 3, 0, Math.PI*2); ctx.fill();
+            ctx.shadowColor = "#38c6d9"; ctx.shadowBlur = 6; ctx.fill(); ctx.shadowBlur = 0;
+            let dispV = voltage >= 0 ? "+" + voltage.toFixed(2) : voltage.toFixed(2);
+            ctx.fillStyle = "#f8fafc"; ctx.fillText(`${dispV} V`, -hudWidth/2 + 22, vHudY);
+
+            // 4. FLAWLESS SEALED TUBE GEOMETRY
+            let armAngle = -Math.PI / 4;
+            let armStartX = cathodeX + 40;
+            let armStartY = -tubeHalfH + 10; 
+            let armLength = 90;
+            let armWidth = 46;
+
+            let nx = Math.cos(armAngle - Math.PI / 2) * (armWidth / 2);
+            let ny = Math.sin(armAngle - Math.PI / 2) * (armWidth / 2);
+
+            let capLeftX = armStartX + nx + armLength * Math.cos(armAngle);
+            let capLeftY = armStartY + ny + armLength * Math.sin(armAngle);
+            let intLeftX = capLeftX + (-tubeHalfH - capLeftY) / Math.tan(armAngle);
+
+            let capRightX = armStartX - nx + armLength * Math.cos(armAngle);
+            let capRightY = armStartY - ny + armLength * Math.sin(armAngle);
+            let intRightX = capRightX + (-tubeHalfH - capRightY) / Math.tan(armAngle);
+
+            let tubeGrad = ctx.createLinearGradient(0, -tubeHalfH, 0, tubeHalfH);
+            tubeGrad.addColorStop(0, "rgba(56, 189, 248, 0.1)");
+            tubeGrad.addColorStop(0.5, "rgba(56, 189, 248, 0.35)"); 
+            tubeGrad.addColorStop(1, "rgba(56, 189, 248, 0.1)");
+
+            ctx.fillStyle = tubeGrad; 
+            ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = 2;
+            
+            let tubePath = new Path2D();
+            tubePath.moveTo(tubeHalfW, tubeHalfH);
+            tubePath.lineTo(-tubeHalfW, tubeHalfH);
+            tubePath.arc(-tubeHalfW, 0, tubeHalfH, Math.PI/2, -Math.PI/2);
+            tubePath.lineTo(intLeftX, -tubeHalfH);   
+            tubePath.lineTo(capLeftX, capLeftY);     
+            tubePath.lineTo(capRightX, capRightY);   
+            tubePath.lineTo(intRightX, -tubeHalfH);  
+            tubePath.lineTo(tubeHalfW, -tubeHalfH);  
+            tubePath.arc(tubeHalfW, 0, tubeHalfH, -Math.PI/2, Math.PI/2); 
+            ctx.fill(tubePath); ctx.stroke(tubePath);
+
+            // Realistic Quartz Window Bracket
+            ctx.save();
+            ctx.translate((capLeftX + capRightX) / 2, (capLeftY + capRightY) / 2);
+            ctx.rotate(armAngle);
+            ctx.fillStyle = "#334155"; ctx.fillRect(-3, -armWidth/2 - 3, 6, armWidth + 6);
+            ctx.fillStyle = "rgba(186, 230, 253, 0.6)"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5;
+            ctx.fillRect(-1, -armWidth/2 - 1, 4, armWidth + 2); ctx.strokeRect(-1, -armWidth/2 - 1, 4, armWidth + 2);
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+            ctx.beginPath(); ctx.moveTo(1, -armWidth/2 + 5); ctx.lineTo(1, -armWidth/2 + 15); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(3, -armWidth/2 + 8); ctx.lineTo(3, -armWidth/2 + 12); ctx.stroke();
+            ctx.restore();
+
+            let lampGlobalX = (capLeftX + capRightX) / 2 + 25 * Math.cos(armAngle);
+            let lampGlobalY = (capLeftY + capRightY) / 2 + 25 * Math.sin(armAngle);
+
+            // 5. TEXTBOOK ANNOTATION LABELS
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 11.5px Inter";
+            ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1;
+            
+            ctx.textAlign="right"; ctx.fillText("Quartz window", capLeftX - 15, capLeftY - 25);
+            ctx.beginPath(); ctx.moveTo(capLeftX - 10, capLeftY - 20); ctx.lineTo(capLeftX + 5, capLeftY - 5); ctx.stroke();
+            ctx.fillText("Photo sensitive plate", cathodeX - 25, -95);
+            ctx.beginPath(); ctx.moveTo(cathodeX - 20, -90); ctx.lineTo(cathodeX - 5, -35); ctx.stroke();
+            ctx.textAlign = "left"; ctx.fillText("Evacuated glass tube", 50, -100);
+            ctx.beginPath(); ctx.moveTo(50, -95); ctx.lineTo(tubeHalfW - 30, -60); ctx.stroke();
+            
+            ctx.textAlign = "center";
+            if (electrons.length > 0) {
+                ctx.fillText("Photo electrons", 0, 105);
+                ctx.beginPath(); ctx.moveTo(0, 90); ctx.lineTo(0, 40); ctx.stroke();
+            }
+
+            ctx.fillStyle = colorStr; ctx.shadowColor = colorStr; ctx.shadowBlur = 15;
+            ctx.font = "bold 24px Inter"; ctx.textAlign="left";
+            ctx.fillText("☀ S", lampGlobalX + 5, lampGlobalY + 5);
+            ctx.shadowBlur = 0;
+
+            // 6. METAL PLATES & ELECTRIC FIELD
+            ctx.fillStyle = "#f59e0b"; ctx.fillRect(cathodeX - 3, -45, 6, 90);
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 16px Inter"; ctx.textAlign = "center"; ctx.fillText("C", cathodeX + 20, 10);
+            
+            ctx.fillStyle = "#64748b"; ctx.fillRect(anodeX - 3, -45, 6, 90);
+            ctx.fillStyle = "#f8fafc"; ctx.fillText("A", anodeX - 20, 10);
+
+            if (ui.showEField.checked && Math.abs(voltage) > 0.05) {
+                let fieldStrength = Math.min(1, Math.abs(voltage) / 5);
+                ctx.strokeStyle = `rgba(0, 229, 255, ${0.1 + 0.3 * fieldStrength})`;
+                ctx.fillStyle = ctx.strokeStyle;
+                ctx.lineWidth = 1.5;
+                let numLines = 5;
+                let spacing = 80 / (numLines - 1);
+                for (let i = 0; i < numLines; i++) {
+                    let y = -40 + i * spacing;
+                    ctx.beginPath(); ctx.moveTo(cathodeX + 15, y); ctx.lineTo(anodeX - 15, y); ctx.stroke();
+                    let dir = voltage > 0 ? -1 : 1; 
+                    let lineLen = (anodeX - 15) - (cathodeX + 15);
+                    let progress = (timePhase * 0.5) % 1; 
+                    let ax = dir > 0 ? (cathodeX + 15) + progress * lineLen : (anodeX - 15) - progress * lineLen;
+                    ctx.beginPath(); ctx.moveTo(ax, y); ctx.lineTo(ax - dir*8, y - 4); ctx.lineTo(ax - dir*8, y + 4); ctx.fill();
+                }
+            }
+
+            // 7. LIGHT CONE OVERLAY
+            if(intensity > 0) {
+                ctx.fillStyle = colorStr.replace('rgb', 'rgba').replace(')', `, ${intensity/150})`);
+                ctx.beginPath(); ctx.moveTo(lampGlobalX, lampGlobalY); ctx.lineTo(cathodeX + 5, -45); ctx.lineTo(cathodeX + 5, 45); ctx.closePath(); ctx.fill();
+            }
+
+            // 9. ANIMATION LOGIC (Photons & Electrons)
+            if (intensity > 0 && photons.length < 240) {
+                photonAccumulator += (intensity / 100) * 2.2;
+                while (photonAccumulator >= 1) {
+                    let targetY = (Math.random() - 0.5) * 80; 
+                    photons.push(new Photon(lampGlobalX, lampGlobalY, cathodeX, targetY, colorStr));
+                    photonAccumulator -= 1;
+                }
+            } else { photonAccumulator = 0; }
+            
+            photons.forEach(p => { p.update(cathodeX); p.draw(ctx, timePhase); });
+            photons = photons.filter(p => p.active);
+
+            electrons.forEach(e => { e.update(cathodeX, anodeX, voltage, current); e.draw(ctx); });
+            electrons = electrons.filter(e => e.active);
+
+            bursts.forEach(b => {
+                b.t += 0.055;
+                ctx.globalAlpha = Math.max(0, 1 - b.t);
+                if (b.type === 'burst') {
+                    ctx.strokeStyle = b.color; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, 3 + b.t * 22, 0, Math.PI * 2); ctx.stroke();
+                } else if (b.type === 'struggle') {
+                    let up = Math.sin(Math.min(Math.PI, b.t * Math.PI)) * 10;
+                    ctx.fillStyle = b.color;
+                    ctx.beginPath(); ctx.arc(b.x + b.t * 5, b.y - up, 3.2, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 12;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, 5 + b.t * 8, 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+                ctx.globalAlpha = 1;
+            });
+            bursts = bursts.filter(b => b.t < 1);
+            if (bursts.length > 150) bursts.splice(0, bursts.length - 150);
+
+            if (kMax === 0 && intensity > 0) {
+                ctx.fillStyle = "rgba(239, 68, 68, 0.9)"; ctx.font = "bold 14px 'Orbitron'"; ctx.textAlign = "center";
+                ctx.fillText("NO PHOTOEMISSION (E < Φ)", 0, -85);
+            }
+
+            ctx.restore();
+        }
+
+        // --- NEW: DAVISSON-GERMER RENDER ---
+        function renderDavissonGermer(timePhase) {
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            let cssWidth = canvas.width / dpr;
+            let cssHeight = canvas.height / dpr;
+            if (cssWidth < 100) return;
+
+            ctx.scale(dpr, dpr);
+            let cx = cssWidth / 2; 
+            let cy = cssHeight / 2; 
+            
+            ctx.save(); 
+            ctx.translate(cx, cy);
+
+            let { dgVolt, dgAngle, peakTheta, dgInt } = physicsState;
+
+            // Geometry Layout
+            let gunY = -150;
+            let crystalY = 0;
+            
+            // 1. Target Crystal Lattice (Nickel)
+            ctx.save(); 
+            ctx.translate(0, crystalY);
+            ctx.fillStyle = "#475569"; ctx.fillRect(-80, 0, 160, 40); 
+            ctx.fillStyle = "#0f172a"; 
+            for(let layer=10; layer<=30; layer+=15) {
+                for(let ix=-60; ix<=60; ix+=20) { 
+                    ctx.beginPath(); ctx.arc(ix, layer, 4, 0, Math.PI*2); ctx.fill(); 
+                }
+            }
+            ctx.restore();
+
+            // 2. Electron Gun
+            let pName = "Electron";
+            if (ui.particle && ui.particle.value === 'proton') pName = "Proton";
+            if (ui.particle && ui.particle.value === 'alpha') pName = "Alpha";
+
+            ctx.fillStyle = "#334155"; ctx.fillRect(-25, gunY, 50, 50);
+            ctx.fillStyle = "#63c79b"; ctx.fillRect(-8, gunY + 50, 16, 12);
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 12px Inter"; ctx.textAlign="center"; 
+            ctx.fillText(`${pName} Gun`, 0, gunY - 15);
+            ctx.fillStyle = "#63c79b"; ctx.fillText(`${dgVolt} V`, 0, gunY + 25);
+
+            // 3. Incident Beam (Dashed Line)
+            ctx.strokeStyle = "rgba(57, 255, 20, 0.7)"; ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
+            let dashOffset = -(timePhase * 20) % 10; ctx.lineDashOffset = dashOffset;
+            ctx.beginPath(); ctx.moveTo(0, gunY + 62); ctx.lineTo(0, crystalY); ctx.stroke(); 
+            ctx.setLineDash([]); ctx.lineDashOffset = 0;
+
+            // 4. Detector Track
+            ctx.beginPath(); ctx.arc(0, crystalY, 140, -Math.PI, 0);
+            ctx.strokeStyle = "rgba(255,255,255,0.1)"; ctx.lineWidth = 2; ctx.stroke();
+
+            // 5. Calculate & Draw Scattering Lobe (Exactly matching textbook polar graph)
+            let peakAmp = Math.exp(-Math.pow(dgVolt - 54, 2) / 80); 
+            ctx.save(); ctx.translate(0, crystalY); 
+            ctx.beginPath(); ctx.moveTo(0, 0);
+            
+            // Right quadrant (0 to 90 deg)
+            for(let a = 0; a <= Math.PI/2 + 0.05; a += 0.05) {
+                let deg = a * 180 / Math.PI; 
+                let r = 25 * Math.cos(a); // Base Teardrop
+                if (peakTheta) r += 110 * peakAmp * Math.exp(-Math.pow(deg - peakTheta, 2) / 25); // Gaussian Spur
+                ctx.lineTo(r * Math.sin(a), -r * Math.cos(a));
+            }
+            // Left quadrant (Mirror for symmetry)
+            for(let a = Math.PI/2; a >= 0; a -= 0.05) {
+                let deg = a * 180 / Math.PI; 
+                let r = 25 * Math.cos(a); 
+                if (peakTheta) r += 110 * peakAmp * Math.exp(-Math.pow(deg - peakTheta, 2) / 25);
+                ctx.lineTo(-r * Math.sin(a), -r * Math.cos(a)); 
+            }
+            ctx.closePath(); 
+            ctx.fillStyle = `rgba(57, 255, 20, ${0.15 + 0.3 * peakAmp})`; ctx.fill();
+            ctx.strokeStyle = "#63c79b"; ctx.lineWidth = 2; ctx.stroke();
+
+            // Draw the vertical axis line and Incident Beam Label to match the textbook diagram
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.4)"; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(0, -180); ctx.lineTo(0, 0); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-5, -10); ctx.lineTo(0, 0); ctx.lineTo(5, -10); ctx.stroke();
+            
+            ctx.save();
+            ctx.translate(-15, -100);
+            ctx.rotate(-Math.PI/2);
+            ctx.fillStyle = "#f8fafc"; ctx.font = "bold 13px Inter"; ctx.textAlign="center";
+            ctx.fillText("Incident Beam", 0, 0);
+            ctx.restore();
+
+            // 6. Draw Movable Detector
+            let phiRad = dgAngle * Math.PI / 180;
+            let detX = 140 * Math.sin(phiRad); let detY = -140 * Math.cos(phiRad);
+            
+            ctx.strokeStyle = "rgba(0, 229, 255, 0.4)"; ctx.setLineDash([3, 4]); ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(detX, detY); ctx.stroke(); ctx.setLineDash([]);
+            
+            // Detector Box Graphic
+            ctx.save(); ctx.translate(detX, detY); ctx.rotate(phiRad);
+            ctx.fillStyle = "rgba(15, 23, 42, 0.9)"; ctx.strokeStyle = "#38c6d9"; ctx.lineWidth = 2;
+            ctx.fillRect(-15, -20, 30, 20); ctx.strokeRect(-15, -20, 30, 20);
+            ctx.fillStyle = "#38c6d9"; ctx.beginPath(); ctx.arc(0, -20, 4, 0, Math.PI*2); ctx.fill();
+            ctx.restore();
+
+            // 7. Animate Diffracted Electron Matter-Waves heading to the detector
+            if (dgInt > 2) {
+                ctx.rotate(phiRad); ctx.beginPath();
+                for(let r = 10; r < 130; r++) {
+                    let waveAmp = Math.min(dgInt / 8, 12); 
+                    let wave = Math.sin(r * 0.25 - timePhase * 6) * waveAmp;
+                    if (r===10) ctx.moveTo(wave, -r); else ctx.lineTo(wave, -r);
+                }
+                ctx.strokeStyle = `rgba(0, 229, 255, ${Math.min(1, dgInt/40)})`; ctx.lineWidth = 2.5; ctx.stroke();
+                ctx.rotate(-phiRad);
+            }
+
+            // Labels
+            ctx.fillStyle = "#38c6d9"; ctx.font = "bold 13px Inter"; ctx.textAlign = "left";
+            ctx.fillText(`θ = ${dgAngle}°`, detX + 15, detY - 15);
+
+            if (Math.abs(dgVolt - 54) < 2 && Math.abs(dgAngle - 50) < 2 && (!ui.particle || ui.particle.value === 'electron')) {
+                ctx.fillStyle = "#f4b860"; ctx.font = "bold 11.5px Inter"; ctx.textAlign="center"; 
+                ctx.fillText("Max Diffraction Peak (54V, 50°)", 0, -155);
+            }
+            
+            ctx.restore();
+            ctx.restore();
+        }
+
+        // --- CHART PLUGIN TO ENSURE BACKGROUND IS CAPTURED IN LAB REPORT ---
+        const customCanvasBackgroundColor = {
+            id: 'customCanvasBackgroundColor',
+            beforeDraw: (chart, args, options) => {
+                const {ctx} = chart;
+                ctx.save();
+                ctx.globalCompositeOperation = 'destination-over';
+                ctx.fillStyle = options.color || '#0f172a';
+                ctx.fillRect(0, 0, chart.width, chart.height);
+                ctx.restore();
+            }
+        };
+
+        // --- CHART.JS CONFIGURATIONS ---
+        function initCharts() {
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            
+            const gridConfig = { color: (c) => c.tick && c.tick.value === 0 ? '#475569' : 'rgba(255,255,255,0.05)', lineWidth: (c) => c.tick && c.tick.value === 0 ? 1.5 : 1 };
+
+            // --- SMART STOPPING POTENTIAL PLUGIN (PE ONLY) ---
+            const stoppingPotentialPlugin = {
+                id: 'stoppingPotentialPlugin',
+                afterDatasetsDraw(chart) {
+                    if (appMode !== 'pe' || chart.width === 0 || !chart.chartArea) return; 
+                    const { ctx, scales: { x, y } } = chart;
+                    let drawnLabels = []; 
+
+                    chart.data.datasets.forEach((dataset, index) => {
+                        if (dataset.label === 'Tracker' || dataset.v0 === undefined || dataset.v0 <= 0) return;
+
+                        let V0 = dataset.v0;
+                        let pxX = x.getPixelForValue(-V0);
+                        let pxY = y.getPixelForValue(0);
+                        let isSaved = index > 1;
+
+                        ctx.save();
+                        let color = dataset.borderColor || '#a78bfa';
+                        
+                        let exactMatch = false;
+                        let yOffsetBase = pxY - 25; 
+                        
+                        for(let l of drawnLabels) {
+                            let dx = Math.abs(l.x - pxX);
+                            if (dx < 2) { exactMatch = true; break; } 
+                            else if (dx < 40) { yOffsetBase -= 18; }
+                        }
+
+                        if (!exactMatch) {
+                            drawnLabels.push({x: pxX, y: yOffsetBase});
+                            ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath();
+                            if (pxX > chart.chartArea.left + 60) {
+                                ctx.moveTo(pxX - 3, pxY - 3); ctx.lineTo(pxX - 10, yOffsetBase); ctx.lineTo(pxX - 25, yOffsetBase); ctx.stroke();
+                                ctx.font = isSaved ? '10px Inter' : 'bold 11px Inter'; ctx.fillStyle = color; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                                ctx.fillText(`-V₀ (${(-V0).toFixed(2)}V)`, pxX - 29, yOffsetBase);
+                            } else {
+                                ctx.moveTo(pxX, pxY - 5); ctx.lineTo(pxX, yOffsetBase); ctx.stroke();
+                                ctx.font = isSaved ? '10px Inter' : 'bold 11px Inter'; ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+                                ctx.fillText(`-V₀ (${(-V0).toFixed(2)}V)`, pxX + 5, yOffsetBase + 3);
+                            }
+                        }
+                        
+                        ctx.fillStyle = isSaved ? '#010308' : '#f8fafc'; ctx.strokeStyle = color; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.arc(pxX, pxY, isSaved ? 3.5 : 4.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+                        ctx.restore();
+                    });
+                }
+            };
+
+            const interceptPlugin = {
+                id: 'interceptPlugin',
+                afterDatasetsDraw(chart) {
+                    if (appMode !== 'pe' || chart.width === 0 || !chart.chartArea) return; 
+                    const { ctx, scales: { x, y } } = chart;
+                    let Phi = physicsState.Phi; let fc = Phi / 0.41357; 
+                    let x0 = x.getPixelForValue(0); let y0 = y.getPixelForValue(0);
+                    let pxYInt = y.getPixelForValue(-Phi); let pxXInt = x.getPixelForValue(fc);
+
+                    ctx.save(); ctx.font = 'bold 11px Inter';
+                    ctx.strokeStyle = 'rgba(0, 229, 255, 0.6)'; ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.moveTo(x0 + 4, pxYInt + 4); ctx.lineTo(x0 + 15, pxYInt + 15); ctx.lineTo(x0 + 20, pxYInt + 15); ctx.stroke();
+                    ctx.fillStyle = '#38c6d9'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(`-Φ (${-Phi.toFixed(2)} eV)`, x0 + 25, pxYInt + 15);
+                    
+                    ctx.strokeStyle = 'rgba(244, 184, 96, 0.6)';
+                    ctx.beginPath(); ctx.moveTo(pxXInt + 4, y0 + 4); ctx.lineTo(pxXInt + 15, y0 + 20); ctx.lineTo(pxXInt + 20, y0 + 20); ctx.stroke();
+                    ctx.fillStyle = '#f4b860'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(`f_c (${fc.toFixed(2)})`, pxXInt + 25, y0 + 20);
+                    
+                    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(x0, pxYInt, 4.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+                    ctx.beginPath(); ctx.arc(pxXInt, y0, 4.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+                    ctx.restore();
+                }
+            };
+
+            ivChart = new Chart(document.getElementById('ivChart'), {
+                type: 'line',
+                data: { datasets: [{ label: 'Active Curve', data: [], borderColor: '#a78bfa', fill: false, tension: 0.4, pointRadius: 0, borderWidth: 3 }, { label: 'Tracker', data: [], backgroundColor: '#fff', borderColor: '#a78bfa', borderWidth: 2, pointRadius: 5, type: 'scatter' }] },
+                options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, customCanvasBackgroundColor: {color: '#0f172a'} }, scales: { x: { type: 'linear', min: -5, max: 5, grid: gridConfig, ticks: { stepSize: 1, callback: (v) => (v > 0 ? `+${v}V` : `${v}V`) }, title: { display: true, text: 'Collector Potential V (V)' } }, y: { type: 'linear', min: -1, max: 12, grid: gridConfig, ticks: { stepSize: 2 }, title: { display: true, text: 'Photoelectric Current I (µA)' } } } },
+                plugins: [stoppingPotentialPlugin, customCanvasBackgroundColor]
+            });
+
+            intChart = new Chart(document.getElementById('intChart'), {
+                type: 'line',
+                data: { datasets: [{ label: 'I vs Intensity', data: [], borderColor: '#38c6d9', fill: false, tension: 0, pointRadius: 0, borderWidth: 3 }, { label: 'Tracker', data: [], backgroundColor: '#fff', borderColor: '#38c6d9', borderWidth: 2, pointRadius: 5, type: 'scatter' }] },
+                options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, customCanvasBackgroundColor: {color: '#0f172a'} }, scales: { x: { type: 'linear', min: 0, max: 100, grid: gridConfig, ticks: { stepSize: 20 }, title: { display: true, text: 'Light Intensity (%)' } }, y: { type: 'linear', min: 0, max: 12, grid: gridConfig, ticks: { stepSize: 2 }, title: { display: true, text: 'Current (µA)' } } } },
+                plugins: [customCanvasBackgroundColor]
+            });
+
+            freqChart = new Chart(document.getElementById('freqChart'), {
+                type: 'line',
+                data: { datasets: [{ label: 'K_max vs ν', data: [], borderColor: '#f4b860', fill: false, borderWidth: 3, pointRadius: 0 }, { label: 'Tracker', data: [], backgroundColor: '#fff', borderColor: '#f4b860', borderWidth: 2, pointRadius: 5, type: 'scatter' }] },
+                options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, customCanvasBackgroundColor: {color: '#0f172a'} }, scales: { x: { type: 'linear', min: 0, max: 20, grid: gridConfig, ticks: { stepSize: 4 }, title: { display: true, text: 'Frequency ν (×10¹⁴ Hz)' } }, y: { type: 'linear', min: -6, max: 6, grid: gridConfig, ticks: { stepSize: 2 }, title: { display: true, text: 'K_max (eV)' } } } },
+                plugins: [interceptPlugin, customCanvasBackgroundColor]
+            });
+
+            const textbookPolarPlugin = {
+                id: 'textbookPolarPlugin',
+                beforeDatasetsDraw(chart) {
+                    if (appMode !== 'dg' || chart.width === 0) return;
+                    const { ctx, scales: { x, y } } = chart;
+                    
+                    let x0 = x.getPixelForValue(0);
+                    let y0 = y.getPixelForValue(0);
+
+                    ctx.save();
+                    
+                    // 1. Draw Vertical Axis (Incident Beam)
+                    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.5;
+                    let yTop = y.getPixelForValue(110);
+                    ctx.beginPath(); ctx.moveTo(x0, yTop); ctx.lineTo(x0, y0); ctx.stroke();
+                    
+                    // Draw Downward Arrowhead at the Origin
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath(); 
+                    ctx.moveTo(x0, y0); 
+                    ctx.lineTo(x0 - 6, y0 - 12); 
+                    ctx.lineTo(x0 + 6, y0 - 12); 
+                    ctx.fill();
+
+                    // Draw "Incident Beam" Label (Rotated vertically)
+                    ctx.save();
+                    ctx.translate(x0 - 25, (yTop + y0) / 2);
+                    ctx.rotate(-Math.PI / 2);
+                    ctx.font = '900 16px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Incident Beam', 0, 0);
+                    ctx.restore();
+                    
+                    // 2. Draw Horizontal Axis (Crystal Surface)
+                    let xRight = x.getPixelForValue(110);
+                    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(xRight, y0); ctx.stroke();
+
+                    // Draw Voltage Label centered below the X-axis
+                    ctx.font = '900 22px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(physicsState.dgVolt + ' V', x0 + (xRight - x0) / 2, y0 + 35);
+
+                    // 3. Draw Dashed line for current detector angle
+                    let currentAngle = physicsState.dgAngle;
+                    let rad = currentAngle * Math.PI / 180;
+                    
+                    // Project the dashed line outward
+                    let lineLen = 110; 
+                    let pxX = x.getPixelForValue(lineLen * Math.sin(rad));
+                    let pxY = y.getPixelForValue(lineLen * Math.cos(rad));
+
+                    ctx.strokeStyle = '#94a3b8'; 
+                    ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(pxX, pxY); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // 4. Draw the angle arc (phi)
+                    let arcRadius = 40;
+                    ctx.beginPath(); ctx.arc(x0, y0, arcRadius, -Math.PI/2, -Math.PI/2 + rad, false); ctx.stroke();
+                    
+                    // 5. Position text for the angle
+                    let textRad = (currentAngle / 2) * Math.PI / 180;
+                    ctx.fillStyle = '#f8fafc'; ctx.font = '14px Inter'; ctx.textAlign = 'left';
+                    let textPx = x0 + (arcRadius + 12) * Math.sin(textRad);
+                    let textPy = y0 - (arcRadius + 12) * Math.cos(textRad);
+                    ctx.fillText('φ = ' + currentAngle + '°', textPx, textPy);
+
+                    ctx.restore();
+                }
+            };
+
+            dgChart = new Chart(document.getElementById('dgChart'), {
+                type: 'scatter', 
+                data: { 
+                    datasets: [
+                        { label: 'Scattered Intensity', data: [], borderColor: '#f8fafc', backgroundColor: 'transparent', borderWidth: 2, showLine: true, fill: false, tension: 0.4, pointRadius: 0 }, 
+                        { label: 'Detector Tracker', data: [], backgroundColor: '#010308', borderColor: '#38c6d9', borderWidth: 2, pointRadius: 5 }
+                    ] 
+                },
+                options: { 
+                    responsive: true, maintainAspectRatio: false, animation: false, 
+                    plugins: { legend: { display: false }, customCanvasBackgroundColor: {color: '#0f172a'} }, 
+                    scales: { 
+                        // Locked to Quadrant 1
+                        x: { type: 'linear', min: 0, max: 120, display: false }, 
+                        y: { type: 'linear', min: 0, max: 120, display: false } 
+                    },
+                    // --- FIX: INCREASED LEFT AND BOTTOM PADDING ---
+                    layout: { padding: { top: 20, right: 30, bottom: 50, left: 40 } }
+                },
+                plugins: [textbookPolarPlugin, customCanvasBackgroundColor]
+            });
+        }
+
+        function snapshotCurve() {
+            let traceData = ivChart.data.datasets[0].data.slice(); 
+            savedTraces.push({ data: traceData, borderColor: `rgba(167, 139, 250, ${0.8 - savedTraces.length * 0.25})`, borderWidth: 2, fill: false, tension: 0.4, pointRadius: 0, v0: physicsState.V0 });
+            if(savedTraces.length > 3) savedTraces.shift();
+            updatePhysicsAndCharts(); 
+        }
+
+        // --- UPDATE MATHEMATICS & GRAPHS ---
+        function updatePhysicsAndCharts() {
+            // Read Inputs
+            let Phi = parseFloat(ui.metal.value);
+            let lambda = parseFloat(ui.wave.value);
+            let intensity = parseFloat(ui.intensity.value);
+            let voltage = parseFloat(ui.voltage.value);
+            let dgVolt = parseFloat(ui.dgVoltSlider.value);
+            let dgAngle = parseFloat(ui.dgAngleSlider.value);
+
+            // 1. Photoelectric Math (Original)
+            let freq = 3000 / lambda;
+            let E = hc / lambda;
+            let kMax = E > Phi ? (E - Phi) : 0;
+            let V0 = kMax;
+
+            let satCurrent = (intensity / 100) * 8.0; 
+            let displayCurrent = 0;
+            
+            if (kMax > 0 && intensity > 0) {
+                if (voltage > -V0) {
+                    let vEff = voltage + V0;
+                    let base = Math.max(0, 1 - Math.exp(-1.8 * vEff));
+                    displayCurrent = satCurrent * Math.pow(base, 3);
+                }
+            }
+            if (displayCurrent < 0.001) displayCurrent = 0;
+
+            // 2. Davisson-Germer Math
+            let particleType = ui.particle ? ui.particle.value : 'electron';
+            let lambda_nm;
+            
+            // Apply mass and charge adjustments for different particles
+            if (particleType === 'electron') {
+                lambda_nm = 1.226 / Math.sqrt(dgVolt);
+            } else if (particleType === 'proton') {
+                lambda_nm = 0.0286 / Math.sqrt(dgVolt);
+            } else if (particleType === 'alpha') {
+                lambda_nm = 0.0101 / Math.sqrt(dgVolt);
+            }
+            
+            // --- CALIBRATED DIFFRACTION PEAK ---
+            let peakT = null;
+            let peakAmp = 0;
+            
+            // The textbook 54V/50° peak only occurs for Electrons
+            if (particleType === 'electron') {
+                let sinTheta = Math.sin(50 * Math.PI / 180) * Math.sqrt(54 / dgVolt);
+                peakT = sinTheta <= 1 ? Math.asin(sinTheta) * 180 / Math.PI : null;
+                peakAmp = Math.exp(-Math.pow(dgVolt - 54, 2) / 80);
+            }
+            // --- EXACT TEXTBOOK INTENSITY FUNCTION ---
+            let calcIntensity = (theta) => {
+                let rad = theta * Math.PI / 180;
+                
+                // 1. The Stalk and the Neck
+                let base = 90 * Math.pow(Math.cos(rad), 1.5);
+                base *= (1 - 0.55 * Math.exp(-Math.pow(theta - 32, 2) / 250));
+                
+                // 2. Constructive Interference (Diffraction Spur)
+                if (peakT) {
+                    base += 105 * peakAmp * Math.exp(-Math.pow(theta - peakT, 2) / 25); 
+                }
+                return base;
+            };
+            
+            let currentDgI = calcIntensity(dgAngle);
+
+            physicsState = { Phi, lambda, intensity, voltage, freq, E, kMax, V0, current: displayCurrent, satCurrent, dgVolt, dgAngle, dgInt: currentDgI, l_db: lambda_nm, peakTheta: peakT };
+
+            // Update UI
+            ui.valWave.innerText = lambda + " nm";
+            ui.valInt.innerText = intensity + " %";
+            ui.valVolt.innerText = (voltage >= 0 ? "+" : "") + voltage.toFixed(2) + " V";
+            ui.dgVoltVal.innerText = dgVolt + " V";
+            ui.dgAngleVal.innerText = dgAngle + " °";
+            
+            // Only update graphs for the active mode to prevent rendering errors
+            if (appMode === 'pe') {
+                ui.outE.innerText = E.toFixed(2) + " eV";
+                ui.outK.innerText = kMax.toFixed(2) + " eV";
+                ui.outV0.innerText = "-" + V0.toFixed(2) + " V";
+                ui.outI.innerText = displayCurrent.toFixed(3) + " µA";
+
+                let ivData = [];
+                for (let v = -5; v <= 5; v += 0.1) {
+                    if (kMax === 0 || intensity === 0 || v <= -V0) {
+                        ivData.push({ x: v, y: 0 });
+                    } else {
+                        let vEff = v + V0;
+                        let base = Math.max(0, 1 - Math.exp(-1.8 * vEff));
+                        ivData.push({ x: v, y: satCurrent * Math.pow(base, 3) });
+                    }
+                }
+                
+                let newDatasets = [
+                    { label: 'Active Curve', data: ivData, borderColor: '#a78bfa', fill: false, tension: 0.4, pointRadius: 0, borderWidth: 3, v0: V0 },
+                    { label: 'Tracker', data: [{ x: voltage, y: displayCurrent }], backgroundColor: '#fff', borderColor: '#a78bfa', borderWidth: 2, pointRadius: 5, type: 'scatter', order: -1 }
+                ];
+                savedTraces.forEach(trace => newDatasets.push(trace));
+                if (ivChart && ivChart.chartArea) { ivChart.data.datasets = newDatasets; ivChart.update(); }
+
+                let intData = [];
+                for (let i_val = 0; i_val <= 100; i_val += 10) {
+                    if (kMax === 0 || voltage <= -V0) { intData.push({ x: i_val, y: 0 }); } 
+                    else { 
+                        let sat_at_i = (i_val / 100) * 8.0; 
+                        let vEff = voltage + V0;
+                        let base = Math.max(0, 1 - Math.exp(-1.8 * vEff));
+                        intData.push({ x: i_val, y: sat_at_i * Math.pow(base, 3) }); 
+                    }
+                }
+                if (intChart && intChart.chartArea) { intChart.data.datasets[0].data = intData; intChart.data.datasets[1].data = [{ x: intensity, y: displayCurrent }]; intChart.update(); }
+
+                let fData = [];
+                for (let f = 0; f <= 20; f += 0.5) fData.push({ x: f, y: (0.41357 * f) - Phi });
+                
+                if (freqChart && freqChart.chartArea) {
+                    freqChart.data.datasets[0].data = fData;
+                    freqChart.data.datasets[0].segment = { borderColor: ctx => ctx.p0.parsed.y < 0 ? '#ef4444' : '#f4b860', borderDash: ctx => ctx.p0.parsed.y < 0 ? [4, 4] : undefined };
+                    freqChart.data.datasets[1].data = [{ x: freq, y: (0.41357 * freq) - Phi }];
+                    freqChart.update();
+                }
+            } else {
+                // Update DG Telemetry text
+                ui.outLdb.innerText = lambda_nm.toFixed(3) + " nm";
+                ui.outDgInt.innerText = currentDgI.toFixed(1);
+
+                // Update DG Graph (1st Quadrant Textbook Mapping)
+                let dgData = [];
+
+                // Start at 12° to keep the curve detached from the Y-axis (incident beam gap)
+                for(let a = 12; a <= 90; a += 1) {
+                    let I = calcIntensity(a);
+                    let rad = a * Math.PI / 180;
+                    
+                    dgData.push({ x: I * Math.sin(rad), y: I * Math.cos(rad) });
+                }
+
+                if (dgChart) {
+                    dgChart.data.datasets[0].data = dgData;
+                    
+                    let detRad = dgAngle * Math.PI / 180;
+                    if (dgAngle < 12) {
+                        dgChart.data.datasets[1].data = [];
+                    } else {
+                        dgChart.data.datasets[1].data = [{ x: currentDgI * Math.sin(detRad), y: currentDgI * Math.cos(detRad) }];
+                    }
+                    dgChart.update();
+                }
+            }
+        }
+
+        [ui.metal, ui.wave, ui.intensity, ui.voltage, ui.dgVoltSlider, ui.dgAngleSlider, ui.showEField, ui.particle].forEach(el => { 
+            if(el) {
+                el.addEventListener('input', updatePhysicsAndCharts); 
+                el.addEventListener('change', updatePhysicsAndCharts); 
+            }
+        });
+        [ui.metal, ui.wave, ui.intensity, ui.voltage].forEach(el => {
+            if (!el) return;
+            const clearTransit = () => { electrons = []; photons = []; bursts = []; photonAccumulator = 0; };
+            el.addEventListener('input', clearTransit);
+            el.addEventListener('change', clearTransit);
+        });
+
+        function animate(time) {
+            try {
+                renderCanvas(time * 0.005);
+                window.__plabRenderErrors = 0;
+            } catch (err) {
+                /* v9.22: a mid-frame error used to kill the loop → lab FROZE.
+                   Now: report 3 strikes in red, but ALWAYS keep the loop alive. */
+                window.__plabRenderErrors = (window.__plabRenderErrors || 0) + 1;
+                if (window.__plabRenderErrors >= 3) {
+                    var sb = document.getElementById('plabBootStrip');
+                    if (sb && !sb.dataset.err) {
+                        sb.dataset.err = '1';
+                        sb.style.color = '#F87171'; sb.style.borderColor = 'rgba(248,113,113,0.65)';
+                        sb.textContent = '✖ RENDER LOOP: ' + String((err && err.message) || err).slice(0, 80) + ' · v9.22';
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function calculatePlanck() {
+            // Read points from the theoretical line in the K_max vs freq chart
+            let data = freqChart.data.datasets[0].data;
+            if (data.length < 2) return;
+            
+            let pt1 = data[5]; 
+            let pt2 = data[data.length - 5]; 
+            
+            let dy = pt2.y - pt1.y; // Change in Energy (eV)
+            let dx = pt2.x - pt1.x; // Change in Frequency (x10^14 Hz)
+            
+            // Slope = dy / (dx * 10^14)
+            let h_eVs = dy / (dx * 1e14); 
+            let h_Js = h_eVs * 1.602e-19; 
+            
+            let resDiv = document.getElementById('planckResult');
+            resDiv.style.display = "block";
+            resDiv.innerHTML = `Calculated h = ${(h_eVs * 1e15).toFixed(3)} × 10⁻¹⁵ eV·s <br><span style="font-size:10px; color:#94a3b8;">Standard: 4.136 × 10⁻¹⁵ eV·s (or ${(h_Js * 1e34).toFixed(3)} × 10⁻³⁴ J·s)</span>`;
+        }
+
+        function resetSim() {
+            if (ui.particle) ui.particle.value = 'electron';
+            ui.wave.value = 400; ui.intensity.value = 60; ui.voltage.value = 0; ui.metal.value = "2.28"; 
+            ui.dgVoltSlider.value = 54; ui.dgAngleSlider.value = 50;
+            
+            electrons = []; photons = []; savedTraces = []; photonAccumulator = 0; dataLogPE = []; dataLogDG = [];
+            
+            document.querySelector('#logTablePE tbody').innerHTML = ""; 
+            document.querySelector('#logTableDG tbody').innerHTML = "";
+            document.getElementById('planckResult').style.display = "none";
+            
+            updatePhysicsAndCharts();
+        }
+        
+        // --- DRAG INTERACTION FOR DG DETECTOR ---
+        let isDraggingDetector = false;
+
+        // Start dragging when mouse is pressed on the canvas
+        canvas.addEventListener('mousedown', (e) => {
+            if (appMode !== 'dg') return;
+            isDraggingDetector = true;
+            updateDetectorAngleFromMouse(e);
+        });
+
+        // Track movement across the whole window so dragging doesn't break if they move the mouse fast
+        window.addEventListener('mousemove', (e) => {
+            if (appMode !== 'dg' || !isDraggingDetector) return;
+            updateDetectorAngleFromMouse(e);
+        });
+
+        // Stop dragging when mouse is released
+        window.addEventListener('mouseup', () => {
+            isDraggingDetector = false;
+        });
+
+        function updateDetectorAngleFromMouse(e) {
+            let rect = canvas.getBoundingClientRect();
+            
+            // Get exact mouse coordinates relative to the canvas
+            let mouseX = e.clientX - rect.left;
+            let mouseY = e.clientY - rect.top;
+            
+            // Center of the canvas (where the crystal is located)
+            let cx = rect.width / 2;
+            let cy = rect.height / 2;
+            
+            // Calculate distance from center
+            let dx = mouseX - cx;
+            let dy = mouseY - cy;
+            
+            // Calculate the angle from straight UP (-y axis in canvas space)
+            let angleRad = Math.atan2(dx, -dy);
+            let angleDeg = Math.round(angleRad * (180 / Math.PI));
+            
+            // Clamp the angle strictly between 0 and 90 degrees
+            if (angleDeg < 0) angleDeg = 0;
+            if (angleDeg > 90) angleDeg = 90;
+            
+            // Automatically update the slider and trigger the physics engine
+            ui.dgAngleSlider.value = angleDeg;
+            updatePhysicsAndCharts();
+        }
+
+        function plabBoot() {
+            if (window.__plabBooted) return;
+            window.__plabBooted = 1;
+            try { requestAnimationFrame(animate); window.__plabMark = 'ANIM-OK'; } catch (e0) {}
+            try { initCharts(); window.__plabMark = 'CHARTS-OK'; } catch (e1) {}
+            try { setMode('pe'); window.__plabMark = 'MODE-OK'; } catch (e2) { try { updatePhysicsAndCharts(); window.__plabMark = 'FORCE-OK'; } catch (e3) { window.__plabMark = 'BOOT-THREW'; } }
+        }
+        /* v9.20 THE FIX: boot on DOMContentLoaded — never wait for window.load,
+           which hangs forever when ANY resource (fonts/CDN/challenge) stalls. */
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', plabBoot);
+        else plabBoot();
+        setTimeout(plabBoot, 1200); /* belt-and-braces: idempotent */
+    </script>
+<script data-cfasync="false" src="../vendor/supabase.js?v=350"></script>
+<script data-cfasync="false" src="../access.js?v=800"></script>
+<script data-cfasync="false" src="../suba-intelligence.js?v=800"></script>
+<script src="../learning-progress.js?v=403"></script>
+<script src="lab-clean.js?v=414"></script>
+<div id="plabExperiments" style="position:fixed; left:12px; bottom:12px; z-index:2147483200; background:linear-gradient(160deg,#0F172A,#0B1226); border:1px solid rgba(0,240,255,0.35); border-radius:14px; padding:10px 12px; font-family:Inter,system-ui,sans-serif; box-shadow:0 16px 40px rgba(0,0,0,0.5); width:186px;">
+    <span id="plabExpX" style="position:absolute; top:4px; right:8px; color:#64748b; cursor:pointer; font:700 12px Inter,sans-serif;">✕</span>
+    <div style="font-size:0.58rem; font-weight:800; letter-spacing:1.4px; color:#00F0FF; text-transform:uppercase; margin-bottom:7px;">🧪 Experiments — one tap</div>
+    <button data-exp="uv" type="button" style="display:block; width:100%; text-align:left; border:none; border-radius:9px; padding:8px 10px; margin-bottom:6px; background:linear-gradient(135deg,#7C3AED,#00E5FF); color:#fff; font:800 0.7rem Inter,system-ui,sans-serif; cursor:pointer;">💥 UV on Sodium (ejects!)</button>
+    <button data-exp="zinc" type="button" style="display:block; width:100%; text-align:left; border:none; border-radius:9px; padding:8px 10px; margin-bottom:6px; background:rgba(245,158,11,0.14); color:#F59E0B; font:800 0.7rem Inter,system-ui,sans-serif; cursor:pointer;">🔰 Zinc refuses (E &lt; Φ)</button>
+    <button data-exp="red" type="button" style="display:block; width:100%; text-align:left; border:none; border-radius:9px; padding:8px 10px; margin-bottom:6px; background:rgba(239,68,68,0.14); color:#F87171; font:800 0.7rem Inter,system-ui,sans-serif; cursor:pointer;">🔴 Deep red (too weak)</button>
+    <button data-exp="stop" type="button" style="display:block; width:100%; text-align:left; border:none; border-radius:9px; padding:8px 10px; background:rgba(34,197,94,0.14); color:#4ADE80; font:800 0.7rem Inter,system-ui,sans-serif; cursor:pointer;">⚡ Stopping potential (I → 0)</button>
+</div>
+<script data-cfasync="false" id="plab-experiments">
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var card = document.getElementById('plabExperiments');
+        if (!card) return;
+        var fab = document.createElement('div');
+        fab.textContent = '🧪';
+        fab.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:2147483200;width:40px;height:40px;border-radius:50%;background:#0F172A;border:1px solid rgba(0,240,255,0.5);color:#00F0FF;font:700 17px/38px Inter,sans-serif;text-align:center;cursor:pointer;display:none;box-shadow:0 8px 22px rgba(0,0,0,0.5);';
+        document.body.appendChild(fab);
+        card.style.display = 'none';
+        fab.style.display = 'block';
+        document.getElementById('plabExpX').addEventListener('click', function () { card.style.display = 'none'; fab.style.display = 'block'; });
+        fab.addEventListener('click', function () { card.style.display = 'block'; fab.style.display = 'none'; });
+        function setS(id, v) {
+            var s = document.getElementById(id);
+            if (!s) return;
+            s.value = v;
+            s.dispatchEvent(new Event('input', { bubbles: true }));
+            s.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        var EXPS = {
+            uv:   { metalSelect: '2.28', waveSlider: '300', intensitySlider: '60', voltageSlider: '1.0' },
+            zinc: { metalSelect: '4.31', waveSlider: '300', intensitySlider: '60', voltageSlider: '1.0' },
+            red:  { metalSelect: '2.28', waveSlider: '700', intensitySlider: '80', voltageSlider: '0.0' },
+            stop: { metalSelect: '2.28', waveSlider: '300', intensitySlider: '60', voltageSlider: '-1.9' }
+        };
+        Array.prototype.forEach.call(card.querySelectorAll('button[data-exp]'), function (b) {
+            b.addEventListener('click', function () {
+                var cfg = EXPS[b.getAttribute('data-exp')];
+                Object.keys(cfg).forEach(function (id) { setS(id, cfg[id]); });
+                card.style.borderColor = 'rgba(124,58,237,0.7)';
+                setTimeout(function () { card.style.borderColor = 'rgba(0,240,255,0.35)'; }, 900);
+            });
+        });
+    });
+})();
+</script>
+<div id="plabBootStrip" style="position:fixed; bottom:10px; left:50%; transform:translateX(-50%); z-index:2147483200; font:700 11px Inter,system-ui,sans-serif; letter-spacing:0.4px; padding:6px 14px; border-radius:999px; background:rgba(2,6,17,0.85); border:1px solid rgba(34,197,94,0.45); color:#4ADE80; box-shadow:0 4px 14px rgba(0,0,0,0.4); max-width:94vw; text-align:center; pointer-events:none;">⚛ CORE BOOTING…</div>
+<script data-cfasync="false" id="plab-boot-strip">
+(function () {
+    function say(color, border, txt) {
+        var s = document.getElementById('plabBootStrip');
+        if (!s) return;
+        s.style.color = color; s.style.borderColor = border; s.textContent = txt;
+    }
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var tries = 0;
+        (function probe() {
+            tries++;
+            var s = document.getElementById('plabBootStrip');
+            if (!s) return;
+            var out = document.getElementById('outEnergy');
+            var txt = out ? (out.textContent || '').replace(/^\s+/, '') : '';
+            var live = /^[1-9]/.test(txt) || /^-[1-9]/.test(txt); /* E=1240/lambda is never 0 for 200-800nm */
+            if (s.dataset.err) return; /* sticky red error — never clobbered */
+            if (live) { say('#4ADE80', 'rgba(34,197,94,0.45)', '⚛ CORE LIVE · PhysicsLab ' + (window.__PLAB_BUILD || 'v?')); setTimeout(function(){ if(!s.dataset.err)s.style.opacity='0'; },1400); return; }
+            if (tries === 8) { try { if (typeof updatePhysicsAndCharts === 'function') updatePhysicsAndCharts(); } catch (e) {} }
+            if (tries >= 20) {
+                say('#FBBF24', 'rgba(251,191,36,0.55)', '⚠ CORE STALLED — engine: ' + (window.__plabMark || 'never ran — tap to retry') + ' · build ' + (window.__PLAB_BUILD || 'v?'));
+                s.style.pointerEvents = 'auto'; s.style.cursor = 'pointer';
+                s.onclick = function () {
+                    try { if (typeof plabBoot === 'function') plabBoot(); if (typeof updatePhysicsAndCharts === 'function') updatePhysicsAndCharts(); } catch (e) {}
+                    tries = 0; s.onclick = null; s.style.pointerEvents = 'none';
+                    say('#4ADE80', 'rgba(34,197,94,0.45)', '⚛ RETRYING…'); setTimeout(probe, 300);
+                };
+                return;
+            }
+            setTimeout(probe, 250);
+        })();
+    });
+})();
+</script>
+<script data-cfasync="false" id="plab-labcard">
+(function () {
+    var DATA = ["XII \u00b7 Dual Nature \u2014 Photoelectric Effect", "One photon frees at most one electron: emission needs E = h\u03bd > \u03a6 no matter how bright the light.", [["Why does brighter red light eject nothing from Zinc?", "Each red photon carries less than \u03a6; intensity means MORE photons, not stronger ones."], ["What does the stopping potential measure?", "The maximum kinetic energy: eV\u2080 = K_max \u2014 the most energetic photoelectron just fails to arrive."], ["Why does the current saturate?", "At high enough voltage every ejected electron is collected \u2014 the supply of electrons, not voltage, limits current."]], "Measure the stopping potential at 300 nm and 400 nm on Sodium \u2014 the slope of K_max vs \u03bd is Planck\u2019s constant."];
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var ov = document.getElementById('plabHelpOv');
+        var card = ov ? ov.querySelector('.plabHelpCard') : null;
+        if (!card) return;
+        var st = document.createElement('style');
+        st.textContent = '.plabLc{border-top:1px solid rgba(6,182,212,0.3);margin-top:14px;padding-top:12px;text-align:left}' +
+            '.plabLcTag{font-size:0.58rem;font-weight:800;letter-spacing:1.4px;color:#06B6D4;text-transform:uppercase;margin-bottom:6px}' +
+            '.plabLcCon{font-size:0.8rem;line-height:1.5;color:#F1F5F9;margin-bottom:10px}' +
+            '.plabLcViva{font-size:0.55rem;font-weight:800;letter-spacing:1.2px;color:#22D3EE;text-transform:uppercase;margin-bottom:5px}' +
+            '.plabLcQ{font-size:0.78rem;color:#CBD5E1;padding:6px 8px;border-radius:8px;cursor:pointer;list-style:none}' +
+            '.plabLcQ:hover{background:rgba(34,211,238,0.08)}' +
+            '.plabLcA{display:none;font-size:0.74rem;color:#7DD3FC;padding:2px 8px 8px 20px;line-height:1.5}' +
+            '.plabLcA.open{display:block}' +
+            '.plabLcQuest{font-size:0.74rem;line-height:1.5;color:#67E8F9;background:rgba(6,182,212,0.08);border:1px dashed rgba(6,182,212,0.4);border-radius:10px;padding:8px 10px;margin-top:10px}';
+        card.appendChild(st);
+        function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+        var box = el('div', 'plabLc');
+        box.appendChild(el('div', 'plabLcTag', '🎓 Lab Card — ' + DATA[0]));
+        box.appendChild(el('div', 'plabLcCon', DATA[1]));
+        box.appendChild(el('div', 'plabLcViva', 'Tap a question → the answer'));
+        DATA[2].forEach(function (qa) {
+            var q = el('div', 'plabLcQ', 'Q. ' + qa[0]);
+            var a = el('div', 'plabLcA', qa[1]);
+            q.addEventListener('click', function () { a.classList.toggle('open'); });
+            box.appendChild(q); box.appendChild(a);
+        });
+        var quest = el('div', 'plabLcQuest');
+        quest.appendChild(document.createTextNode('🎯 Try this: '));
+        quest.appendChild(document.createTextNode(DATA[3]));
+        box.appendChild(quest);
+        card.appendChild(box);
+    });
+})();
+</script>
+<script data-cfasync="false">
+(function () {
+    function ready(f) { if (document.readyState !== 'loading') f(); else document.addEventListener('DOMContentLoaded', f); }
+    ready(function () {
+        var bar = document.querySelector('.plabTopBar');
+        if (!bar || document.getElementById('plabSnapBtn')) return;
+        var b = document.createElement('button');
+        b.className = 'plabHome';
+        b.id = 'plabSnapBtn';
+        b.style.background = 'rgba(15,23,42,0.92)';
+        b.style.color = '#7DD3FC';
+        b.style.border = '1px solid rgba(56,189,248,0.5)';
+        b.style.boxShadow = 'none';
+        b.textContent = '📷 PNG';
+        b.addEventListener('click', function () {
+            try {
+                var cs = document.querySelectorAll('canvas'), best = null;
+                for (var i = 0; i < cs.length; i++) { if (!best || cs[i].width * cs[i].height > best.width * best.height) best = cs[i]; }
+                if (!best) return;
+                var a = document.createElement('a');
+                a.download = 'physicslab-' + location.pathname.split('/').pop().replace(/\.html$/, '') + '.png';
+                a.href = best.toDataURL('image/png');
+                a.click();
+            } catch (e) {}
+        });
+        bar.appendChild(b);
+    });
+})();
+</script>
+<script data-cfasync="false" src="../plab-redesign.js?v=304"></script>
+<script data-cfasync="false" src="../simulation-lab.js?v=304"></script>
+</body>
+</html>

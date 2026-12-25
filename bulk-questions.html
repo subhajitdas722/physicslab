@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bulk Question Maker — add many questions at once | PhysicsLab</title>
+<meta name="description" content="Paste a whole list of questions with options and solutions at once, attach pictures, and download a ready file for your PhysicsLab questions folder. 100% free, works offline.">
+<style>
+    :root { --bg:#F4F7FC; --card:#FFFFFF; --ink:#0F172A; --mut:#55627A; --line:#D9E3F8; --vio:#7C3AED; --cyn:#06B6D4; --amb:#F59E0B; --ok:#0C7A5A; --no:#DC2626; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--ink); font-family:Inter, system-ui, -apple-system, sans-serif; min-height:100vh; }
+    .topstrip { height:4px; background:linear-gradient(90deg,#7C3AED 0 33.4%,#06B6D4 33.4% 66.7%,#F59E0B 66.7% 100%); }
+    .topbar { display:flex; align-items:center; gap:12px; padding:12px 5%; background:var(--card); border-bottom:1px solid var(--line); }
+    .topbar .brand { font-weight:800; font-size:0.95rem; }
+    .topbar a.back { margin-left:auto; color:var(--vio); font-weight:700; font-size:0.82rem; text-decoration:none; }
+    .wrap { max-width:920px; margin:0 auto; padding:22px 4% 100px; }
+    h1 { font-size:clamp(1.4rem,4vw,2rem); font-weight:800; line-height:1.15; }
+    h1 span { color:var(--vio); }
+    h2 { font-size:1.05rem; margin-bottom:8px; }
+    .sub { color:var(--mut); margin:8px 0 16px; font-size:0.92rem; line-height:1.55; }
+    .cardx { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:16px; }
+    textarea, input[type="text"], select { width:100%; padding:11px 13px; border-radius:11px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); font:600 0.9rem Inter, system-ui, sans-serif; }
+    textarea { min-height:220px; resize:vertical; font-family:ui-monospace, Consolas, monospace; font-size:0.84rem; line-height:1.5; }
+    label.fl { display:block; font:700 0.72rem Inter, system-ui, sans-serif; color:var(--mut); margin:12px 0 4px; letter-spacing:0.5px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .btn { padding:11px 20px; border-radius:12px; border:none; background:linear-gradient(135deg,#7C3AED,#0891B2); color:#fff; font:800 0.88rem Inter, system-ui, sans-serif; cursor:pointer; min-height:44px; }
+    .btn:hover { filter:brightness(1.07); }
+    .sm { padding:10px 14px; border-radius:11px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); font:700 0.8rem Inter, system-ui, sans-serif; cursor:pointer; min-height:42px; }
+    .how { background:rgba(6,182,212,0.07); border-left:3px solid #06B6D4; border-radius:10px; padding:12px 14px; font-size:0.83rem; line-height:1.65; color:var(--mut); margin:10px 0; }
+    .how b { color:var(--ink); }
+    .how code { background:rgba(124,58,237,0.10); color:var(--vio); border-radius:6px; padding:1px 6px; font-size:0.8rem; }
+    #msg { font:700 0.8rem Inter, system-ui, sans-serif; color:#B45309; min-height:1.3em; margin-top:10px; }
+    table { width:100%; border-collapse:collapse; font-size:0.8rem; }
+    th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--mut); font-size:0.64rem; letter-spacing:1px; }
+    tr.bad td { color:var(--no); }
+    .tk { display:inline-block; font:800 0.6rem Inter, system-ui, sans-serif; color:var(--vio); background:rgba(124,58,237,0.10); border-radius:99px; padding:2px 8px; margin-right:4px; }
+    .plabVer { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); z-index:880; font-size:0.62rem; font-weight:800; letter-spacing:1.5px; color:#B45309; background:rgba(255,255,255,0.92); border:1px solid rgba(6,182,212,0.5); padding:4px 12px; border-radius:99px; pointer-events:none; }
+    @media (max-width:760px) { input[type="text"], textarea, select, button { font-size:16px; } h1 { font-size:1.5rem; } }
+    @media (prefers-color-scheme: dark) {
+        :root { --bg:#0A0E15; --card:#10151F; --ink:#E8EDF7; --mut:#8D96AA; --line:#222B3D; --vio:#A78BFA; --cyn:#22D3EE; --amb:#FBBF24; --ok:#34D399; --no:#F87171; }
+        .topbar { background:#10151F; }
+        .how code { background:rgba(167,139,250,0.15); }
+        .plabVer { background:rgba(13,18,28,0.92); color:#FBBF24; }
+    }
+</style>
+<script data-cfasync="false" src="theme-sync.js?v=304"></script>
+<link rel="stylesheet" href="plab-redesign.css?v=304">
+</head>
+<body>
+<div class="topstrip"></div>
+<div class="topbar">
+    <span class="brand">⚛ PhysicsLab · Bulk Question Maker</span>
+    <a class="back" href="index.html">← Back to Home</a>
+</div>
+<div class="wrap">
+    <h1>Bulk Question Maker — <span>add many questions at once</span></h1>
+    <p class="sub">Paste a whole list (questions, options, solutions) in one go, attach pictures, and download a ready file for your <b>questions/ folder</b> — or a share file students can <b>Import</b>. Works on PC and phone, online or fully offline. 100% free.</p>
+
+    <div class="cardx">
+        <h2>📝 1. Paste your questions</h2>
+        <div class="how">
+            <b>Format</b> — one block per question (separate blocks with a blank line). The <code>*</code> marks the correct option.<br>
+            <code>Q:</code> question text &nbsp;·&nbsp; <code>CH:</code> chapter &nbsp;·&nbsp; <code>T:</code> topic (optional) &nbsp;·&nbsp; <code>E:</code> NEET or JEE &nbsp;·&nbsp; <code>Y:</code> year (for PYQ) &nbsp;·&nbsp; <code>A)</code>…<code>D)</code> options &nbsp;·&nbsp; <code>S:</code> solution<br>
+            Pictures with SPECIAL NAMES: write <code>[[img:q1]]</code> in any cell (question or option) and keep a picture named <code>q1.png</code> / <code>q1.jpg</code> (name without extension) in your images folder — pick the folder once in step 2 and every picture lands in its place. <code>[[pic:filename.jpg]]</code> also works.<br>
+            <details style="margin-top:10px;">
+                <summary style="cursor:pointer; font-weight:800; color:#7C3AED;">📸 EASIEST WAY: hard copy → any AI → Excel → one upload here</summary>
+                <div style="margin-top:8px; line-height:1.9;">
+                <b>1.</b> Photograph the hard-copy question paper.<br>
+                <b>2.</b> Give the photos to ANY AI (ChatGPT, Gemini, …) together with the prompt below — tap <button class="sm" id="copyPrompt">📋 Copy the AI prompt</button> and paste it into the chat.<br>
+                <b>3.</b> The AI replies with an Excel (.xlsx) file — download it.<br>
+                <b>4.</b> Here: 📄 pick that .xlsx above (it reads Excel directly now). If a question needs a figure, crop it from your photo, name it <code>q1.png</code>, <code>q2.png</code>… and pick those with 📁 step 2.<br>
+                <b>5.</b> Press 🔎 Parse → check the preview → 🏦 <b>Save into my-bank.js</b> → upload the questions/ folder. Every student sees the questions instantly — with pictures, equations and solutions.<br>
+                <div style="margin-top:8px; padding:10px; border-left:3px solid #7C3AED; background:rgba(124,58,237,0.07); font-size:0.85em; line-height:1.6;" id="aiPromptText">Transcribe this physics question paper into a table with EXACTLY these columns: Exam, Year, Chapter, Topic, Question, Option A, Option B, Option C, Option D, Correct, Solution, Star. Rules: Exam = NEET or JEE. Year = exam year if known, else leave empty. Chapter and Topic = standard NCERT names. Correct = A, B, C or D. Solution = a 2-4 line worked solution, formulas written plainly like x^2, v_0, sqrt(L/g), theta, vec(F), deg, ohm. Star = 1 only for most-asked questions, otherwise empty. Wherever a question or option needs its figure, write [[img:q1]] there (q1, q2, q3 in order) and after the table list what each figure shows, so the teacher can crop them as q1.png, q2.png. Give me the table as a downloadable Excel .xlsx file; if you cannot make files, give plain CSV text with the same columns.</div>
+                </div>
+            </details>
+            <details style="margin-top:10px;">
+                <summary style="cursor:pointer; font-weight:800; color:#7C3AED;">📐 How to write EQUATIONS (click — all possibilities)</summary>
+                <div style="margin-top:8px; line-height:1.9;">
+                Just type plain text — students see real math on the site:<br>
+                <b>Powers:</b> <code>x^2</code> → x², <code>10^-3</code> → 10⁻³, <code>x^{2n}</code> (braces for multi-letter)<br>
+                <b>Subscripts:</b> <code>v_0</code> → v₀, <code>T_1</code> → T₁, <code>R_{eq}</code><br>
+                <b>Roots:</b> <code>sqrt(L/g)</code> → √L/g with a true overline<br>
+                <b>Greek (write the name):</b> <code>pi</code> π, <code>theta</code> θ, <code>alpha</code> α, <code>beta</code> β, <code>mu</code> μ, <code>lambda</code> λ, <code>omega</code> ω, <code>phi</code> φ, <code>sigma</code> σ, <code>Delta</code> Δ, <code>Omega</code> Ω …<br>
+                <b>Vectors:</b> <code>vec(F)</code> → F⃗ &nbsp;·&nbsp; <code>hat(n)</code> → n̂ &nbsp;·&nbsp; <code>bar(X)</code> → X̄<br>
+                <b>Operators:</b> <code>int</code> ∫, <code>sum</code> ∑, <code>prod</code> ∏, <code>inf</code> ∞, <code>\cdot</code> ·<br>
+                <b>Units:</b> <code>deg</code> °, <code>ohm</code> Ω, <code>Ang</code> Å &nbsp;·&nbsp; write m/s^2, N m, kg m^-3 directly<br>
+                <b>Relations:</b> <code>-&gt;</code> →, <code>=&gt;</code> ⇒, <code>&gt;=</code> ≥, <code>&lt;=</code> ≤, <code>!=</code> ≠, <code>+-</code> ±, <code>approx</code> ≈<br>
+                <b>Fractions:</b> write inline: 1/2, (L/g) — clear and safe.<br>
+                <b>Pictures:</b> <code>[[img:q1]]</code> anywhere in the question or an option.<br>
+                <b>Correct option:</b> put <code>*</code> at its end. &nbsp;<b>⭐ Most-asked:</b> add a line <code>ST: 1</code> (or a Star column in Excel).<br>
+                Everything renders automatically on the MCQ Arena + PYQ Vault pages — questions, options, solutions, reviews.
+                </div>
+            </details>
+            <b>From Excel?</b> Just copy your columns and paste here — rows with tabs are detected automatically (columns: Exam, Year, Chapter, Topic, Question, A, B, C, D, Correct, Solution).
+        </div>
+        <textarea id="qin" placeholder="Q: A 6 V battery drives 2 ohm and 4 ohm in series. Find the current.
+CH: Current Electricity
+T: Ohm's law
+E: NEET
+A) 2 A
+B) 1 A *
+C) 3 A
+D) 0.5 A
+S: Series: R = 6 ohm, I = V/R = 1 A.
+
+Q: The ray parallel to the axis passes through…
+CH: Ray Optics
+E: JEE
+Y: 2021
+A) the focus *
+B) the centre
+C) 2F
+D) infinity
+S: Defining property of the focal point."></textarea>
+        <div class="row" style="margin-top:10px;">
+            <label class="fl" style="margin:0;">TARGET</label>
+            <select id="tBank" style="width:auto;"><option value="mcq">MCQ Arena (practice)</option><option value="pyq">PYQ Vault (previous year)</option></select>
+            <label class="fl" style="margin:0;">DEFAULT EXAM</label>
+            <select id="tExam" style="width:auto;"><option>NEET</option><option>JEE</option></select>
+            <label class="fl" style="margin:0;">DEFAULT YEAR (PYQ)</label>
+            <input type="text" id="tYear" value="2024" style="width:90px;">
+        </div>
+        <div id="msg"></div>
+    </div>
+
+    <div class="cardx">
+        <h2>🖼 2. Attach pictures (optional)</h2>
+        <p class="sub" style="margin-bottom:8px;">Select all pictures at once — any <code>[[pic:filename]]</code> matching a file name gets embedded into that question or option automatically.</p>
+        <input type="file" id="pics" accept="image/*" multiple>
+        <div class="row" style="margin-top:10px;">
+            <label class="fl" style="margin:0;">OR PICK YOUR WHOLE IMAGES FOLDER</label>
+            <input type="file" id="picsDir" webkitdirectory multiple style="max-width:300px;">
+        </div>
+        <div class="row" style="margin-top:12px;">
+            <label class="fl" style="margin:0;">📄 EXCEL FILE (Excel → Save As → CSV)</label>
+            <input type="file" id="csvFile" accept=".csv,.txt,.xlsx" style="max-width:280px;">
+            <button class="sm" id="dlTpl">⬇ Download CSV template</button>
+        </div>
+        <div id="pmsg" class="sub" style="margin:8px 0 0; font-size:0.78rem;"></div>
+    </div>
+
+    <div class="cardx">
+        <h2>✅ 3. Parse &amp; download</h2>
+        <div class="row" style="margin-bottom:10px;">
+            <button class="btn" id="parseBtn">🔎 Parse questions</button>
+            <button class="sm" id="exBtn">📚 Load examples (all types)</button>
+            <button class="sm" id="dlPack">💾 Download questions-folder file</button>
+            <button class="sm" id="dlShare">📤 Download share file (Import)</button>
+            <button class="sm" id="openPackBtn">📂 Open pack file (edit)</button>
+            <button class="sm" id="dlBank">🏦 Save into my-bank.js</button>
+            <input type="file" id="packFile" accept=".js,text/javascript" style="display:none;">
+            <button class="sm" id="dlXlsx">⬇ Excel (.xlsx)</button>
+            <button class="sm" id="clr">🧹 Clear draft</button>
+        </div>
+        <div id="prevBox"></div>
+        <textarea id="outBox" style="display:none; margin-top:10px; min-height:120px;"></textarea>
+        <p class="sub" style="font-size:0.75rem; margin-top:10px;">Folder file → drop into your <b>questions/</b> folder and add its name to index.js (full instructions are in the folder's README). Share file → send to students, they tap 📥 Import on the MCQ/PYQ page. Your draft is auto-saved on this device while you type.</p>
+    </div>
+</div>
+<div class="plabVer">⚛ PhysicsLab v9.96 Bulk Question Maker</div>
+
+<script data-cfasync="false">
+/* PhysicsLab Bulk Question Maker v9.70 — paste many questions at once, embed pictures, export pack files. Self-contained. */
+(function () {
+    function $(id) { return document.getElementById(id); }
+    var FIGS = {}, figCount = 0;
+    function jget(k, d) { try { var v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
+    function jset(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+
+    function tokify(s) { return String(s || '').replace(/\[\[(?:img|pic):([A-Za-z0-9_.-]+)\]\]/g, function (m, n) { return '{{img:' + n.replace(/\.[A-Za-z0-9]+$/, '') + '}}'; }); }
+    function figName(n) { return String(n).replace(/\.[A-Za-z0-9]+$/, ''); }
+
+    function parseBlocks(txt, cfg) {
+        var blocks = String(txt || '').replace(/^-{3,}\s*$/mg, '\n').split(/\n\s*\n/), rows = [], errs = [], k;
+        for (k = 0; k < blocks.length; k++) {
+            var b = blocks[k], lines = b.split('\n'), q = '', ch = '', tp = '', ex = cfg.exam, yr = cfg.year, sol = '', opts = [], ans = -1, star = 0, oi, m;
+            for (oi = 0; oi < lines.length; oi++) {
+                var ln = lines[oi].trim();
+                if (!ln) continue;
+                var om = ln.match(/^\*?\s*\**\s*([A-Da-d])\s*[).:\-]\s*(.*)$/);
+                if (om && !/^CH\b/i.test(ln)) {
+                    var tx = om[2], ostar = /\*\s*$/.test(tx) || /^\*/.test(ln);
+                    tx = tokify(tx.replace(/\*\s*$/, ''));
+                    opts['ABCD'.indexOf(om[1].toUpperCase())] = tx;
+                    if (ostar) ans = 'ABCD'.indexOf(om[1].toUpperCase());
+                    continue;
+                }
+                m = ln.match(/^(Q|CH|TP|T|S|E|Y|ST)\s*[:.)\-]\s*(.*)$/i);
+                if (!m) { if (q) q += ' ' + tokify(ln); continue; }
+                var key = m[1].toUpperCase(), val = tokify(m[2].trim());
+                if (key === 'Q') q = q ? q + ' ' + val : val;
+                else if (key === 'CH') ch = val;
+                else if (key === 'TP' || key === 'T') tp = val;
+                else if (key === 'S') sol = val;
+                else if (key === 'E') ex = val.toUpperCase().indexOf('J') === 0 ? 'JEE' : 'NEET';
+                else if (key === 'ST') star = (val === '1' || /^y/i.test(val)) ? 1 : 0;
+                else if (key === 'Y') yr = parseInt(val, 10) || cfg.year;
+            }
+            if (!q && opts.length === 0) continue;
+            var full = [];
+            for (oi = 0; oi < 4; oi++) full.push(opts[oi] === undefined ? '' : opts[oi]);
+            if (!q) { errs.push('Block ' + (rows.length + errs.length + 1) + ': no question text'); continue; }
+            if (!full[0] || !full[1] || !full[2] || !full[3]) { errs.push('Block ' + (k + 1) + ' ("' + q.slice(0, 34) + '…"): needs all 4 options (A–D)'); continue; }
+            if (ans === -1) { errs.push('Block ' + (k + 1) + ' ("' + q.slice(0, 34) + '…"): mark the correct option with *'); continue; }
+            rows.push(mkRow(cfg.bank, ex, yr, ch, tp, q, full, ans, sol, star));
+        }
+        return { rows: rows, errs: errs };
+    }
+
+    function parseTSV(txt, cfg) {
+        var lines = String(txt || '').split(/\r?\n/), rows = [], errs = [], k;
+        for (k = 0; k < lines.length; k++) {
+            if (!lines[k].trim()) continue;
+            var c = lines[k].split('\t');
+            while (c.length < 11) c.push('');
+            if (/^\s*exam\b/i.test(c[0])) continue;
+            var ans = -1, ca = String(c[9]).trim().toUpperCase();
+            if (ca === 'A' || ca === '1') ans = 0; else if (ca === 'B' || ca === '2') ans = 1;
+            else if (ca === 'C' || ca === '3') ans = 2; else if (ca === 'D' || ca === '4') ans = 3;
+            if (!c[4].trim() || ans === -1) { errs.push('Excel row ' + (k + 1) + ': missing question or Correct column (A–D)'); continue; }
+            rows.push(mkRow(cfg.bank, (c[0] || cfg.exam).toUpperCase().indexOf('J') === 0 ? 'JEE' : 'NEET', parseInt(c[1], 10) || cfg.year, c[2], c[3], tokify(c[4]), [tokify(c[5]), tokify(c[6]), tokify(c[7]), tokify(c[8])], ans, tokify(c[10]), /^\s*(1|y)/i.test(c[11] || '') ? 1 : 0));
+        }
+        return { rows: rows, errs: errs };
+    }
+
+    function mkRow(bank, ex, yr, ch, tp, q, opts, ans, sol, star) {
+        var row = bank === 'pyq' ? [ex, yr, ch || 'My Questions', q, opts, ans, sol || 'Solution: work through the options with the formula each option implies.', null] : [ex, ch || 'My Questions', star || 0, q, opts, ans, sol || 'Solution: work through the options with the formula each option implies.', null];
+        if (tp) row.push(tp);
+        return row;
+    }
+
+    function render(rows, errs) {
+        var box = $('prevBox');
+        if (!rows.length && !errs.length) { box.innerHTML = ''; $('msg').textContent = 'Paste questions above, then press Parse.'; return; }
+        var h = '<table><tr><th>#</th><th>CHAPTER</th><th>TOPIC</th><th>QUESTION</th><th>ANS</th><th>🖼</th></tr>', k;
+        for (k = 0; k < rows.length; k++) {
+            var q = rows[k], qt = q[3], imgs = (qt.match(/\{\{img:/g) || []).length, oi;
+            for (oi = 0; oi < 4; oi++) imgs += ((q[4][oi].match(/\{\{img:/g) || []).length);
+            h += '<tr><td>' + (k + 1) + '</td><td>' + esc(q[1]) + '</td><td>' + (q[8] ? esc(q[8]) : '—') + '</td><td>' + esc(qt.slice(0, 60)) + (qt.length > 60 ? '…' : '') + '</td><td>' + 'ABCD'[q[5]] + '</td><td>' + (imgs || '—') + '</td></tr>';
+        }
+        h += '</table>';
+        box.innerHTML = h;
+        $('msg').textContent = '✅ ' + rows.length + ' question' + (rows.length === 1 ? '' : 's') + ' ready' + (errs.length ? (' · ' + errs.length + ' skipped: ' + errs[0]) : '');
+    }
+    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    function outJSON(rows, bank) {
+        var o = { v: 1, mcq: [], pyq: [], figs: FIGS }, c = window.__bulkCarry, k;
+        o[bank] = rows;
+        if (c && c.bank && c.bank !== bank && c.rows && c.rows.length && !o[c.bank].length) o[c.bank] = c.rows;
+        if (c && c.figs) for (k in c.figs) if (o.figs[k] == null) o.figs[k] = c.figs[k];
+        return JSON.stringify(o);
+    }
+    function wrapPack(j) { return '/* PhysicsLab questions pack - drop into the questions/ folder and add this file name to index.js. */\nwindow.PLABQPACK = ' + j + ';\n'; }
+    function wrapShare(j) { return '/* PhysicsLab My Questions - students tap Import on the MCQ/PYQ page and pick this file. */\nwindow.PLABEXTRA = ' + j + ';\n'; }
+
+    function download(text, name, btn) {
+        var done = false;
+        try {
+            var b = new window.Blob([text], { type: 'text/javascript' });
+            var u = window.URL.createObjectURL(b);
+            var a = document.createElement('a');
+            a.href = u; a.download = name;
+            document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+            setTimeout(function () { try { window.URL.revokeObjectURL(u); } catch (e2) { } }, 500);
+            done = true;
+        } catch (e) { done = false; }
+        var ob = $('outBox');
+        if (!done) { ob.style.display = 'block'; ob.value = text; $('msg').textContent = 'Long-press / copy the text below into a file named ' + name + '.'; }
+        else $('msg').textContent = '✅ Downloaded ' + name + '.';
+    }
+
+    function readPics(files) {
+        var k, left = files.length;
+        figCount = 0;
+        FIGS = {};
+        if (!files.length) { $('pmsg').textContent = ''; return; }
+        for (k = 0; k < files.length; k++) {
+            (function (f) {
+                var fr = new FileReader();
+                fr.onload = function () {
+                    FIGS[figName(f.name)] = String(fr.result || '').slice(0, 300000);
+                    figCount++;
+                    left--;
+                    if (left === 0) $('pmsg').textContent = '🖼 ' + figCount + ' picture' + (figCount === 1 ? '' : 's') + ' loaded and ready to embed.';
+                };
+                fr.onerror = function () { left--; };
+                fr.readAsDataURL(f);
+            })(files[k]);
+        }
+    }
+
+    function splitCSVLine(line) {
+        var out = [], cur = '', q = false, i, ch;
+        for (i = 0; i < line.length; i++) {
+            ch = line.charAt(i);
+            if (q) {
+                if (ch === '"') { if (line.charAt(i + 1) === '"') { cur += '"'; i++; } else q = false; }
+                else cur += ch;
+            } else if (ch === '"') q = true;
+            else if (ch === ',') { out.push(cur); cur = ''; }
+            else cur += ch;
+        }
+        out.push(cur);
+        return out;
+    }
+    function parseCSV(txt, cfg) {
+        var raw = String(txt || '').replace(/\r/g, '').split('\n'), lines = [], li;
+        for (li = 0; li < raw.length; li++) {
+            lines.push(raw[li]);
+            while (lines[lines.length - 1].split('"').length % 2 === 0 && li + 1 < raw.length) { li++; lines[lines.length - 1] += '\n' + raw[li]; }
+        }
+        var rows = [], errs = [], k = 0;
+        if (lines.length && lines[lines.length - 1] === '') lines.pop();
+        var map = null;
+        var h0 = lines.length ? splitCSVLine(lines[0]).map(function (h) { return h.trim().toLowerCase(); }) : [];
+        if (h0.indexOf('question') !== -1 || h0.indexOf('exam') !== -1) {
+            var head = h0;
+            function col(names) { for (var j = 0; j < head.length; j++) if (names.indexOf(head[j]) !== -1) return j; return -1; }
+            map = { ex: col(['exam', 'exam name']), yr: col(['year', 'session']), ch: col(['chapter', 'chapter name', 'unit']), tp: col(['topic', 'subtopic']), q: col(['question', 'question text', 'q']), a: col(['a', 'option a', 'opt a', 'choice a']), b: col(['b', 'option b', 'opt b']), c: col(['c', 'option c', 'opt c']), d: col(['d', 'option d', 'opt d']), ans: col(['correct', 'answer', 'correct option', 'correct answer']), sol: col(['solution', 'explanation', 'sol']), st: col(['star', 'most asked', 'most-asked', 'mostasked']) };
+            k = 1;
+        }
+        for (; k < lines.length; k++) {
+            if (!lines[k].trim()) continue;
+            var c = splitCSVLine(lines[k]);
+            var g = function (i, dflt) { if (i === -1 || i === undefined) return dflt === undefined ? '' : dflt; return (c[i] === undefined ? '' : String(c[i]).trim()); };
+            var ex, yr, chq, tp, qt, o = [], anss, sol;
+            if (map) {
+                ex = g(map.ex, cfg.exam).toUpperCase().indexOf('J') === 0 ? 'JEE' : 'NEET';
+                yr = parseInt(g(map.yr, cfg.year), 10) || cfg.year;
+                chq = g(map.ch), tp = g(map.tp), qt = tokify(g(map.q));
+                o = [tokify(g(map.a)), tokify(g(map.b)), tokify(g(map.c)), tokify(g(map.d))];
+                anss = g(map.ans), sol = tokify(g(map.sol)), stv = g(map.st);
+            } else {
+                while (c.length < 11) c.push('');
+                ex = g(0, cfg.exam).toUpperCase().indexOf('J') === 0 ? 'JEE' : 'NEET';
+                yr = parseInt(g(1, cfg.year), 10) || cfg.year;
+                chq = g(2), tp = g(3), qt = tokify(g(4));
+                o = [tokify(g(5)), tokify(g(6)), tokify(g(7)), tokify(g(8))];
+                anss = g(9), sol = tokify(g(10));
+            }
+            var ans = -1, ca = String(anss).trim().toUpperCase();
+            if (ca === 'A' || ca === '1') ans = 0; else if (ca === 'B' || ca === '2') ans = 1;
+            else if (ca === 'C' || ca === '3') ans = 2; else if (ca === 'D' || ca === '4') ans = 3;
+            if (!qt || ans === -1) { errs.push('CSV row ' + (k + 1) + ': missing question or Correct column (A\u2013D)'); continue; }
+            rows.push(mkRow(cfg.bank, ex, yr, chq, tp, qt, o, ans, sol, /^\s*(1|y)/i.test(stv) ? 1 : 0));
+        }
+        return { rows: rows, errs: errs };
+    }
+    function imgAudit(rows) {
+        var have = FIGS, miss = [], k, oi, m, s = ''; if (window.__bulkCarry && window.__bulkCarry.figs) { have = {}; var fk; for (fk in FIGS) have[fk] = FIGS[fk]; for (fk in window.__bulkCarry.figs) if (!have[fk]) have[fk] = window.__bulkCarry.figs[fk]; }
+        var rx = /\{\{img:([A-Za-z0-9_-]+)\}\}/g;
+        for (k = 0; k < rows.length; k++) {
+            s = rows[k][3] + '|' + rows[k][4].join('|');
+            rx.lastIndex = 0;
+            while ((m = rx.exec(s)) !== null) if (!have[m[1]] && miss.indexOf(m[1]) === -1) miss.push(m[1]);
+        }
+        return miss;
+    }
+    function TPL() {
+        var L = ['Exam,Year,Chapter,Topic,Question,A,B,C,D,Correct,Solution',
+            'NEET,2024,Current Electricity,Ohm law,"In the circuit shown [[img:q1]], the current is","2 A","1 A","3 A","0.5 A",B,"R = 6 ohm, I = V/R = 1 A."',
+            'NEET,2024,Ray Optics,Lenses,"A ray parallel to the axis passes through","the focus [[img:q2a]]","the centre","2F","infinity",A,"Defining property of the focus."'];
+        return L.join('\n');
+    }
+    /* ── v9.78: read AI-made .xlsx directly (raw-deflate + OpenXML, zero libraries) ── */
+    function plabInflate(d) {
+        var p = 0, bitbuf = 0, bitcnt = 0, out = [], i;
+        function take(n) { while (bitcnt < n) { bitbuf |= d[p++] << bitcnt; bitcnt += 8; } var v = bitbuf & ((1 << n) - 1); bitbuf >>>= n; bitcnt -= n; return v; }
+        function build(lens, n) { var c = [], i2; for (i2 = 0; i2 < 16; i2++) c[i2] = 0; for (i2 = 0; i2 < n; i2++) c[lens[i2]]++; c[0] = 0; var offs = [0, 0], s = []; for (i2 = 1; i2 < 15; i2++) offs[i2 + 1] = offs[i2] + c[i2]; for (i2 = 0; i2 < n; i2++) if (lens[i2]) s[offs[lens[i2]]++] = i2; return { c: c, s: s }; }
+        function dec(t) { var code = 0, first = 0, index = 0, len; for (len = 1; len <= 15; len++) { code |= take(1); var cnt = t.c[len]; if (code - first < cnt) return t.s[index + (code - first)]; index += cnt; first = (first + cnt) << 1; code <<= 1; } throw new Error('corrupt deflate data'); }
+        function blockLoop(lt, dt) {
+            for (;;) {
+                var s = dec(lt);
+                if (s < 256) out.push(s);
+                else if (s === 256) return;
+                else { var ln = LBASE[s - 257] + take(LEXT[s - 257]); var ds = dec(dt); var dist = DBASE[ds] + take(DEXT[ds]); var j = out.length - dist; while (ln--) out.push(out[j++]); }
+            }
+        }
+        var LBASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+        var LEXT = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+        var DBASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+        var DEXT = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+        var FIXEDL = build((function () { var l = [], j; for (j = 0; j < 144; j++) l.push(8); for (j = 144; j < 256; j++) l.push(9); for (j = 256; j < 280; j++) l.push(7); for (j = 280; j < 288; j++) l.push(8); return l; })(), 288);
+        var FIXEDD = build([5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5], 30);
+        var fin = 0;
+        do {
+            fin = take(1);
+            var type = take(2);
+            if (type === 0) { bitbuf = 0; bitcnt = 0; var ln = d[p] | (d[p + 1] << 8); p += 4; for (i = 0; i < ln; i++) out.push(d[p++]); }
+            else if (type === 1) blockLoop(FIXEDL, FIXEDD);
+            else if (type === 2) {
+                var hlit = take(5) + 257, hdist = take(5) + 1, hclen = take(4) + 4;
+                var ORD = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+                var cl = [], k2;
+                for (k2 = 0; k2 < 19; k2++) cl[k2] = 0;
+                for (k2 = 0; k2 < hclen; k2++) cl[ORD[k2]] = take(3);
+                var ct = build(cl, 19);
+                var lens = [], n2 = hlit + hdist;
+                while (lens.length < n2) {
+                    var sym = dec(ct);
+                    if (sym < 16) lens.push(sym);
+                    else if (sym === 16) { var pv = lens[lens.length - 1], r1 = take(2) + 3; while (r1--) lens.push(pv); }
+                    else if (sym === 17) { var r2 = take(3) + 3; while (r2--) lens.push(0); }
+                    else { var r3 = take(7) + 11; while (r3--) lens.push(0); }
+                }
+                blockLoop(build(lens.slice(0, hlit), hlit), build(lens.slice(hlit), hdist));
+            } else throw new Error('bad deflate block');
+        } while (!fin);
+        return out;
+    }
+    function plabU8Text(u8) {
+        if (typeof window.TextDecoder !== 'undefined') return new window.TextDecoder('utf-8').decode(u8);
+        var s = '', i, c;
+        for (i = 0; i < u8.length; i++) {
+            c = u8[i];
+            if (c < 0x80) s += String.fromCharCode(c);
+            else if (c < 0xE0) { s += String.fromCharCode(((c & 31) << 6) | (u8[++i] & 63)); }
+            else if (c < 0xF0) { s += String.fromCharCode(((c & 15) << 12) | ((u8[++i] & 63) << 6) | (u8[++i] & 63)); }
+            else { var cp = ((c & 7) << 18) | ((u8[++i] & 63) << 12) | ((u8[++i] & 63) << 6) | (u8[++i] & 63); cp -= 0x10000; s += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 1023)); }
+        }
+        return s;
+    }
+    function plabZipGet(u8, name) {
+        var e = -1, i;
+        for (i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) { if (u8[i] === 0x50 && u8[i + 1] === 0x4B && u8[i + 2] === 0x05 && u8[i + 3] === 0x06) { e = i; break; } }
+        if (e === -1) throw new Error('not a valid .xlsx file');
+        var count = u8[e + 10] | (u8[e + 11] << 8), off = u8[e + 16] | (u8[e + 17] << 8) | (u8[e + 18] << 16) | (u8[e + 19] << 24);
+        var q = name.split('').map(function (c) { return c.charCodeAt(0); });
+        for (i = 0; i < count; i++) {
+            if (!(u8[off] === 0x50 && u8[off + 1] === 0x4B && u8[off + 2] === 0x01 && u8[off + 3] === 0x02)) throw new Error('corrupt .xlsx central directory');
+            var method = u8[off + 10] | (u8[off + 11] << 8);
+            var csize = u8[off + 20] | (u8[off + 21] << 8) | (u8[off + 22] << 16) | (u8[off + 23] << 24);
+            var nlen = u8[off + 28] | (u8[off + 29] << 8);
+            var elen = u8[off + 30] | (u8[off + 31] << 8);
+            var clen = u8[off + 32] | (u8[off + 33] << 8);
+            var lho = u8[off + 42] | (u8[off + 43] << 8) | (u8[off + 44] << 16) | (u8[off + 45] << 24);
+            var match = nlen === q.length;
+            if (match) { for (var k = 0; k < nlen; k++) { if (u8[off + 46 + k] !== q[k]) { match = false; break; } } }
+            if (match) {
+                var nl2 = u8[lho + 26] | (u8[lho + 27] << 8), el2 = u8[lho + 28] | (u8[lho + 29] << 8);
+                var d0 = lho + 30 + nl2 + el2;
+                var raw = u8.subarray(d0, d0 + csize);
+                return method === 0 ? raw : plabU8Text(new Uint8Array(plabInflate(raw)));
+            }
+            off += 46 + nlen + elen + clen;
+        }
+        return null;
+    }
+    function plabXEnt(s) {
+        return String(s).replace(/&#x([0-9A-Fa-f]+);/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); })
+            .replace(/&#([0-9]+);/g, function (m, d2) { return String.fromCharCode(+d2); })
+            .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '\u003C').replace(/&gt;/g, '\u003E').replace(/&amp;/g, '&');
+    }
+    function plabXlsxToCsv(u8) {
+        var ssXml = plabZipGet(u8, 'xl/sharedStrings.xml');
+        var shared = [];
+        if (ssXml) {
+            var si = ssXml.split('\u003Csi\u003E');
+            for (var k = 1; k < si.length; k++) {
+                var seg = si[k].split('\u003C/si\u003E')[0], t = '', m2, rx = /\u003Ct(?:\s[^>]*)?\u003E([\s\S]*?)\u003C\/t\u003E/g;
+                while ((m2 = rx.exec(seg)) !== null) t += m2[1];
+                shared.push(plabXEnt(t));
+            }
+        }
+        var sheets = [], i;
+        for (i = 1; i <= 5; i++) { var d = plabZipGet(u8, 'xl/worksheets/sheet' + i + '.xml'); if (d) sheets.push(typeof d === 'string' ? d : plabU8Text(d)); }
+        if (!sheets.length) throw new Error('no worksheet found inside the .xlsx');
+        var best = null, bestN = -1;
+        for (i = 0; i < sheets.length; i++) {
+            var n = (sheets[i].match(/\u003Crow\b/g) || []).length;
+            if (n > bestN) { bestN = n; best = sheets[i]; }
+        }
+        var x = best;
+        var rows = [], rm = /\u003Crow[^>]*\u003E([\s\S]*?)\u003C\/row\u003E/g, r3;
+        while ((r3 = rm.exec(x)) !== null) {
+            var cm = /\u003Cc([^>]*?)(?:\/\u003E|\u003E([\s\S]*?)\u003C\/c\u003E)/g, c2, row = [], maxc = -1;
+            while ((c2 = cm.exec(r3[1])) !== null) {
+                var attrs = c2[1], body = c2[2] || '';
+                var ref = (attrs.match(/r="([A-Z]+)\d+"/) || ['', ''])[1], ci = 0, ch;
+                for (ch = 0; ch < ref.length; ch++) ci = ci * 26 + (ref.charCodeAt(ch) - 64);
+                ci = Math.max(0, ci - 1);
+                var val = '', vm = body.match(/\u003Cv\u003E([\s\S]*?)\u003C\/v\u003E/);
+                if (/t="s"/.test(attrs) && vm) val = shared[+vm[1]] || '';
+                else if (/t="inlineStr"/.test(attrs)) { var t2 = '', tm = /\u003Ct(?:\s[^>]*)?\u003E([\s\S]*?)\u003C\/t\u003E/g, w; while ((w = tm.exec(body)) !== null) t2 += w[1]; val = plabXEnt(t2); }
+                else if (vm) val = plabXEnt(vm[1]);
+                while (row.length < ci) row.push('');
+                row[ci] = val;
+                if (ci > maxc) maxc = ci;
+            }
+            rows.push(row);
+        }
+        if (rows.length < 2) throw new Error('the sheet has no question rows (need a header row + at least 1 question)');
+        var out = [], k3;
+        for (k3 = 0; k3 < rows.length; k3++) {
+            var rr = rows[k3].slice(), j;
+            for (j = 0; j < rr.length; j++) if (/[",\n\r]/.test(String(rr[j]))) rr[j] = '"' + String(rr[j]).replace(/"/g, '""') + '"';
+            out.push(rr.join(','));
+        }
+        return out.join('\n');
+    }
+
+    $('csvFile').addEventListener('change', function () {
+        var f = this.files && this.files[0];
+        if (!f) return;
+        if (/\.xlsx$/i.test(f.name)) {
+            var fx = new FileReader();
+            fx.onload = function () {
+                try {
+                    var cfg0 = { bank: $('tBank').value, exam: $('tExam').value, year: parseInt($('tYear').value, 10) || 2024 };
+                    var csv = plabXlsxToCsv(new Uint8Array(fx.result));
+                    $('qin').value = csv;
+                    var r0 = parseCSV(csv, cfg0);
+                    window.__bulk = { rows: r0.rows, errs: r0.errs, bank: cfg0.bank };
+                    render(r0.rows, r0.errs);
+                    var miss0 = imgAudit(r0.rows);
+                    $('msg').textContent = '\u2705 Excel read: ' + r0.rows.length + ' question row(s). Fix anything the preview flags, then \uD83D\uDCBE Save into my-bank.js.';
+                    if (miss0.length) $('pmsg').textContent = '\u26A0 Missing picture files: ' + miss0.join(', ') + ' \u2014 crop them as ' + miss0[0] + '.png etc., pick with \uD83D\uDCC1 step 2, press Parse again.';
+                } catch (e0) { $('msg').textContent = '\u26A0 Could not read that .xlsx: ' + e0.message + ' \u2014 if the AI gave text instead, paste it in the box.'; }
+            };
+            fx.onerror = function () { $('msg').textContent = '\u26A0 Could not read that file.'; };
+            fx.readAsArrayBuffer(f);
+            return;
+        }
+        var fr = new FileReader();
+        fr.onload = function () {
+            var cfg = { bank: $('tBank').value, exam: $('tExam').value, year: parseInt($('tYear').value, 10) || 2024 };
+            var r = parseCSV(String(fr.result || ''), cfg);
+            window.__bulk = { rows: r.rows, errs: r.errs, bank: cfg.bank };
+            render(r.rows, r.errs);
+            var miss = imgAudit(r.rows);
+            if (miss.length) $('pmsg').textContent = '\u26A0 Missing picture files: ' + miss.join(', ') + ' \u2014 pick them above (step 2) and press Parse again.';
+        };
+        fr.readAsText(f);
+    });
+    $('copyPrompt').addEventListener('click', function () {
+        var t = $('aiPromptText').textContent, done = false;
+        try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t); done = true; } } catch (e1) { }
+        if (!done) { try { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); done = document.execCommand('copy'); document.body.removeChild(ta); } catch (e2) { } }
+        this.textContent = done ? '\u2705 Prompt copied \u2014 paste it in the AI chat' : 'Select the text above and copy it manually';
+    });
+    $('dlTpl').addEventListener('click', function () { download(TPL(), 'questions-template.csv'); });
+    $('picsDir').addEventListener('change', function () { readPics(this.files || []); });
+
+    var EXAMPLES = [
+        'Q: The SI unit of pressure is',
+        'CH: Units & Dimensions',
+        'T: Basics',
+        'E: NEET',
+        'A) N/m^2 *',
+        'B) N m',
+        'C) N/m',
+        'D) m/N',
+        'S: Pressure P = F/A, so the unit is N/m^2 = pascal (Pa).',
+        '',
+        'Q: The time period of a simple pendulum of length L is',
+        'CH: Oscillations',
+        'T: SHM',
+        'E: NEET',
+        'A) T = 2 pi sqrt(L/g) *',
+        'B) T = 2 pi sqrt(g/L)',
+        'C) T = pi sqrt(L/g)',
+        'D) T = (1/2 pi) sqrt(g/L)',
+        'S: T = 2 pi sqrt(L/g). Put L = 1 m, g = 10 m/s^2: T ~ 2 s.',
+        '',
+        'Q: If vec(A) . vec(B) = 0, the angle theta between vec(A) and vec(B) is',
+        'CH: Vectors',
+        'T: Scalar product',
+        'E: JEE',
+        'A) 0 deg',
+        'B) 45 deg',
+        'C) 90 deg *',
+        'D) 180 deg',
+        'S: vec(A) . vec(B) = AB cos(theta) = 0 -> cos(theta) = 0 -> theta = 90 deg.',
+        '',
+        'Q: A body starts from rest with a = 2 m/s^2. The distance covered in 3 s is',
+        'CH: Kinematics',
+        'T: Equations of motion',
+        'E: NEET',
+        'ST: 1',
+        'A) 6 m',
+        'B) 9 m *',
+        'C) 12 m',
+        'D) 18 m',
+        'S: s = u t + (1/2) a t^2 = 0 + 0.5 x 2 x 9 = 9 m.',
+        '',
+        'Q: For the arrangement in [[img:wavefig]], the fringe width beta is (lambda = 600 nm, d = 0.5 mm, D = 2 m)',
+        'CH: Wave Optics',
+        'T: YDSE',
+        'E: JEE',
+        'A) 2.4 mm *',
+        'B) 1.2 mm',
+        'C) 0.6 mm',
+        'D) 4.8 mm',
+        'S: beta = lambda D/d = (600 x 10^-9 x 2)/(0.5 x 10^-3) = 2.4 x 10^-3 m. Attach a picture file named wavefig.jpg in step 2.',
+        '',
+        'Q: The ray parallel to the principal axis passes through [[img:lensfig]]',
+        'CH: Ray Optics',
+        'T: Lenses',
+        'E: NEET',
+        'A) the focus F *',
+        'B) the optical centre',
+        'C) 2F on the same side',
+        'D) infinity',
+        'S: Defining rule of ray tracing for a converging lens. Option pictures work too: try [[img:oa]] inside an option.',
+        '',
+        'Q: The dimensional formula of Planck\u2019s constant is',
+        'CH: Units & Dimensions',
+        'T: Dimensions',
+        'E: JEE',
+        'Y: 2019',
+        'A) [M L^2 T^-1] *',
+        'B) [M L^2 T^-2]',
+        'C) [M L T^-1]',
+        'D) [M L^-1 T^2]',
+        'S: E = h nu -> h = E/nu = (M L^2 T^-2)/(T^-1) = M L^2 T^-1.'
+    ].join('\n');
+    $('exBtn').addEventListener('click', function () {
+        $('qin').value = EXAMPLES;
+        $('msg').textContent = 'Loaded 7 example questions \u2014 press Parse to see them, then make them your own.';
+    });
+
+
+    /* ── v9.74: real .xlsx writer (ZIP stored + OpenXML inline strings, no libraries) ── */
+    function xlsxU8(str) {
+        if (typeof window.TextEncoder !== 'undefined') return new window.TextEncoder().encode(str);
+        var out = [], i, c;
+        for (i = 0; i < str.length; i++) {
+            c = str.codePointAt(i);
+            if (c > 0xFFFF) i++;
+            if (c < 0x80) out.push(c);
+            else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+            else if (c < 0x10000) out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+            else out.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+        }
+        return new window.Uint8Array(out);
+    }
+    function xlsxCrc(buf) {
+        var T = xlsxCrc.T || (xlsxCrc.T = (function () { var c, n, k, t = []; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })());
+        var c = 0xFFFFFFFF, i;
+        for (i = 0; i < buf.length; i++) c = T[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    function xlsxBuild(sheets) {
+        function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function colName(n) { var s = ''; n = n + 1; while (n > 0) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; }
+        function sheetXml(rows) {
+            var W = [9, 8, 24, 22, 62, 26, 26, 26, 26, 10, 62, 7];
+            var x = '\u003C?xml version="1.0" encoding="UTF-8" standalone="yes"?\u003E\u003Cworksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"\u003E\u003Ccols\u003E';
+            W.forEach(function (w, i) { x += '\u003Ccol min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/\u003E'; });
+            x += '\u003C/cols\u003E\u003CsheetData\u003E';
+            rows.forEach(function (row, ri) {
+                x += '\u003Crow r="' + (ri + 1) + '"\u003E';
+                row.forEach(function (cell, ci) {
+                    var ref = colName(ci) + (ri + 1);
+                    if (typeof cell === 'number' && isFinite(cell)) x += '\u003Cc r="' + ref + '"\u003E\u003Cv\u003E' + cell + '\u003C/v\u003E\u003C/c\u003E';
+                    else if (cell === '') x += '\u003Cc r="' + ref + '"/\u003E';
+                    else x += '\u003Cc r="' + ref + '" t="inlineStr"' + (ri === 0 ? ' s="1"' : '') + '\u003E\u003Cis\u003E\u003Ct xml:space="preserve"\u003E' + esc(cell) + '\u003C/t\u003E\u003C/is\u003E\u003C/c\u003E';
+                });
+                x += '\u003C/row\u003E';
+            });
+            return x + '\u003C/sheetData\u003E\u003C/worksheet\u003E';
+        }
+        var CT = '\u003C?xml version="1.0" encoding="UTF-8" standalone="yes"?\u003E\u003CTypes xmlns="http://schemas.openxmlformats.org/package/2006/content-types"\u003E\u003CDefault Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/\u003E\u003CDefault Extension="xml" ContentType="application/xml"/\u003E\u003COverride PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/\u003E';
+        var WB = '\u003C?xml version="1.0" encoding="UTF-8" standalone="yes"?\u003E\u003Cworkbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"\u003E\u003Csheets\u003E';
+        var WBR = '\u003C?xml version="1.0" encoding="UTF-8" standalone="yes"?\u003E\u003CRelationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"\u003E';
+        var files = [{ n: '[Content_Types].xml', d: null }, { n: '_rels/.rels', d: null }, { n: 'xl/workbook.xml', d: null }, { n: 'xl/_rels/workbook.xml.rels', d: null }, { n: 'xl/styles.xml', d: null }];
+        sheets.forEach(function (sh, i) {
+            CT += '\u003COverride PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/\u003E';
+            WB += '\u003Csheet name="' + esc(sh.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/\u003E';
+            WBR += '\u003CRelationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/\u003E';
+            files.push({ n: 'xl/worksheets/sheet' + (i + 1) + '.xml', d: sheetXml(sh.rows) });
+        });
+        CT += '\u003COverride PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/\u003E\u003C/Types\u003E';
+        WB += '\u003C/sheets\u003E\u003C/workbook\u003E';
+        WBR += '\u003CRelationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/\u003E\u003C/Relationships\u003E';
+        var RELS = '\u003C?xml version="1.0" encoding="UTF-8" standalone="yes"?\u003E\u003CRelationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"\u003E\u003CRelationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/\u003E\u003C/Relationships\u003E';
+        var STY = '\u003C?xml version="1.0" encoding="UTF-8" standalone="yes"?\u003E\u003CstyleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"\u003E\u003Cfonts count="2"\u003E\u003Cfont\u003E\u003Csz val="11"/\u003E\u003Cname val="Calibri"/\u003E\u003C/font\u003E\u003Cfont\u003E\u003Cb/\u003E\u003Csz val="11"/\u003E\u003Cname val="Calibri"/\u003E\u003C/font\u003E\u003C/fonts\u003E\u003Cfills count="1"\u003E\u003Cfill\u003E\u003CpatternFill patternType="none"/\u003E\u003C/fill\u003E\u003C/fills\u003E\u003Cborders count="1"\u003E\u003Cborder/\u003E\u003C/borders\u003E\u003CcellStyleXfs count="1"\u003E\u003Cxf numFmtId="0" fontId="0" fillId="0" borderId="0"/\u003E\u003C/cellStyleXfs\u003E\u003CcellXfs count="2"\u003E\u003Cxf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/\u003E\u003Cxf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/\u003E\u003C/cellXfs\u003E\u003C/styleSheet\u003E';
+        files[0].d = CT; files[1].d = RELS; files[2].d = WB; files[3].d = WBR; files[4].d = STY;
+        var DT = (12 << 11), DD = ((2026 - 1980) << 9) | (1 << 5) | 1;
+        function b16(v) { return [v & 255, (v >> 8) & 255]; }
+        function b32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+        var chunks = [], cd = [], off = 0, k, data, nb, crc, i;
+        for (k = 0; k < files.length; k++) {
+            data = xlsxU8(files[k].d); nb = xlsxU8(files[k].n); crc = xlsxCrc(data);
+            var lh = [80, 75, 3, 4, 20, 0, 0, 0, 0, 0].concat(b16(DT), b16(DD), b32(crc), b32(data.length), b32(data.length), b16(nb.length), [0, 0]);
+            chunks.push(new window.Uint8Array(lh), nb, data);
+            var ch = [80, 75, 1, 2, 20, 0, 20, 0, 0, 0, 0, 0].concat(b16(DT), b16(DD), b32(crc), b32(data.length), b32(data.length), b16(nb.length), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], b32(off));
+            cd.push(new window.Uint8Array(ch), nb);
+            off += lh.length + nb.length + data.length;
+        }
+        var cdStart = off, cdLen = 0;
+        for (i = 0; i < cd.length; i++) cdLen += cd[i].length;
+        var eocd = new window.Uint8Array([80, 75, 5, 6, 0, 0, 0, 0].concat(b16(files.length), b16(files.length), b32(cdLen), b32(cdStart), [0, 0]));
+        var out = new window.Uint8Array(off + cdLen + eocd.length), pos = 0;
+        for (i = 0; i < chunks.length; i++) { out.set(chunks[i], pos); pos += chunks[i].length; }
+        for (i = 0; i < cd.length; i++) { out.set(cd[i], pos); pos += cd[i].length; }
+        out.set(eocd, pos);
+        return out;
+    }
+    function xlsxRows(rows, kind) {
+        var out = [['Exam', 'Year', 'Chapter', 'Topic', 'Question', 'Option A', 'Option B', 'Option C', 'Option D', 'Correct', 'Solution', 'Star']];
+        var det = function (s) { return String(s == null ? '' : s).replace(/\{\{img:([^}]+)\}\}/g, '[[img:$1]]'); };
+        rows.forEach(function (q) {
+            var yr = '', ch, qt, opts = q[4] || [], fig = q[7], tp = q[8] == null ? '' : q[8];
+            if (kind === 'pyq') { yr = q[1]; ch = q[2]; qt = q[3]; } else { ch = q[1]; qt = q[3]; }
+            qt = det(qt);
+            if (typeof fig === 'string' && fig && fig.length < 80 && fig.indexOf('data:') !== 0) qt = '[[img:' + fig.replace(/^img:/, '') + ']] ' + qt;
+            out.push([det(q[0]), yr === '' ? '' : yr, det(ch), det(tp), qt,
+                det(opts[0]), det(opts[1]), det(opts[2]), det(opts[3]),
+                'ABCD'.charAt(q[5] >= 0 && q[5] < 4 ? q[5] : 4) || '', det(q[6] == null ? '' : q[6]),
+                kind === 'mcq' && q[2] ? 1 : '']);
+        });
+        return out;
+    }
+    function plabDlXlsx(bytes, name) {
+        var ok = false;
+        try {
+            var b = new window.Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            var u = window.URL.createObjectURL(b);
+            var a = document.createElement('a');
+            a.href = u; a.download = name;
+            document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+            setTimeout(function () { try { window.URL.revokeObjectURL(u); } catch (e2) { } }, 500);
+            ok = true;
+        } catch (e) { ok = false; }
+        if (!ok) window.__plabXlsx = { name: name, bytes: bytes };
+        return ok;
+    }
+    $('dlXlsx').addEventListener('click', function () {
+        if (!window.__bulk || !window.__bulk.rows.length) { $('msg').textContent = 'Parse some questions first.'; return; }
+        var kind = window.__bulk.bank === 'pyq' ? 'pyq' : 'mcq';
+        try {
+            var data = xlsxBuild([{ name: kind === 'pyq' ? 'PYQ' : 'MCQ', rows: xlsxRows(window.__bulk.rows, kind) }]);
+            var ok = plabDlXlsx(data, 'physicslab-questions.xlsx');
+            $('msg').textContent = ok ? '✅ Downloaded physicslab-questions.xlsx \u2014 opens in Excel or Google Sheets. Pictures are listed as [[img:name]] \u2014 your images folder still supplies them.' : 'Excel file built \u2014 the browser blocked the download, please try once more.';
+        } catch (e) { $('msg').textContent = '⚠ Excel export hiccup: ' + e.message; }
+    });
+
+    $('parseBtn').addEventListener('click', function () {
+        var txt = $('qin').value, cfg = { bank: $('tBank').value, exam: $('tExam').value, year: parseInt($('tYear').value, 10) || 2024 };
+        var r = txt.indexOf('\t') !== -1 ? parseTSV(txt, cfg) : parseBlocks(txt, cfg);
+        window.__bulk = { rows: r.rows, errs: r.errs, bank: cfg.bank };
+        render(r.rows, r.errs);
+        var miss = imgAudit(r.rows);
+        if (miss.length) $('pmsg').textContent = '\u26A0 Missing picture files: ' + miss.join(', ') + ' \u2014 pick them above (step 2).';
+    });
+    function rowsToText(rows, bank) {
+        var det = function (s) { return String(s == null ? '' : s).replace(/\{\{img:([^}]+)\}\}/g, '[[img:$1]]'); };
+        var out = [], k, r, q;
+        for (k = 0; k < rows.length; k++) {
+            r = rows[k];
+            q = det(r[3]);
+            if (typeof r[7] === 'string' && r[7] && r[7].length < 80 && r[7].indexOf('data:') !== 0) q = '[[img:' + r[7].replace(/^img:/, '') + ']] ' + q;
+            out.push('Q: ' + q);
+            out.push('CH: ' + det(r[bank === 'pyq' ? 2 : 1]));
+            if (r[8]) out.push('T: ' + det(r[8]));
+            out.push('E: ' + det(r[0]));
+            if (bank === 'pyq') out.push('Y: ' + r[1]);
+            if (bank === 'mcq' && r[2]) out.push('ST: 1');
+            var oi2, ol;
+            for (oi2 = 0; oi2 < 4; oi2++) { ol = 'ABCD'.charAt(oi2) + ') ' + det(r[4][oi2]); if (oi2 === r[5]) ol += ' *'; out.push(ol); }
+            out.push('S: ' + det(r[6]));
+            out.push('');
+        }
+        return out.join('\n');
+    }
+    function openPackText(txt, name) {
+        var key = txt.indexOf('PLABQPACK') !== -1 ? 'PLABQPACK' : (txt.indexOf('PLABEXTRA') !== -1 ? 'PLABEXTRA' : '');
+        if (!key) throw new Error('no PLABQPACK / PLABEXTRA found in this file');
+        var s0 = txt.indexOf('{', txt.indexOf(key));
+        if (s0 === -1) throw new Error('pack object not found');
+        var depth = 0, end = -1, inStr = false, q = '', esc = false, i, ch;
+        for (i = s0; i < txt.length; i++) {
+            ch = txt.charAt(i);
+            if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === q) inStr = false; continue; }
+            if (ch === '"' || ch === "'") { inStr = true; q = ch; continue; }
+            if (ch === '{') depth++;
+            else if (ch === '}') { depth--; if (!depth) { end = i; break; } }
+        }
+        if (end === -1) throw new Error('pack object not closed');
+        var pack = new Function('return (' + txt.slice(s0, end + 1) + ');')();
+        if (!pack || typeof pack !== 'object') throw new Error('not a pack object');
+        var mcq = pack.mcq || [], pyq = pack.pyq || [];
+        if (!mcq.length && !pyq.length) throw new Error('this pack has no questions yet');
+        var bank = mcq.length ? 'mcq' : 'pyq';
+        var rows = bank === 'mcq' ? mcq : pyq;
+        var figs = pack.figs || {}, hasFigs = false, k2;
+        for (k2 in figs) { hasFigs = true; break; }
+        var ob = bank === 'mcq' ? (pyq.length ? { bank: 'pyq', rows: pyq } : null) : (mcq.length ? { bank: 'mcq', rows: mcq } : null);
+        window.__bulkCarry = ob ? { bank: ob.bank, rows: ob.rows, figs: figs } : (hasFigs ? { bank: '', rows: [], figs: figs } : null);
+        for (k2 in figs) FIGS[k2] = figs[k2];
+        $('tBank').value = bank;
+        $('qin').value = rowsToText(rows, bank);
+        window.__openPackName = name || '';
+        var extra = window.__bulkCarry && window.__bulkCarry.bank ? ' \u2014 the ' + window.__bulkCarry.bank.toUpperCase() + ' rows are kept safe and re-saved with the file' : '';
+        var pics = hasFigs ? ' \u2014 pictures kept (' + Object.keys(figs).length + ')' : '';
+        return rows.length + ' ' + bank.toUpperCase() + ' question(s) loaded from ' + (name || 'pack') + extra + pics + '. Edit or add below, then press \uD83D\uDCBE Download questions-folder file.';
+    }
+    $('openPackBtn').addEventListener('click', function () { $('packFile').click(); });
+    $('packFile').addEventListener('change', function () {
+        var f = this.files && this.files[0];
+        this.value = '';
+        if (!f) return;
+        var fr = new FileReader();
+        fr.onload = function () {
+            try { $('msg').textContent = '\uD83D\uDCC2 ' + openPackText(String(fr.result || ''), f.name); }
+            catch (e) { $('msg').textContent = '\u26A0 Could not open that pack: ' + e.message; }
+        };
+        fr.onerror = function () { $('msg').textContent = '\u26A0 Could not read that file.'; };
+        fr.readAsText(f);
+    });
+
+    $('dlBank').addEventListener('click', function () {
+        if (!window.__bulk || !window.__bulk.rows.length) { $('msg').textContent = 'Parse some questions first.'; return; }
+        var j = outJSON(window.__bulk.rows, window.__bulk.bank);
+        download('\u002F\u002A PhysicsLab MY QUESTION BANK (my-bank.js) \u2014 replace questions/my-bank.js with this file and upload the questions folder. Edit anytime: open it here with the Open pack file button. \u002A/\nwindow.PLABQPACK = ' + j + ';\n', 'my-bank.js');
+    });
+    $('dlPack').addEventListener('click', function () {
+        if (!window.__bulk || !window.__bulk.rows.length) { $('msg').textContent = 'Parse some questions first.'; return; }
+        download(wrapPack(outJSON(window.__bulk.rows, window.__bulk.bank)), window.__openPackName || 'questions-pack.js');
+    });
+    $('dlShare').addEventListener('click', function () {
+        if (!window.__bulk || !window.__bulk.rows.length) { $('msg').textContent = 'Parse some questions first.'; return; }
+        download(wrapShare(outJSON(window.__bulk.rows, window.__bulk.bank)), 'my-questions.js');
+    });
+    $('clr').addEventListener('click', function () { $('qin').value = ''; jset('plabBulkDraft', { t: '' }); $('prevBox').innerHTML = ''; window.__bulkCarry = null; window.__openPackName = ''; $('msg').textContent = 'Draft cleared.'; });
+    var deb = null;
+    $('qin').addEventListener('input', function () {
+        if (deb) clearTimeout(deb);
+        deb = setTimeout(function () { jset('plabBulkDraft', { t: $('qin').value }); }, 400);
+    });
+    $('pics').addEventListener('change', function () { readPics(this.files || []); });
+    (function () { var d = jget('plabBulkDraft', null); if (d && d.t) $('qin').value = d.t; })();
+    window.__bulkApi = { parseBlocks: parseBlocks, parseTSV: parseTSV, parseCSV: parseCSV, outJSON: outJSON, readPics: readPics, imgAudit: imgAudit, TPL: TPL, xlsxBuild: xlsxBuild, xlsxRows: xlsxRows, plabDlXlsx: plabDlXlsx, openPackText: openPackText, rowsToText: rowsToText, plabXlsxToCsv: plabXlsxToCsv, plabInflate: plabInflate, plabZipGet: plabZipGet, plabU8Text: plabU8Text };
+})();
+</script>
+<script data-cfasync="false" src="plab-redesign.js?v=304"></script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projectile Motion Laboratory | PhysicsLab</title>
+    <meta name="description" content="Interactive projectile motion simulator with air resistance, wind, drag, energy graphs and live physics data — explore launch angles, planets and terminal velocity.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+    
+    <link rel="stylesheet" href="../assets/projectile.css?v=362">
+<link rel="stylesheet" href="lab-clean.css?v=414">
+<link rel="stylesheet" href="../assets/projectile-clean.css?v=405">
+</head>
+<body>
+<div class="desktop-only-message"><section class="desktop-only-card"><div class="desktop-only-icon">↗</div><h1>Desktop laboratory</h1><p>This advanced simulation is currently designed for a desktop or laptop display at least 900 pixels wide.</p><a href="../index.html#student-home">Return to laboratories</a></section></div>
+<div class="plabTopBar"><a class="plabHome" href="../index.html#student-home">⌂ All Labs</a><span class="plabChapter">XI · KINEMATICS</span></div>
+
+    <div class="app-layout">
+        
+        <!-- SIDEBAR CONTROLS -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">⚙ Lab Controls</h2>
+
+            </div>
+
+            <!-- TABS NAVIGATION -->
+            <div class="sidebar-tabs">
+                <button class="tab-btn active sound-click" data-tab="setup">1. Setup</button>
+                <button class="tab-btn sound-click" data-tab="analysis">2. Analysis</button>
+            </div>
+
+            <!-- TAB 1: SETUP -->
+            <div class="tab-content active" id="tab-setup">
+                
+                <div class="panel-card" id="hudLaunchParams">
+                    <div class="panel-header"><span>🚀 Launch Params</span></div>
+                    <div class="panel-body">
+                        <div class="param-row"><span>Launch Angle:</span><span id="angDisplay">60°</span></div>
+                        <input type="range" id="angle" min="0" max="90" value="60">
+                        <div class="param-row" style="margin-top: 4px;"><span>Platform Height:</span><span id="hDisplay">0.0 m</span></div>
+                        <input type="range" id="height" min="0" max="15" step="0.5" value="0">
+                    </div>
+                </div>
+
+                <div class="panel-card" id="hudProps">
+                    <div class="panel-header"><span>⚛ Properties</span></div>
+                    <div class="panel-body">
+                        <select id="objectSelect">
+                            <option value="cannonball">⚫ Cannonball</option>
+                            <option value="pumpkin">🎃 Pumpkin</option>
+                            <option value="piano">🎹 Piano</option>
+                            <option value="feather">🪶 Feather (High Drag)</option> <!-- TERMINAL VELOCITY FEATURE -->
+                        </select>
+                        <div class="param-row"><span>Mass:</span><span id="massDisplay">17.6 kg</span></div>
+                        <div class="param-row"><span>Diameter:</span><span id="diamDisplay">0.15 m</span></div>
+                        <div class="checkbox-row" style="margin-top: 6px;">
+                            <label style="color: var(--primary);"><input type="checkbox" id="airResToggle"> Air Resistance</label>
+                            <label style="color: var(--primary);"><input type="checkbox" id="maxRangeToggle"> Ideal Optimum-Range Guide</label>
+                            <label style="color: var(--primary);"><input type="checkbox" id="galileoToggle"> Galileo Components</label>
+                        </div>
+                        <div class="param-row" style="font-size: 0.75rem;">
+                            <span>Drag Coeff:</span><span id="dragDisplay" style="color: var(--text-main);">0.47</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-card" id="hudEnv">
+                    <div class="panel-header"><span>⛈ Environment</span></div>
+                    <div class="panel-body">
+                        <select id="planetSelect">
+                            <option value="earth">🌍 Earth (g = 9.81 m/s²)</option>
+                            <option value="moon">🌕 Moon (g = 1.62 m/s²)</option>
+                            <option value="jupiter">🪐 Jupiter (g = 24.79)</option>
+                        </select>
+                        <div class="param-row"><span>Wind:</span><span id="windDisplay">0 m/s</span></div>
+                        <input type="range" id="windSlider" min="-20" max="20" value="0" aria-label="Wind speed">
+                        <div style="font-size:0.68rem; color:var(--text-muted); text-align:center;">⚠️ Wind affects flight only when <b>Air Resistance</b> is on</div>
+                        <hr style="border: none; border-top: 1px dashed var(--border); margin: 6px 0;">
+                        <div class="param-row"><span>Air density:</span><span id="rhoDisplay">1.2 kg/m³</span></div>
+                        <input type="range" id="rhoSlider" min="0" max="3" step="0.1" value="1.2" aria-label="Air density">
+                        <div style="font-size:0.68rem; color:var(--text-muted); text-align:center;"> atmosphere ρ — 0 = vacuum, drag ∝ ρ</div>
+                        <hr style="border: none; border-top: 1px dashed var(--border); margin: 6px 0;">
+                        <div class="checkbox-row investigation-only"><label><input type="checkbox" id="wallToggle"> Obstacle Barrier</label></div>
+                    </div>
+                </div>
+
+                <div class="panel-card" id="hudLearningMode">
+                    <div class="panel-header"><span>◉ Learning Mode</span></div>
+                    <div class="learning-mode-tabs"><button type="button" id="basicModeBtn" class="on">Basic</button><button type="button" id="investigationModeBtn">Investigation</button></div>
+                    <select id="conceptPreset" aria-label="Concept experiment preset">
+                        <option value="custom">Choose a concept experiment…</option>
+                        <option value="components">Independent x and y motion</option>
+                        <option value="apex">Velocity and acceleration at the apex</option>
+                        <option value="drag">Ideal versus air resistance</option>
+                        <option value="wind">Headwind and tailwind</option>
+                        <option value="moon">Earth versus Moon gravity</option>
+                    </select>
+                    <div class="concept-prompt" id="conceptPrompt">Start in Basic mode, then open Investigation tools when you need deeper evidence.</div>
+                </div>
+
+            </div>
+
+            <!-- TAB 2: ANALYSIS -->
+            <div class="tab-content" id="tab-analysis">
+
+                <!-- ADVANCED PHYSICS TOGGLE (Reduces cognitive load) -->
+                <div class="panel-card investigation-only" style="background: rgba(79, 70, 229, 0.05); border-color: var(--primary);">
+                    <div class="checkbox-row">
+                        <label style="color: var(--primary); font-weight: 800;"><input type="checkbox" id="advPhysicsToggle" checked> Show Advanced Math</label>
+                    </div>
+                </div>
+
+                <div class="panel-card" id="hudTheoryLens">
+                    <div class="panel-header"><span>∑ Interactive Equation Lens</span></div>
+                    <div class="theory-toggle-row"><label><input type="checkbox" id="equationLensToggle" checked> Equation terms</label><label><input type="checkbox" id="apexMicroscopeToggle"> Apex microscope</label><label><input type="checkbox" id="modelCompareToggle"> Ideal vs real</label></div>
+                    <div class="equation-lens" id="equationLens">
+                        <div><span>x = uₓt</span><b id="lensX">—</b></div>
+                        <div><span>y = h + uᵧt − ½gt²</span><b id="lensY">—</b></div>
+                        <div class="equation-terms"><i id="lensH">h —</i><i id="lensUy">uᵧt —</i><i id="lensG">−½gt² —</i></div>
+                        <p id="lensExplanation">Launch or inspect a trajectory to connect its position with the equations.</p>
+                    </div>
+                    <div class="replay-control"><button type="button" id="replayPlayBtn">▶ Replay</button><input id="replayTimeline" type="range" min="0" max="100" step=".2" value="100" aria-label="Replay timeline"><output id="replayTimelineOut">100%</output></div>
+                    <div class="model-compare-readout" id="modelCompareReadout">Enable Ideal vs real to compare the active model with vacuum motion.</div>
+                </div>
+
+                <div class="panel-card" id="hudProbe">
+                    <div class="panel-header"><span>⊕ Smart Sensor</span></div>
+                    <div class="panel-body">
+                        <div class="status-badge" id="probeStatus">SCANNING: Hover near line</div>
+                        <div class="probe-data">
+                            <table>
+                                <tr><td>Time (t):</td><td class="val" id="probeTime">--</td></tr>
+                                <tr><td>Range (x):</td><td class="val" id="probeRange">--</td></tr>
+                                <tr><td>Height (y):</td><td class="val" id="probeHeight">--</td></tr>
+                                <tr><td>Speed (|v|):</td><td class="val" id="probeSpeed">--</td></tr>
+                                <tr><td>v_x | v_y:</td><td class="val" id="probeComp">--</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ⭐ FIX B1: Launch Log restored — the JS was appending rows to a non-existent #launchTable -->
+                <div class="panel-card" id="hudLaunchLog">
+                    <div class="panel-header"><span>📋 Launch Log</span></div>
+                    <div class="launch-log-wrap">
+                        <table id="launchTable">
+                            <thead><tr><th>#</th><th>v₀ (m/s)</th><th>θ</th><th>Range (m)</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                        <p class="log-empty" id="logEmpty">No launches yet — fire away! 🚀</p>
+                    </div>
+                </div>
+
+                <!-- These are hidden if Advanced Math is toggled off -->
+                <div id="advancedMathPanels" class="investigation-only" style="display: flex; flex-direction: column; gap: 15px;">
+                    <div class="panel-card" id="hudVectors">
+                        <div class="panel-header"><span>⑂ Vectors</span></div>
+                        <div class="panel-body">
+                            <div class="checkbox-row" style="border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 4px;">
+                                <label><input type="checkbox" id="predToggle" checked> Show Prediction Arc</label>
+                            </div>
+                            <div class="checkbox-row" style="border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 4px;">
+                                <label><input type="checkbox" id="tapeToggle"> Laser Rangefinder</label>
+                            </div>
+                            <div class="param-row" style="color: var(--success);"><span>Velocity Vectors:</span><span>➔</span></div>
+                            <div class="checkbox-row" style="padding-left: 16px;"><label><input type="checkbox" id="velTotal"> Total Velocity (v)</label></div>
+                            <div class="checkbox-row" style="padding-left: 16px;"><label><input type="checkbox" id="velComp" checked> Components (vx, vy)</label></div>
+                            <div class="param-row" style="color: var(--accent); margin-top: 4px;"><span>Accel Vectors:</span><span>➔</span></div>
+                            <div class="checkbox-row" style="padding-left: 16px;"><label><input type="checkbox" id="accTotal"> Total Accel (a)</label></div>
+                            <div class="checkbox-row" style="padding-left: 16px;"><label><input type="checkbox" id="accComp"> Components (ax, ay)</label></div>
+                            <div class="param-row" style="color:#38bdf8; margin-top:7px;"><span>Atmosphere graphics:</span><span>≈</span></div>
+                            <div class="checkbox-row" style="padding-left:16px;"><label><input type="checkbox" id="airflowToggle" checked> Relative airflow field</label></div>
+                            <div class="checkbox-row" style="padding-left:16px;"><label><input type="checkbox" id="dragVectorToggle" checked> Drag-force vector</label></div>
+                            <div id="impactData" class="impact-data">No collision recorded.</div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card" id="hudEnergy">
+                        <div class="panel-header"><span>📈 Energy Graph</span></div>
+                        <div class="panel-body">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: var(--font-data); font-size: 0.75rem; font-weight: 700;">
+                                <div style="color: var(--success);">KE: <span id="txtKE">0 J</span></div>
+                                <div style="color: #3B82F6;">PE: <span id="txtPE">0 J</span></div>
+                                <div style="color: var(--accent);">Drag: <span id="txtTH">0 J</span></div>
+                                <div style="color: var(--text-main);">Total: <span id="txtTE">0 J</span></div>
+                            </div>
+                            <canvas id="energyCanvas" width="280" height="110" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; width: 100%; margin-top: 5px;"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="panel-card" id="hudMotionGraphs">
+                        <div class="panel-header"><span>📊 Synchronized Graphs</span></div>
+                        <div class="graph-mode-tabs"><button type="button" class="on" data-motion-graph="position">Position</button><button type="button" data-motion-graph="velocity">Velocity</button></div>
+                        <canvas id="motionGraph" width="280" height="150" aria-label="Synchronized projectile motion graph"></canvas>
+                        <div class="graph-cursor-readout" id="graphCursorReadout">Move across the graph to inspect the trajectory.</div>
+                    </div>
+
+                    <div class="panel-card" id="hudComparison">
+                        <div class="panel-header"><span>◫ Latest Two Launches</span></div>
+                        <canvas id="comparisonCanvas" width="280" height="132" aria-label="Comparison of the latest two projectile launches"></canvas>
+                        <div class="comparison-readout" id="comparisonReadout">Complete two launches to compare range, height and time.</div>
+                    </div>
+
+                    <div class="panel-card" id="hudUncertainty">
+                        <div class="panel-header"><span>◎ Uncertainty & Sensitivity</span></div>
+                        <div class="checkbox-row"><label><input type="checkbox" id="uncertaintyToggle"> Show probable trajectory region</label></div>
+                        <div class="uncertainty-control"><span>Speed ±</span><input id="uncertaintySpeed" type="range" min="0" max="10" step=".5" value="2"><output id="uncertaintySpeedOut">2.0%</output></div>
+                        <div class="uncertainty-control"><span>Angle ±</span><input id="uncertaintyAngle" type="range" min="0" max="5" step=".25" value="1"><output id="uncertaintyAngleOut">1.00°</output></div>
+                        <div class="uncertainty-control"><span>Wind ±</span><input id="uncertaintyWind" type="range" min="0" max="5" step=".25" value=".5"><output id="uncertaintyWindOut">0.50 m/s</output></div>
+                        <canvas id="sensitivityCanvas" width="280" height="116" aria-label="Range sensitivity analysis"></canvas>
+                        <div class="uncertainty-readout" id="uncertaintyReadout">Enable the envelope to estimate a probable landing region.</div>
+                    </div>
+
+                    <div class="panel-card" id="hudDataLab">
+                        <div class="panel-header"><span>⌁ Experimental Data Lab</span></div>
+                        <div class="uncertainty-control"><span>Noise ±</span><input id="measurementNoise" type="range" min="0" max=".5" step=".01" value=".05"><output id="measurementNoiseOut">0.05 m</output></div>
+                        <canvas id="regressionCanvas" width="280" height="126" aria-label="Measured trajectory and fitted kinematics model"></canvas>
+                        <div class="data-lab-grid"><span><small>Estimated g</small><b id="estimatedG">—</b></span><span><small>Estimated uₓ</small><b id="estimatedUx">—</b></span><span><small>Fit RMSE</small><b id="fitRmse">—</b></span><span><small>Samples</small><b id="fitSamples">0</b></span></div>
+                        <button type="button" class="data-report-btn" id="downloadLabReport">Download experiment report</button>
+                    </div>
+
+                    <div class="panel-card" id="hudJeeFormulas">
+                        <div class="panel-header"><span>√ Live Formulas</span></div>
+                        <div class="panel-body">
+                            <div class="param-row"><span>Time of Flight (T):</span><span id="jeeT">-- s</span></div>
+                            <div class="param-row"><span>Max Height (H_max):</span><span id="jeeH">-- m</span></div>
+                            <div class="param-row"><span>Vacuum Range (R):</span><span id="jeeR">-- m</span></div>
+                            <div class="param-row" id="rowDragLoss" style="display:none; color: var(--danger);">
+                                <span style="color: var(--danger);">Drag Range Loss:</span><span id="jeeLoss" style="color: var(--danger);">-- %</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- RIGHT CANVAS SIMULATION AREA -->
+        <main class="sim-area" id="simArea">
+            <canvas id="simCanvas"></canvas>
+            <div class="camera-hud" aria-label="Scientific camera controls"><button type="button" id="cameraOut" title="Zoom out">−</button><button type="button" id="cameraFit" title="Fit complete trajectory">Fit</button><button type="button" id="cameraIn" title="Zoom in">+</button><span id="cameraScale">Auto</span></div>
+            <div class="graphics-legend" aria-label="Trajectory graphics legend"><span><i class="path-up"></i>Ascending</span><span><i class="path-down"></i>Descending</span><span><i class="path-ghost"></i>Reference</span></div>
+            <div class="hit-banner" id="hitBanner" role="status" aria-live="polite">🎯 BULLSEYE! DIRECT HIT!</div>
+            <div class="apex-microscope" id="apexMicroscope" role="status"><b>APEX MICROSCOPE</b><span>vᵧ = 0 · vₓ remains non-zero · acceleration is still downward</span><small>The flight continues normally; this explanation closes automatically.</small></div>
+
+            <!-- BOTTOM PLAYBACK CONSOLE -->
+            <div class="bottom-bar">
+                <div class="speed-box">
+                    <div class="speed-header">
+                        <span>Initial Speed v₀:</span><div class="speed-value"><span id="velDisplay">18</span> m/s</div>
+                    </div>
+                    <div class="slider-row">
+                        <button id="velDown" class="sound-click" aria-label="Decrease initial speed">−</button>
+                        <input type="range" id="velocity" class="main-slider" min="0" max="30" value="18">
+                        <button id="velUp" class="sound-click" aria-label="Increase initial speed">＋</button>
+                    </div>
+                </div>
+
+                <button class="action-btn btn-erase sound-click" id="clearBtn" title="Clear trajectories" aria-label="Clear all trajectories">↺</button>
+                <button class="action-btn btn-fire sound-click" id="launchBtn" title="Launch projectile" aria-label="Launch projectile">Launch</button>
+
+                <div class="playback-controls">
+                    <button class="play-btn sound-click" id="playPauseBtn" title="Play / Pause" aria-label="Play or pause simulation">▶</button>
+                    <button class="step-btn sound-click" id="stepBtn" title="Step Forward" aria-label="Step forward one frame">⏭</button>
+                    <div class="speed-radios">
+                        <div class="checkbox-row"><label><input type="radio" name="speed" value="1" checked> Normal Speed</label></div>
+                        <div class="checkbox-row"><label><input type="radio" name="speed" value="0.25"> Slow Motion</label></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hidden Physics Target Inputs -->
+            <div style="display: none;">
+                <input type="range" id="targetDist" min="10" max="40" value="20"> 
+                <input type="range" id="wallDist" min="5" max="25" value="10">
+                <input type="range" id="wallHeight" min="1" max="12" value="4">
+            </div>
+        </main>
+    </div>
+
+    
+<div class="plabFormulas"><span class="pf-t">KEY FORMULAS</span>
+        <span class="pf-chip">R = u²·sin2θ/g</span>
+        <span class="pf-chip">H = u²·sin²θ/2g</span>
+        <span class="pf-chip">T = 2u·sinθ/g</span>
+        <span class="pf-chip">E = ½mv² + mgh</span>
+    </div>
+
+
+    <script data-cfasync="false" src="../assets/projectile.js?v=362"></script>
+<script data-cfasync="false" src="../vendor/supabase.js?v=350"></script>
+<script data-cfasync="false" src="../access.js?v=800"></script>
+<script data-cfasync="false" src="../suba-intelligence.js?v=800"></script>
+<script src="../learning-progress.js?v=403"></script>
+<script src="lab-clean.js?v=414"></script>
+<script src="../assets/projectile-clean.js?v=405"></script>
+</body>
+</html>

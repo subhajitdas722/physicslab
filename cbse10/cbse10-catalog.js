@@ -1,0 +1,1 @@
+window.CBSE10_CATALOG=[{"year":2026,"paperCode":"31/4/1","examType":"Main Examination","questions":39,"verified":39,"subjects":{"Biology":16,"Chemistry":13,"Physics":10},"status":"student-ready"},{"year":2025,"paperCode":"31/1/1","examType":"Main Examination","questions":39,"verified":39,"subjects":{"Biology":16,"Chemistry":13,"Physics":10},"status":"student-ready"}];

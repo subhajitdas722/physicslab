@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="physicslab-build" content="v476">
+<meta name="description" content="Interactive Class XI waves and interference laboratory covering superposition, beats, Doppler effect, standing waves, boundaries, ripple tanks and double slits.">
+<title>Waves and Interference Laboratory | PhysicsLab</title>
+<style>
+:root{--bg:#081722;--panel:#10222e;--panel2:#132b35;--edge:#345362;--text:#e5f1ed;--muted:#9eb9bc;--aqua:#78e2da;--coral:#ffad91;--gold:#f6d07f;--violet:#c5aeff;--ink:#071620}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:clip;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}.hide{display:none!important}
+.shell{height:100dvh;display:grid;grid-template-rows:67px minmax(0,1fr);padding:11px;gap:10px;max-width:1800px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0d1e29;border:1px solid var(--edge);border-radius:12px;padding:9px 16px;min-width:0}.identity{min-width:0}.eyebrow{font-size:9px;letter-spacing:.23em;color:var(--aqua);font-weight:800}.brand{display:flex;align-items:baseline;gap:12px;font-weight:850;font-size:21px;letter-spacing:.12em;white-space:nowrap}.brand i{color:var(--aqua);font-style:normal}.brand small{font-size:10px;letter-spacing:.1em;color:var(--muted);font-weight:650}.top-actions,.tool-actions{display:flex;align-items:center;gap:7px}.top-home{text-decoration:none;display:inline-flex;align-items:center;gap:5px}.button{border:1px solid #496777;background:#1a3441;color:#e7f2ee;border-radius:7px;padding:8px 11px;font-weight:760;font-size:11px;white-space:nowrap}.button:hover{border-color:var(--aqua);background:#235362}.button.active{background:#205860;border-color:var(--aqua);color:#e6fffa}.button.icon{min-width:34px;text-align:center;padding:8px}.mobile-only{display:none}
+.workspace{display:grid;grid-template-columns:minmax(225px,267px) minmax(320px,1fr) minmax(240px,293px);gap:10px;min-height:0}.panel,.stage{border:1px solid var(--edge);background:var(--panel);border-radius:12px;overflow:hidden;min-width:0;min-height:0}.panel{display:flex;flex-direction:column}.panel-head{flex:0 0 43px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;background:#102531;border-bottom:1px solid var(--edge);color:var(--aqua);font-weight:850;font-size:10px;letter-spacing:.16em}.panel-body{min-height:0;overflow-y:auto;overflow-x:hidden;padding:13px;scrollbar-color:#426473 transparent;scrollbar-width:thin}.close-panel{display:none}.section-label{color:#87abb7;letter-spacing:.17em;font-size:10px;font-weight:800;margin:5px 0 9px}.mode-list{display:grid;gap:6px}.mode{width:100%;border:1px solid #3d5c6a;background:#142a36;border-radius:8px;display:flex;align-items:center;gap:10px;color:#c6dbdf;text-align:left;padding:9px;min-height:44px}.mode:hover,.mode.selected{border-color:var(--aqua);background:#1b444a;color:#f1fffc}.mode-icon{flex:0 0 28px;width:28px;height:28px;border:1px solid #57828b;border-radius:6px;display:grid;place-items:center;color:var(--aqua);font-size:16px}.mode b{display:block;font-size:11px;line-height:1.2}.mode small{font-size:9px;color:var(--muted)}.mode.selected .mode-icon{background:#2c6870}
+.component-toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0 17px}.component-toggle{border:1px solid #4b8590;border-radius:7px;background:#1c494e;color:#e4f7f3;font-size:11px;font-weight:800;padding:9px 5px;white-space:nowrap}.component-toggle.off{border-color:#3a5561;background:#142b35;color:#99afb7}.component-toggle .led{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--aqua);margin-right:5px;vertical-align:middle}.component-toggle.second .led{background:var(--coral)}.component-toggle.off .led{background:#647c85}.control{margin:14px 0}.control-head{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:11px;color:#cfdddf}.control output{color:var(--aqua);font-weight:800;font-family:ui-monospace,monospace;font-size:11px;white-space:nowrap}.control input[type=range],.timeline input[type=range]{appearance:none;width:100%;height:4px;background:#48636c;border-radius:8px;margin:12px 0 4px;cursor:pointer}.control input[type=range]::-webkit-slider-thumb,.timeline input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--aqua);border:none;width:15px;height:15px;border-radius:50%}.control input[type=range]::-moz-range-thumb,.timeline input[type=range]::-moz-range-thumb{background:var(--aqua);border:none;width:15px;height:15px;border-radius:50%}.control select{background:#15333f;color:var(--text);border:1px solid #5b7b83;padding:7px;border-radius:6px;width:100%}.unit-note,.guide,.caption{font-size:11px;line-height:1.5;color:var(--muted)}.unit-note{border-left:2px solid var(--aqua);padding-left:9px;margin:11px 0}.guide{border:1px solid #406170;background:#142b35;border-radius:8px;padding:10px;margin-top:13px}.guide strong{color:var(--gold)}.guide p{margin:5px 0 0}.guide summary{cursor:pointer;color:var(--aqua);font-weight:800;letter-spacing:.05em}
+.stage{display:grid;grid-template-rows:auto minmax(0,1fr) 165px auto;gap:8px;padding:12px}.stage-head{display:flex;justify-content:space-between;align-items:flex-start;gap:7px;min-width:0}.stage-head .chapter{font-size:9px;color:var(--aqua);letter-spacing:.18em;font-weight:850}.stage-head h1{font-size:18px;margin:2px 0 3px;line-height:1.2}.stage-head p{font-size:11px;color:var(--muted);margin:0;max-width:60ch}.clock{flex:0 0 auto;border:1px solid #476a75;border-radius:8px;padding:8px 12px;text-align:right;font:800 18px ui-monospace,monospace;color:var(--gold);min-width:88px}.clock small{display:block;color:#8aaab5;font:700 9px system-ui;letter-spacing:.08em}
+.viz-card,.trace-card{min-height:0;border:1px solid #42606e;border-radius:9px;background:#0b1e29;overflow:hidden;position:relative;display:flex;flex-direction:column}.viz-card{container-type:inline-size}.viz-top,.trace-top{height:28px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 11px;background:#0b2630;color:#9cc8ca;font-size:9px;font-weight:800;letter-spacing:.1em;gap:8px}.boundary-quick{background:#173b45;border:1px solid #5b8c94;border-radius:5px;color:#e7f7ee;font-size:11px;font-weight:750;letter-spacing:0;padding:3px 5px;max-width:145px;min-width:105px;cursor:pointer}.viz-top b{color:var(--gold);font:750 10px ui-monospace,monospace;white-space:nowrap}canvas{display:block;width:100%;min-height:0;flex:1;touch-action:none}.boundary-views{position:absolute;z-index:4;left:8px;top:34px;display:flex;gap:3px;padding:4px;background:#081c27e8;border:1px solid #52727b;border-radius:7px}.boundary-views button{border:1px solid #56717b;background:#16313d;color:#c4d9da;border-radius:4px;padding:5px 7px;font:800 9px system-ui;white-space:nowrap}.boundary-views select{background:#173b45;border:1px solid #5b8c94;border-radius:4px;color:#e7f7ee;padding:4px 5px;font:750 9px system-ui;cursor:pointer}.boundary-views button.active{color:#f8e3b6;background:#37535b;border-color:#f6d07f}.boundary-layers{position:absolute;z-index:3;right:8px;top:34px;display:flex;gap:4px;padding:4px;background:#081c27db;border:1px solid #52727b;border-radius:7px;max-width:calc(100% - 12px)}.boundary-layers button{border:1px solid #56717b;background:#16313d;color:#c4d9da;border-radius:4px;padding:5px 7px;font:800 9px system-ui;white-space:nowrap}.boundary-layers button.active{color:#f8e3b6;background:#37535b;border-color:#f6d07f}.boundary-layers button[data-wave-layer='incident']{color:#f6d07f}.boundary-layers button[data-wave-layer='reflected']{color:#ffad91}.boundary-layers button[data-wave-layer='transmitted']{color:#78e2da}.boundary-layers button[data-wave-layer='total']{color:#f4fbf7}.boundary-layers button.active{box-shadow:inset 0 -2px currentColor}.boundary-layers button:disabled{opacity:.35;cursor:not-allowed}@container (max-width:560px){.boundary-views{top:66px}}.trace-card{height:165px}.trace-top{height:26px}.stage-foot{display:flex;align-items:center;gap:9px;min-width:0;border:1px solid #3e6070;border-radius:8px;padding:8px;background:#112b38}.transport{display:flex;gap:4px}.transport .button{padding:8px 9px}.timeline{display:flex;align-items:center;gap:8px;min-width:0;flex:1}.timeline input{min-width:10px;flex:1;margin:0!important}.timeline span{font:750 10px ui-monospace,monospace;color:var(--gold);white-space:nowrap}
+.boundary-coach{border:1px solid #5c8588;background:#17343d;border-radius:8px;padding:9px 10px;margin-bottom:13px}.coach-kicker{font-size:9px;letter-spacing:.13em;font-weight:850;color:#78e2da}.coach-steps{display:flex;gap:3px;margin:8px 0}.coach-steps span{flex:1;text-align:center;padding:5px 2px;border-radius:4px;border:1px solid #42616a;color:#a7c2c4;font-size:9px;font-weight:800;white-space:nowrap}.coach-steps span.on{background:#425349;border-color:#f6d07f;color:#ffe6ad}.boundary-coach strong{display:block;font-size:12px;color:#fff0ce}.boundary-coach p{margin:4px 0 0;font-size:11px;line-height:1.4;color:#d4e6e2}.read-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.read{background:#182f3b;border:1px solid #3d5d6b;border-radius:7px;padding:8px;min-width:0}.read small{display:block;color:#92b3b9;font-size:9px;letter-spacing:.05em}.read strong{display:block;color:var(--aqua);font:750 14px/1.5 ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.formula{border-left:3px solid var(--coral);padding:10px;background:#172f3a;color:#dbeae7;border-radius:0 7px 7px 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.formula b{color:var(--coral)}.insight{border:1px solid #52727a;background:#193540;border-radius:8px;padding:10px;margin:11px 0;font-size:12px;line-height:1.5;color:#e2eeec}.insight b{color:var(--gold)}.challenge{border:1px solid #536973;border-radius:8px;padding:10px;margin:10px 0;background:#142b35;font-size:11px;line-height:1.55;color:#b9d0d0}.challenge strong{color:var(--aqua);display:block;letter-spacing:.08em;font-size:10px;margin-bottom:4px}.legend{display:flex;gap:9px;flex-wrap:wrap;margin:11px 0;color:#bdd0d1;font-size:10px}.legend span{display:flex;align-items:center;gap:5px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--aqua)}.warn{font-size:10px;color:#ffc79b;line-height:1.4;margin-top:10px}.backdrop{display:none}
+@media(max-width:1100px){.workspace{grid-template-columns:235px minmax(310px,1fr) 250px}.stage{grid-template-rows:auto minmax(0,1fr) 145px auto}.trace-card{height:145px}.brand small{display:none}}
+@media(max-width:850px){.workspace{display:block;position:relative}.stage{height:100%;grid-template-rows:auto minmax(0,1fr) 133px auto}.trace-card{height:133px}.panel{position:absolute;top:0;bottom:0;width:min(340px,calc(100vw - 22px));z-index:50;box-shadow:0 18px 45px #000b;transition:transform .22s ease}.panel.controls{left:0;transform:translateX(calc(-100% - 20px))}.panel.analysis{right:0;transform:translateX(calc(100% + 20px))}.panel.open{transform:none}.mobile-only,.close-panel{display:inline-block}.backdrop{display:block;position:fixed;inset:0;background:#020b11a8;z-index:40}.top{padding:7px 10px}.brand{font-size:17px}.eyebrow{font-size:8px}}
+@media(max-width:520px){#launchBoundary{font-size:0}#launchBoundary::after{content:"↺ Pulse";font-size:10px}.boundary-views{top:66px}.shell{padding:7px;gap:7px;grid-template-rows:51px minmax(0,1fr)}.top{border-radius:9px}.brand{font-size:14px;letter-spacing:.08em}.eyebrow{display:none}.top-actions .button{padding:6px 8px}.desktop-label{display:none}.stage{padding:7px;gap:6px;grid-template-rows:auto minmax(0,1fr) 112px auto}.stage-head h1{font-size:15px}.stage-head p{font-size:10px;line-height:1.35}.clock{font-size:14px;padding:6px;min-width:69px}.trace-card{height:112px}.viz-top,.trace-top{padding:0 7px}.stage-foot{padding:6px;gap:5px}.transport .button{font-size:10px;padding:7px}.timeline span{display:none}}
+@media(max-height:590px){.stage{grid-template-rows:auto minmax(0,1fr) 95px auto}.trace-card{height:95px}.stage-head p{display:none}}
+
+.beat-control-dock{flex:0 0 auto;padding:11px 13px 10px;background:#183640;border-bottom:1px solid #4e7b7e}.beat-dock-head{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#d2f5ee;font-size:10px;letter-spacing:.07em}.beat-dock-head button{min-width:58px;padding:5px 8px;border:1px solid #78e2da;border-radius:6px;background:#24615a;color:#f0fffa;font-size:11px;font-weight:850;cursor:pointer}.beat-dock-head button.off{background:#213641;color:#c0cbd1;border-color:#6b838c}.beat-tone-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 5px}.beat-tone-row button{padding:7px 4px;border:1px solid #78e2da;border-radius:6px;background:#24535a;color:#e9fffa;font-size:10px;font-weight:800;cursor:pointer}.beat-tone-row button:nth-child(2){border-color:#ffad91;background:#65454b}.beat-tone-row button.off{background:#1c303c;color:#a8b9be;border-color:#516a74}.beat-control-dock small{color:#b9d5d3;font-size:9px;line-height:1.35;display:block}.shell.beats-study .wave-power{height:24px;background:#246a61;color:#f3fffb;border-color:#8aeee0;font-size:10px;box-shadow:0 0 0 2px #78e2da22}.shell.beats-study .wave-power.off{background:#263944;color:#d4e4e2;border-color:#83a0a5;box-shadow:none}
+.button:disabled{opacity:.45;cursor:not-allowed}.wave-power{height:22px;border:1px solid #76d8ca;border-radius:5px;background:#1b514f;color:#e5fffa;padding:2px 8px;font:800 10px system-ui;white-space:nowrap;cursor:pointer}.wave-power.off{border-color:#67808a;background:#233641;color:#c1ced3}.wave-power:focus-visible{outline:2px solid #f6d07f;outline-offset:1px}
+@media(max-width:520px){.shell.boundary-study #vizLabel,.shell.beats-study #vizLabel{display:none}}
+/* Boundary chapter: a larger, uncluttered workbench. Other six experiments retain their original layout. */
+.mode-choice summary{color:#87abb7;letter-spacing:.17em;font-size:10px;font-weight:800;cursor:pointer;margin:5px 0 9px}.mode-choice[open] .mode-list{margin-top:5px}.shell.boundary-study .control-head{flex-wrap:wrap}.shell.boundary-study .control output{max-width:100%;overflow:hidden;text-overflow:ellipsis}.boundary-toolbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:5px 9px;background:#112a35;border-bottom:1px solid #41606e}
+.boundary-setup{display:flex;align-items:center;gap:6px}.boundary-setup label{display:grid;gap:2px;color:#95b9bc;font:800 8px system-ui;letter-spacing:.09em}.boundary-setup select,.boundary-view-mobile{height:25px;max-width:135px;min-width:99px;padding:3px 6px;border:1px solid #5c8b94;border-radius:5px;background:#183a43;color:#e9f7f1;font:750 10px system-ui;letter-spacing:0;cursor:pointer}
+.boundary-toolbar .boundary-views,.boundary-toolbar .boundary-layers{position:static;z-index:auto;background:none;border:0;border-radius:0;max-width:none;padding:0;margin:0;gap:3px}.boundary-toolbar .boundary-views button,.boundary-toolbar .boundary-layers button{padding:5px 6px}.boundary-view-mobile{display:none}
+.boundary-notebook{margin:11px 0 12px}.boundary-notebook .section-label{margin:0 0 7px}.boundary-notebook details{border:1px solid #42616b;border-radius:7px;background:#142b36;margin:5px 0;overflow:hidden}.boundary-notebook summary{cursor:pointer;padding:8px 9px;color:#9fe8df;font-size:11px;font-weight:800}.boundary-notebook details[open] summary{border-bottom:1px solid #41616b;background:#1b3a42}.boundary-notebook details>div{padding:9px 10px;font-size:11px;line-height:1.5;color:#d3e5e2}.boundary-notebook b{color:#f5d795}.boundary-notebook .equation{display:block;margin:6px 0;padding:6px 7px;background:#0e2430;border-left:2px solid #78e2da;border-radius:3px;color:#f7ede0;font:750 11px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+@media(min-width:851px){.shell.boundary-study .workspace{grid-template-columns:minmax(175px,205px) minmax(350px,1fr) minmax(245px,270px)}.shell.boundary-study .stage{grid-template-rows:auto minmax(0,1fr) 122px auto}.shell.boundary-study .trace-card{height:122px}}
+.shell.boundary-study .focus-toggle{display:inline-flex;align-items:center;align-self:flex-start;white-space:nowrap}.shell.boundary-study.focused .workspace{display:block;position:relative}.shell.boundary-study.focused .stage{height:100%}.shell.boundary-study.focused .panel{position:absolute;top:0;bottom:0;width:min(340px,calc(100vw - 22px));z-index:50;box-shadow:0 18px 45px #000b;transition:transform .22s ease}.shell.boundary-study.focused .panel.controls{left:0;transform:translateX(calc(-100% - 20px))}.shell.boundary-study.focused .panel.analysis{right:0;transform:translateX(calc(100% + 20px))}.shell.boundary-study.focused .panel.open{transform:none}.shell.boundary-study.focused .mobile-only,.shell.boundary-study.focused .close-panel{display:inline-block}
+@container (max-width:670px){.boundary-toolbar{justify-content:flex-start}.boundary-toolbar .boundary-layers{width:100%;justify-content:flex-start}}
+@media(min-width:851px) and (max-width:1100px){.shell.boundary-study .stage-head p{display:none}}@media(max-width:850px){.shell.boundary-study .focus-toggle{display:none!important}}
+@media(max-width:520px){.boundary-toolbar{padding:4px 5px;gap:4px}.boundary-setup{gap:4px}.boundary-setup label{font-size:0;gap:0}.boundary-setup select{min-width:0;width:88px;max-width:88px;font-size:9px;padding:2px 3px}.boundary-toolbar .boundary-views{display:none}.boundary-view-mobile{display:block;min-width:0;width:85px;max-width:85px;font-size:9px;padding:2px 3px;margin-left:auto}.boundary-toolbar .boundary-layers{width:100%;justify-content:center;gap:4px}.boundary-toolbar .boundary-layers button{padding:4px 6px}.shell.boundary-study .stage{grid-template-rows:auto minmax(0,1fr) 102px auto}.shell.boundary-study .trace-card{height:102px}.shell.boundary-study .stage-head p{display:none}}
+@media(max-height:590px) and (max-width:520px){.shell.boundary-study .stage{grid-template-rows:auto minmax(0,1fr) 95px auto}.shell.boundary-study .trace-card{height:95px}}
+
+/* Doppler: selectable textbook cases, wavefront diagram and one-dimensional pressure strip. */
+.doppler-preset{margin-left:auto;max-width:202px;min-width:158px;height:23px;padding:2px 6px;background:#173f46;color:#e8f8ef;border:1px solid #78e2da;border-radius:5px;font:750 10px system-ui;cursor:pointer}.shell.doppler-study .viz-top #vizValue{white-space:nowrap}.doppler-notebook{margin:12px 0;border:1px solid #597a79;background:#143039;border-radius:8px;padding:10px;font-size:11px;line-height:1.5;color:#e0efec}.doppler-notebook .section-label{margin:0 0 6px;color:#f6d07f}.doppler-story b,.doppler-notebook details b{color:#f6d07f}.doppler-story{color:#e4f2ec}.doppler-notebook details{margin-top:9px;border-top:1px solid #486c71;padding-top:8px}.doppler-notebook summary{cursor:pointer;color:#83e2d6;font-weight:800}.doppler-notebook details div{margin-top:7px;color:#d8e9e5}
+@media(max-width:1100px){.shell.doppler-study .viz-top #vizLabel{font-size:8px;letter-spacing:.03em}}
+@media(max-width:700px){.shell.doppler-study #vizLabel{display:none}.doppler-preset{margin-left:0;max-width:192px;min-width:0;flex:1;font-size:9px}.shell.doppler-study .viz-top #vizValue{font-size:9px;letter-spacing:0}}
+@media(max-width:350px){.doppler-preset{max-width:180px}}
+@container (max-width:650px){.shell.doppler-study #vizLabel{display:none}.shell.doppler-study .doppler-preset{margin-left:0;max-width:200px;flex:1}}
+
+/* Dedicated product-photo rail: images live in fitted DOM cards, never in a clipped canvas lane. */
+.beat-instruments{position:absolute;z-index:3;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:7px;pointer-events:none;overflow:visible}.instrument-card{min-height:0;position:relative;overflow:hidden;pointer-events:auto;cursor:pointer;padding:0;color:#e8f5f2;border:1px solid #64828a;border-radius:9px;background:radial-gradient(circle at 46% 35%,#1c3941,#0b202b 77%);box-shadow:inset 0 0 20px #020b10b3,0 2px 10px #010b1299}.instrument-card img{position:absolute;left:50%;top:17px;bottom:12px;width:32px;height:calc(100% - 29px);object-fit:fill;transform:translateX(-50%);filter:drop-shadow(1px 2px 4px #000d);max-width:60%;max-height:calc(100% - 29px)}.instrument-caption{position:absolute;z-index:2;top:6px;left:7px;right:4px;color:#9bece1;font:800 9px/1 system-ui;white-space:nowrap;text-align:center}.instrument-card.off{opacity:.56}.instrument-card:hover,.instrument-card:focus-visible{border-color:#f6d07f;box-shadow:inset 0 0 20px #020b10b3,0 0 0 2px #f6d07f77}.instrument-card:after{content:"● ON";position:absolute;right:7px;bottom:6px;color:#78e2da;font:850 9px system-ui;letter-spacing:.06em}.instrument-card.off:after{content:"○ OFF";color:#ffbd9e}.instrument-card.second .instrument-caption{color:#ffc2a9}.instrument-card img.tine-trail{clip-path:inset(0 0 57% 0);opacity:0;filter:drop-shadow(0 0 2px #a6f5e6);transition:opacity .15s;transform:translateX(-50%)}.shell.beats-study .stage{grid-template-rows:auto minmax(0,1fr) 130px auto}.shell.beats-study .trace-card{height:130px}
+@media(max-width:520px){.shell.beats-study .stage{grid-template-rows:auto minmax(0,1fr) 98px auto}.shell.beats-study .trace-card{height:98px}.instrument-card img{width:25px;top:15px;bottom:9px;height:calc(100% - 24px);max-height:calc(100% - 24px)}.instrument-caption{font-size:8px;top:5px;left:2px;right:2px}}@media(max-height:590px) and (max-width:520px){.shell.beats-study .stage{grid-template-rows:auto minmax(0,1fr) 90px auto}.shell.beats-study .trace-card{height:90px}}
+.fork-tune{position:absolute;z-index:5;right:5px;top:50%;transform:translateY(-50%);display:grid;gap:5px}.fork-tune button{width:25px;height:23px;border:1px solid #7aa6ab;border-radius:5px;background:#1f4851;color:#f2faf6;font:900 15px/1 system-ui;padding:0;cursor:pointer}.fork-tune button:hover,.fork-tune button:focus-visible{background:#2b6d6d;border-color:#f6d07f;outline:2px solid #f6d07f;outline-offset:1px}.instrument-card.off .fork-tune{opacity:1}.instrument-card.off .fork-tune button{color:#f0f4f0}@media(max-width:520px){.fork-tune{right:2px;gap:4px}.fork-tune button{width:20px;height:20px;font-size:13px}}
+
+/* Large, direct frequency readouts beside the full-length fork photos. */
+.fork-tune{right:5px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;width:56px;align-items:center;justify-items:center}
+.fork-tune small{grid-column:1 / -1;color:#95d7da;font:800 9px/1 system-ui;letter-spacing:.08em}
+.fork-tune input{grid-column:1 / -1;width:55px;min-width:0;height:23px;appearance:textfield;background:#102e3a;border:1px solid #91c1c0;border-radius:5px;color:#f1ffff;text-align:center;padding:2px;font:800 11px ui-monospace,monospace;pointer-events:auto}
+.fork-tune input::-webkit-inner-spin-button,.fork-tune input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.fork-tune button{width:25px;height:24px}
+.instrument-card img{left:37%}
+@media(max-width:520px){.fork-tune{right:2px;width:41px;gap:2px}.fork-tune input{width:41px;height:19px;font-size:10px;padding:1px}.fork-tune small{font-size:8px}.fork-tune button{width:19px;height:19px}.instrument-card img{left:34%;width:22px}}
+.shell.beats-study .stage{grid-template-rows:auto minmax(0,1fr) auto}.shell.beats-study .trace-card{display:none}
+
+/* Beats: let the experiment breathe, with independently collapsible desktop panels. */
+@media(min-width:851px){
+ .shell.beats-study .workspace{grid-template-columns:215px minmax(320px,1fr) 245px}
+ .shell.beats-study .stage{padding:9px;gap:6px}
+ .shell.beats-study .focus-toggle{display:inline-flex;align-items:center}
+ .shell.beats-study .close-panel{display:inline-block;padding:5px 7px;min-width:26px}
+ .shell.beats-study .workspace:has(.panel.controls.minimized){grid-template-columns:42px minmax(320px,1fr) 245px}
+ .shell.beats-study .workspace:has(.panel.analysis.minimized){grid-template-columns:215px minmax(320px,1fr) 42px}
+ .shell.beats-study .workspace:has(.panel.controls.minimized):has(.panel.analysis.minimized){grid-template-columns:42px minmax(320px,1fr) 42px}
+ .shell.beats-study .panel.minimized .panel-body,.shell.beats-study .panel.minimized .beat-control-dock{display:none}
+ .shell.beats-study .panel.minimized .panel-head{flex:1;min-height:0;flex-direction:column;justify-content:flex-start;gap:16px;padding:9px 2px;overflow:hidden;font-size:0}
+ .shell.beats-study .panel.minimized .panel-head:after{content:'CONTROLS';writing-mode:vertical-rl;font:800 10px system-ui;letter-spacing:.16em;color:#9fe8df}
+ .shell.beats-study .panel.analysis.minimized .panel-head:after{content:'THEORY'}
+}
+@media(min-width:851px) and (max-width:1100px){.shell.beats-study .workspace{grid-template-columns:190px minmax(320px,1fr) 215px}.shell.beats-study .workspace:has(.panel.controls.minimized){grid-template-columns:42px minmax(320px,1fr) 215px}.shell.beats-study .workspace:has(.panel.analysis.minimized){grid-template-columns:190px minmax(320px,1fr) 42px}}
+@media(max-width:850px){.shell.beats-study .focus-toggle{display:none!important}}
+@media(max-width:520px){.shell.beats-study .stage{padding:5px;gap:4px}.shell.beats-study .stage-head p{display:none}.shell.beats-study .viz-top{height:26px}}
+.beat-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0 2px}.beat-presets button{min-width:0;border:1px solid #5d878b;border-radius:5px;background:#1a3943;color:#dcf2ea;padding:6px 2px;font:800 9px system-ui;white-space:nowrap}.beat-presets button.active{background:#55463c;border-color:#f6d07f;color:#ffe8b5;box-shadow:inset 0 -2px #f6d07f}.beat-presets button:hover{border-color:#f6d07f}
+
+/* Beats textbook plate: warm paper, ruled axes, and a distinct ink for each term. */
+.shell.beats-study .stage{background:#ede7d7;border-color:#c9bda3;color:#223841}
+.shell.beats-study .stage-head .chapter{color:#537d79}
+.shell.beats-study .stage-head p{color:#546d70}
+.shell.beats-study .clock{background:#fffaf0;border-color:#c3b69d;color:#815020}
+.shell.beats-study .clock small{color:#70817a}
+.shell.beats-study .viz-card{background:#f8f3e7;border-color:#b7aa91;box-shadow:0 4px 18px #57442826}
+.shell.beats-study .viz-top{background:#e9e0ca;color:#304f54;border-bottom:1px solid #c7baa2}
+.shell.beats-study .viz-top b{color:#8b5c22}
+.shell.beats-study .instrument-card{background:radial-gradient(circle at 44% 36%,#fffefa,#e4decc 82%);border-color:#b1a587;color:#263d42;box-shadow:inset 0 0 1px #53646d,0 2px 7px #786b5b30}
+.shell.beats-study .instrument-card img{filter:drop-shadow(1px 2px 2px #263b4688) brightness(.91) contrast(1.16)}
+.shell.beats-study .instrument-card:hover,.shell.beats-study .instrument-card:focus-visible{border-color:#a77829;box-shadow:0 0 0 2px #bb872f88}
+.shell.beats-study .instrument-caption{color:#276c68}
+.shell.beats-study .instrument-card.second .instrument-caption{color:#ac4937}
+.shell.beats-study .instrument-card:after{color:#17776b}
+.shell.beats-study .instrument-card.off:after{color:#94594c}
+.shell.beats-study .fork-tune small{color:#476964}
+.shell.beats-study .fork-tune input{background:#fffdfa;border-color:#8e9e99;color:#233d41}
+.shell.beats-study .fork-tune button{background:#285e65;border-color:#285e65;color:#fffaf0}
+.shell.beats-study .stage-foot{background:#e6ddc9;border-color:#baac8f}
+.shell.beats-study .timeline span{color:#544a35}
+/* The Wave Studio reader: a unified editorial palette across all seven experiments. */
+:root{--bg:#e9e6dc;--panel:#f9f6ec;--panel2:#f0eadc;--edge:#c9bea8;--text:#213942;--muted:#5d7476;--aqua:#177d75;--coral:#ba614a;--gold:#9a6623;--violet:#765e9f;--ink:#203943}
+html,body{background:radial-gradient(circle at 18% 0%,#f4efe1,#e8e4d7 46%,#dedbd0 100%);color:var(--text)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline-color:#b17d30}
+.shell{gap:9px}
+.top{position:relative;isolation:isolate;background:#18363e;border:1px solid #49636a;border-radius:14px;color:#f9f6eb;box-shadow:0 9px 25px #384a4830,inset 0 1px #ffffff28}
+.top:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:4px;background:#d3a35c;border-radius:0 4px 4px 0}
+.eyebrow{color:#c7e2d3;letter-spacing:.18em}
+.brand{font:700 24px/1.08 Georgia,'Times New Roman',serif;letter-spacing:.065em;gap:10px}
+.brand i{color:#e7b567;font-size:20px}
+.brand small{color:#bfd0cb;font:750 10px/1.2 ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em}
+.top-actions .button{background:#274953;border-color:#67858a;color:#f7f4e7;box-shadow:inset 0 1px #ffffff1b}
+.top-actions .button:hover{background:#34646b;border-color:#e4b875}
+.button{border-color:#416b6b;background:#205158;color:#fff8e9;box-shadow:0 1px 2px #2a3d3b18}
+.button:hover{background:#2b6e70;border-color:#b88b47;color:#fffdf3}
+.button.active{background:#187b72;border-color:#0d655f;color:#fffdf2}
+.panel,.stage{border-color:#c4b79f;border-radius:13px;box-shadow:0 7px 22px #5e514023,inset 0 1px #fffdf5}
+.panel{background:#f9f6ed;color:#263d42}
+.panel-head{background:#eae2cf;border-bottom-color:#cbbda4;color:#355b5c;letter-spacing:.13em}
+.panel-body{scrollbar-color:#bdb29d transparent}
+.section-label,.mode-choice summary{color:#657c78;letter-spacing:.14em}
+.mode{background:#fffdf6;border-color:#d5c9b5;color:#344b4d;box-shadow:0 1px 2px #413d2b0c}
+.mode:hover{background:#f3f4e9;border-color:#8da49d;color:#1f3c40}
+.mode.selected{background:#e5f0e9;border-color:#428a81;color:#174d4b;box-shadow:inset 3px 0 #167c73,0 1px 4px #1f514621}
+.mode-icon{background:#f1eee3;border-color:#b8c9be;color:#177d75}
+.mode.selected .mode-icon{background:#237c73;color:#fffbea;border-color:#237c73}
+.mode small{color:#687e79}.mode.selected small{color:#476c65}
+.control-head{color:#354d50}.control output{color:#116c68}
+.control input[type=range],.timeline input[type=range]{background:#aebfbb}
+.control input[type=range]::-webkit-slider-thumb,.timeline input[type=range]::-webkit-slider-thumb{background:#217e76;border:2px solid #fffdf6;box-shadow:0 0 0 1px #217e76}
+.control input[type=range]::-moz-range-thumb,.timeline input[type=range]::-moz-range-thumb{background:#217e76;border:2px solid #fffdf6;box-shadow:0 0 0 1px #217e76}
+.control select{background:#fffdf7;color:#28484b;border-color:#adbcaf}
+.unit-note,.guide,.caption{color:#627977}.unit-note{border-left-color:#9a702e}
+.guide{background:#f3eee1;border-color:#d4c9b7}.guide strong{color:#99682a}.guide summary{color:#27766e}
+.component-toggle{background:#dcece5;border-color:#79aea2;color:#184b48}
+.component-toggle.second{background:#f8e7dc;border-color:#cf9888;color:#923f32}
+.component-toggle.off{background:#efede6;border-color:#c6c9bd;color:#7a8883}
+.component-toggle .led{background:#177d75}.component-toggle.second .led{background:#c4624b}
+.beat-control-dock{background:#e9eee5;border-bottom-color:#c1cdbf}
+.beat-dock-head{color:#345f5b}.beat-dock-head button{background:#287d72;border-color:#186a62;color:#fffcf4}
+.beat-dock-head button.off{background:#d4dad2;color:#4c615f;border-color:#b3c0b7}
+.beat-tone-row button{background:#e4f2e9;color:#20675f;border-color:#65a89a}
+.beat-tone-row button:nth-child(2){background:#f8e5d7;color:#974d3d;border-color:#c8917d}
+.beat-tone-row button.off{background:#e8e5dc;color:#7e8883;border-color:#c1c2b7}
+.beat-control-dock small{color:#5f7870}
+.beat-presets button{background:#faf8ef;color:#36595a;border-color:#a9bcb1}
+.beat-presets button.active{background:#f1e0be;color:#79541c;border-color:#af8239}
+.stage{background:#f2ede1;color:#253f42}
+.stage-head{padding:1px 1px 3px;border-bottom:1px solid #d3c6af}
+.stage-head .chapter{color:#597873;font-size:10px}
+.stage-head h1{font:700 23px/1.08 Georgia,'Times New Roman',serif;letter-spacing:-.025em;color:#183c42;margin:3px 0 4px}
+.stage-head p{color:#576c6c;font-size:11px;line-height:1.4}
+.clock{background:#fffcf4;border-color:#ccbea6;color:#8a571d;box-shadow:0 2px 5px #68573317}
+.clock small{color:#657c7a}
+.viz-card,.trace-card{border-color:#bbae97;border-radius:10px;box-shadow:0 3px 10px #554d3b1e}
+.viz-top,.trace-top{background:#e8dfcd;color:#355455;border-bottom:1px solid #cbbda6}
+.viz-top b{color:#895b21}
+.trace-card{background:#112932}
+.stage-foot{background:#e8dfcc;border-color:#c5b79e}
+.timeline span{color:#6d5334}
+.read{background:#fffcf3;border-color:#ded1ba;box-shadow:0 1px 2px #5b4c3314}
+.read small{color:#68807b}.read strong{color:#126f6b}
+.formula{background:#f1ece1;color:#354a4a;border-left-color:#c3664d}
+.formula b{color:#a8503e}
+.insight{background:#f6f4e9;border-color:#c6c4ad;color:#354e4d}
+.insight b{color:#96641f}
+.challenge{background:#f2eee2;border-color:#d2c6b0;color:#526666}
+.challenge strong{color:#18766e}
+.legend{color:#4e6763}.warn{color:#9a5634}
+.boundary-coach,.doppler-notebook{background:#f1eee2;border-color:#c9b89f;color:#31494c}
+.coach-kicker,.doppler-notebook .section-label{color:#896020}
+.coach-steps span{background:#fffcf4;border-color:#d6cbb6;color:#516766}
+.coach-steps span.on{background:#ebdebc;border-color:#b88d48;color:#675020}
+.boundary-coach strong{color:#27454b}.boundary-coach p{color:#526b68}
+.doppler-story,.doppler-notebook details div{color:#425d5c}
+.doppler-story b,.doppler-notebook details b{color:#91601f}
+.doppler-notebook summary{color:#21746b}.doppler-notebook details{border-top-color:#d0c4af}
+.boundary-notebook details{background:#f9f5eb;border-color:#d1c5b3}
+.boundary-notebook summary{color:#216c65}
+.boundary-notebook details[open] summary{background:#eae5d7;border-bottom-color:#c9bda9}
+.boundary-notebook details>div{color:#3f5755}.boundary-notebook b{color:#935b27}
+.boundary-notebook .equation{background:#eee9da;color:#25454a;border-left-color:#317e75}
+.boundary-toolbar{background:#e9e2d1;border-bottom-color:#bdb39c}
+.boundary-setup label{color:#56716c}
+.boundary-setup select,.boundary-view-mobile,.boundary-quick,.doppler-preset{background:#fffdf4;color:#234c50;border-color:#a2b2a9}
+.boundary-toolbar .boundary-views button,.boundary-toolbar .boundary-layers button{background:#fbf8ef;color:#385b5a;border-color:#c3caba}
+.boundary-toolbar .boundary-views button.active,.boundary-toolbar .boundary-layers button.active{background:#e1eee4;color:#206961;border-color:#45978a}
+.boundary-toolbar .boundary-layers button[data-wave-layer='incident']{color:#926021}
+.boundary-toolbar .boundary-layers button[data-wave-layer='reflected']{color:#aa523f}
+.boundary-toolbar .boundary-layers button[data-wave-layer='transmitted']{color:#20786e}
+.boundary-toolbar .boundary-layers button[data-wave-layer='total']{color:#2e484c}
+.shell.beats-study .stage-head h1{color:#183c42}
+.shell.beats-study .viz-card{box-shadow:0 3px 12px #55463225}
+@media(max-width:850px){.panel{box-shadow:0 18px 48px #2539356b}.backdrop{background:#172923a8}}
+@media(max-width:520px){
+ .shell{gap:6px}
+ .top{padding:5px 9px}
+ .brand{font-size:17px;letter-spacing:.025em}.brand i{font-size:16px}
+ .top-actions .button{padding:6px 7px}
+ .stage-head h1{font-size:20px}
+ .stage-head .chapter{font-size:9px}
+ .clock{padding:5px 7px}
+ .stage{gap:5px}
+ .shell.beats-study .stage{gap:4px}
+}
+
+.shell.beats-study .fork-tune .fork-frequency-symbol{grid-column:1 / -1;color:#476964;font:800 10px/1 system-ui;white-space:nowrap;cursor:text}
+.shell.beats-study .fork-tune .fork-frequency-symbol i{font:italic 800 13px Georgia,serif}
+.shell.beats-study .fork-tune .fork-frequency-symbol sub{font-size:8px;vertical-align:sub}
+.shell.beats-study .fork-tune .fork-frequency-symbol span{font-size:9px;font-weight:750;margin-left:3px}
+.control-head label sub,.read small sub{font-size:9px;vertical-align:sub}
+@media(max-width:520px){.shell.beats-study .fork-tune .fork-frequency-symbol{font-size:8px}.shell.beats-study .fork-tune .fork-frequency-symbol i{font-size:11px}.shell.beats-study .fork-tune .fork-frequency-symbol span{font-size:8px;margin-left:1px}}
+/* LUMEN visual skin · Wave Studio — chrome only; diagrams retain their paper palette */
+:root{
+  --bg:#08151a;--panel:#15292e;--panel2:#20373a;--edge:#536c63;
+  --text:#f0e9d8;--muted:#adbfba;--aqua:#9bdad2;--coral:#e3a08c;
+  --gold:#dfbf83;--violet:#bab3dd;
+}
+html,body{background:radial-gradient(ellipse at 50% -20%,#234340 0%,#12252a 35%,#08151a 78%);color:var(--text)}
+.top{background:linear-gradient(112deg,#153438,#142930 64%,#1a3132);border-color:#687b68;border-bottom-color:#ae8c55;box-shadow:0 12px 32px #010b0e75,inset 0 1px #ffffff1b}
+.top:before{background:#d5b77c;box-shadow:0 0 16px #d5b77c77}
+.eyebrow{color:#bed4c8}
+.brand{color:#f7f0db;text-shadow:0 1px 14px #d7b77b25}
+.brand i{color:#dfbd82}
+.brand small{color:#bdcdc4}
+.top-actions .button{background:#294649;border-color:#789183;color:#f7edd7}
+.top-actions .button:hover{background:#385c5b;border-color:#e0be80}
+.button{background:#27484b;border-color:#69857b;color:#f4eee0;box-shadow:inset 0 1px #fff2,0 2px 8px #0003}
+.button:hover{background:#355c5d;border-color:#d8ba83;color:#fff9ea}
+.button.active,.button[aria-pressed="true"]{background:#c6a974;border-color:#ebd09b;color:#183431;box-shadow:0 2px 12px #cdb07733}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #e1c48d;outline-offset:2px}
+.panel,.stage{border-color:#61786b;box-shadow:0 10px 32px #03111475,inset 0 1px #fff2}
+.panel{background:linear-gradient(165deg,#1b3436,#12282e 74%);color:#edece0}
+.panel-head{background:linear-gradient(100deg,#28423f,#1d3438);border-bottom-color:#957f58;color:#ecd19d}
+.panel-body{scrollbar-color:#738e83 transparent}
+.section-label,.mode-choice summary{color:#d2b986}
+.mode{background:#20383b;border-color:#526e67;color:#e5ece1;box-shadow:inset 0 1px #fff1}
+.mode:hover{background:#2c494a;border-color:#a6bda6;color:#fff4e0}
+.mode.selected{background:#354743;border-color:#d9ba7e;color:#fff2d9;box-shadow:inset 3px 0 #d6b579,0 2px 12px #0003}
+.mode-icon{background:#294745;border-color:#668c7e;color:#bae3d4}
+.mode.selected .mode-icon{background:#c6a974;color:#183431;border-color:#e8ca95}
+.mode small,.mode.selected small{color:#b4c8be}
+.control-head{color:#dce8da}
+.control output{color:#f0cf90}
+.control input[type=range],.timeline input[type=range]{background:#506f6a;accent-color:#d6b77d}
+.control input[type=range]::-webkit-slider-thumb,.timeline input[type=range]::-webkit-slider-thumb{background:#ddb979;border:2px solid #16322f;box-shadow:0 0 0 1px #cba66c}
+.control input[type=range]::-moz-range-thumb,.timeline input[type=range]::-moz-range-thumb{background:#ddb979;border:2px solid #16322f;box-shadow:0 0 0 1px #cba66c}
+.control select,.control input[type=number],.control input[type=text]{background:#173238;color:#f4ecda;border-color:#748a7b}
+.unit-note,.guide,.caption{color:#b5c9bf}
+.unit-note{border-left-color:#d5b67b}
+.guide{background:#213a3b;border-color:#5c766a}
+.guide strong{color:#e8c78d}
+.guide summary{color:#b0e3d3}
+.component-toggle{background:#264a48;border-color:#6ca89b;color:#d5f7e9}
+.component-toggle.second{background:#483934;border-color:#b78371;color:#ffdbc6}
+.component-toggle.off{background:#2d3c3c;border-color:#677874;color:#b8c3bb}
+.component-toggle .led{background:#93d6bd}
+.component-toggle.second .led{background:#e8a18c}
+.beat-control-dock{background:#1c383a;border-bottom-color:#8a795a}
+.beat-dock-head{color:#d9c69d}
+.beat-dock-head button{background:#315955;border-color:#86b6a7;color:#f9f1df}
+.beat-dock-head button.off{background:#344345;color:#c5d2c7;border-color:#71837b}
+.beat-tone-row button{background:#274c48;color:#dcf7e9;border-color:#72ad9e}
+.beat-tone-row button:nth-child(2){background:#513d37;color:#ffddcb;border-color:#bc8572}
+.beat-tone-row button.off{background:#313f40;color:#aebbb2;border-color:#64766e}
+.beat-control-dock small{color:#bdcec0}
+.beat-presets button{background:#264143;color:#e7e8d5;border-color:#72877a}
+.beat-presets button.active{background:#ae915f;color:#142a29;border-color:#e2bd7e}
+.stage,.shell.beats-study .stage{background:radial-gradient(ellipse at 50% 27%,#203a3d,#12272d 76%);color:#f1eee0}
+.stage-head{border-bottom-color:#688172}
+.stage-head .chapter{color:#d6b986}
+.stage-head h1,.shell.beats-study .stage-head h1{color:#f5ead5}
+.stage-head p{color:#c1d1c3}
+.clock,.shell.beats-study .clock{background:#223d3d;border-color:#a18b62;color:#f4d499;box-shadow:inset 0 1px #fff2}
+.clock small,.shell.beats-study .clock small{color:#c1d3c6}
+/* The simulation canvases and textbook Beats plate stay pale by design: their drawn ink is dark. */
+.viz-card,.shell.beats-study .viz-card{border-color:#9c967e;box-shadow:0 5px 20px #020c0f5c}
+.viz-top,.shell.beats-study .viz-top{background:#e8dec8;color:#304c4c;border-bottom-color:#b8aa90}
+.viz-top b,.shell.beats-study .viz-top b{color:#805c2d}
+.trace-card{background:#112932;border-color:#688076;box-shadow:0 5px 18px #020b0f6b}
+.trace-top{background:#284041;color:#f1e8d5;border-bottom-color:#667c6d}
+.trace-top b{color:#e9c88c}
+/* The complete tuning-fork images sit on light specimen cards for clarity. */
+.shell.beats-study .instrument-card{background:radial-gradient(circle at 44% 36%,#fffefa,#e4decc 82%);border-color:#b1a587;color:#263d42}
+.shell.beats-study .fork-tune input{background:#fffdfa;border-color:#8e9e99;color:#233d41}
+.shell.beats-study .fork-tune button{background:#285e65;border-color:#285e65;color:#fffaf0}
+.stage-foot,.shell.beats-study .stage-foot{background:#1e3739;border-color:#63796c;color:#e3e5d6}
+.timeline span,.shell.beats-study .timeline span{color:#e0c391}
+.read{background:#20383a;border-color:#5b766c;box-shadow:inset 0 1px #fff1}
+.read small{color:#b5cbc0}
+.read strong{color:#9edbd3}
+.formula{background:#263b3c;color:#e7e9d8;border-left-color:#db9b86}
+.formula b{color:#f0c28b}
+.insight{background:#233b3c;border-color:#688070;color:#e2eadc}
+.insight b{color:#edc784}
+.challenge{background:#1d3739;border-color:#567469;color:#c9d9cd}
+.challenge strong{color:#a9e2cf}
+.legend{color:#bbd2c5}
+.warn{color:#f0bb91}
+.boundary-coach,.doppler-notebook{background:#223a3b;border-color:#74816b;color:#e8ead7}
+.coach-kicker,.doppler-notebook .section-label{color:#ecc98f}
+.coach-steps span{background:#284343;border-color:#647c70;color:#d6e3d3}
+.coach-steps span.on{background:#6f654b;border-color:#d6b67a;color:#fff0cf}
+.boundary-coach strong{color:#ebefd9}
+.boundary-coach p,.doppler-story,.doppler-notebook details div{color:#c9d8ca}
+.doppler-story b,.doppler-notebook details b{color:#ecc589}
+.doppler-notebook summary{color:#b4e7d5}
+.doppler-notebook details{border-top-color:#5f7569}
+.boundary-notebook details{background:#20383a;border-color:#627b6e}
+.boundary-notebook summary{color:#b6e4d4}
+.boundary-notebook details[open] summary{background:#2e4745;border-bottom-color:#768472}
+.boundary-notebook details>div{color:#d6e2d6}
+.boundary-notebook b{color:#e8c487}
+.boundary-notebook .equation{background:#2b4241;color:#e5ecd9;border-left-color:#9ad9cb}
+.boundary-toolbar{background:#1d393b;border-bottom-color:#8c795c}
+.boundary-setup label{color:#d0e0d1}
+.boundary-setup select,.boundary-view-mobile,.boundary-quick,.doppler-preset{background:#284443;color:#e8eddd;border-color:#7a8d7c}
+.boundary-toolbar .boundary-views button,.boundary-toolbar .boundary-layers button{background:#2b4444;color:#e2eadb;border-color:#778c7b}
+.boundary-toolbar .boundary-views button.active,.boundary-toolbar .boundary-layers button.active{background:#a5cabc;color:#173531;border-color:#aed7c7}
+.boundary-toolbar .boundary-layers button[data-wave-layer='incident']{color:#f0cc8d}
+.boundary-toolbar .boundary-layers button[data-wave-layer='reflected']{color:#f3ab96}
+.boundary-toolbar .boundary-layers button[data-wave-layer='transmitted']{color:#ace5ce}
+.boundary-toolbar .boundary-layers button[data-wave-layer='total']{color:#d6e7e1}
+.backdrop{background:#071713ad}
+
+.shell.beats-study .stage-head .chapter{color:#e0c184}
+.shell.beats-study .stage-head p{color:#c4d1c6}
+.shell.beats-study .panel.minimized .panel-head:after{color:#e0c58e}
+.wave-power{background:#2e554d;border-color:#8bc7ad;color:#f8f2de}
+.wave-power.off{background:#354341;border-color:#687c70;color:#d0d8c9}
+/* End LUMEN Wave Studio skin */
+
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><div class="identity"><div class="eyebrow" id="brandChapter">INTERACTIVE PHYSICS · CHAPTER 02</div><div class="brand"><i>◉</i> WAVE STUDIO <small>SUPERPOSITION → INTERFERENCE</small></div></div><div class="top-actions"><a class="button top-home" href="../index.html#student-home" aria-label="Return to all laboratories">⌂ <span class="desktop-label">All labs</span></a><button class="button focus-toggle hide" id="boundaryFocus" type="button" aria-pressed="false" title="Expand or restore simulation">⛶ Expand simulation</button><button class="button icon mobile-only" id="openControls" aria-label="Open wave controls" title="Wave controls">☷</button><button class="button icon mobile-only" id="openAnalysis" aria-label="Open insights" title="Insights">▦</button><button class="button" id="reset" title="Reset the clock">↺ <span class="desktop-label">Reset time</span></button></div></header>
+<div class="workspace">
+<aside class="panel controls" id="controlsPanel"><div class="panel-head">EXPLORE A SIMULATION<button class="button icon close-panel" data-close="controls" aria-label="Close controls">−</button></div><div class="beat-control-dock hide" id="beatControlDock"><div class="beat-dock-head"><strong>BEAT WAVE GENERATOR</strong><button id="beatsSidebarPower" type="button" aria-pressed="true">ON</button></div><div class="beat-tone-row"><button id="beatTone1" type="button" aria-pressed="true">Tone 1 · ON</button><button id="beatTone2" type="button" aria-pressed="true">Tone 2 · ON</button></div><small>Beats appear only when both tones are on.</small><div class="beat-presets" role="group" aria-label="Compare beat frequencies"><button type="button" data-beat-preset="0">Match · 0</button><button type="button" data-beat-preset="2">Clear · 2</button><button type="button" data-beat-preset="10">Fast · 10</button><button type="button" data-beat-preset="30">Rapid · 30</button></div><small>Tap a comparison or tune the forks yourself. Values are Hz.</small></div><div class="panel-body"><details class="mode-choice" id="modeChooser" open><summary>CHANGE EXPERIMENT</summary><div class="mode-list" id="modeList"></div></details><div class="section-label" style="margin-top:18px">TUNE THE SYSTEM</div><div id="controls"></div><div class="unit-note" id="controlsNote"></div><details class="guide"><summary>How to use this chapter</summary><p>Choose an experiment, adjust parameters and drag the probe in the picture. The lower graph uses the same clock as the animation. Pause or scrub to inspect a moment.</p></details></div></aside>
+<main class="stage" id="stage"><div class="stage-head"><div><div class="chapter" id="chapterTag">01 / 07 · TWO WAVES</div><h1 id="stageTitle">Superposition of waves</h1><p id="stageDescription">Two waves overlap without changing each other.</p></div><div class="clock"><small>SIMULATION TIME</small><span id="timeReadout">0.00 s</span></div></div><section class="viz-card"><div class="viz-top"><span id="vizLabel">TWO WAVES · ONE MEDIUM</span><select id="dopplerPreset" class="doppler-preset hide" aria-label="Choose textbook Doppler case"><option value="source">CASE 1 · Source approaches →</option><option value="rest">CASE 2 · Both at rest</option><option value="observer">CASE 3 · Listener approaches ←</option><option value="both">CASE 4 · Both approach</option><option value="away">CASE 5 · Source recedes ←</option><option value="listenerAway">CASE 6 · Listener recedes →</option><option value="custom">Custom speeds</option></select><button class="wave-power hide" id="beatsPower" type="button" aria-pressed="true" aria-label="Turn beat wave off">● Wave ON</button><button class="wave-power hide" id="boundaryPower" type="button" aria-pressed="true" aria-label="Turn wave off">● Wave ON</button><b id="vizValue">PROBE x = 6.0 m</b></div><div class="boundary-toolbar hide" id="boundaryToolbar" aria-label="Boundary experiment settings"><div class="boundary-setup"><label>BOUNDARY<select id="boundaryQuick" class="boundary-quick" aria-label="Boundary type"><option value="interface">Two media</option><option value="rigid">Rigid wall</option><option value="open">Open end</option></select></label><label>SIGNAL<select id="boundarySignal" aria-label="Wave signal"><option value="continuous">Continuous</option><option value="pulse">Single pulse</option></select></label></div><div class="boundary-views" id="boundaryViews" role="group" aria-label="Boundary diagram view"><button type="button" data-boundary-view="sine">Sine wave</button><button type="button" data-boundary-view="field">2D field</button></div><select class="boundary-view-mobile" id="boundaryViewQuick" aria-label="Diagram view"><option value="sine">Sine wave</option><option value="field">2D field</option></select><div class="boundary-layers" id="boundaryLayers" role="group" aria-label="Show wave components"><button type="button" data-wave-layer="total">Total</button><button type="button" data-wave-layer="incident">Incident</button><button type="button" data-wave-layer="reflected">Reflected</button><button type="button" data-wave-layer="transmitted">Transmitted</button></div></div><canvas id="scene" aria-label="Interactive wave simulation; drag to move the probe"></canvas><div class="beat-instruments hide" id="beatInstrumentRail" aria-label="Two complete tuning forks in individual instrument displays"><div class="instrument-card" id="instrumentA" role="button" tabindex="0" aria-pressed="true" aria-label="Turn fork A off"><span class="instrument-caption" id="forkPitchA">FORK A · 220 Hz</span><img id="beatPhotoA" alt="Complete steel tuning fork A, including rounded handle" decoding="sync"><img class="tine-trail" id="beatTineA" alt="" aria-hidden="true"><div class="fork-tune" aria-label="Adjust fork A frequency"><label class="fork-frequency-symbol" for="cardFreqA"><i>f</i><sub>A</sub> <span>Hz</span></label><input id="cardFreqA" type="number" inputmode="numeric" min="218" max="248" step="1" value="220" aria-label="Frequency f A for fork A, in hertz"><button type="button" data-fork-adjust="f1" data-direction="-1" aria-label="Decrease fork A frequency by 1 hertz">−</button><button type="button" data-fork-adjust="f1" data-direction="1" aria-label="Increase fork A frequency by 1 hertz">+</button></div></div><div class="instrument-card" id="instrumentB" role="button" tabindex="0" aria-pressed="true" aria-label="Turn fork B off"><span class="instrument-caption" id="forkPitchB">FORK B · 222 Hz</span><img id="beatPhotoB" alt="Complete steel tuning fork B, including rounded handle" decoding="sync"><img class="tine-trail" id="beatTineB" alt="" aria-hidden="true"><div class="fork-tune" aria-label="Adjust fork B frequency"><label class="fork-frequency-symbol" for="cardFreqB"><i>f</i><sub>B</sub> <span>Hz</span></label><input id="cardFreqB" type="number" inputmode="numeric" min="218" max="248" step="1" value="222" aria-label="Frequency f B for fork B, in hertz"><button type="button" data-fork-adjust="f2" data-direction="-1" aria-label="Decrease fork B frequency by 1 hertz">−</button><button type="button" data-fork-adjust="f2" data-direction="1" aria-label="Increase fork B frequency by 1 hertz">+</button></div></div></div></section><section class="trace-card"><div class="trace-top"><span id="traceLabel">PROBE DISPLACEMENT vs TIME</span><span id="traceNote">TEAL + CORAL = WHITE</span></div><canvas id="trace" aria-label="Synchronized measurement chart"></canvas></section><div class="stage-foot"><div class="transport"><button class="button active" id="play" title="Play or pause" aria-label="Play or pause">Ⅱ Pause</button><button class="button" id="slow" title="Slow playback" aria-label="Slow playback">¼×</button><button class="button hide" id="listen" title="Hear the two beat frequencies" aria-label="Hear beats">♪ Listen</button><button class="button hide" id="launchBoundary" title="Replay single pulse" aria-label="Launch a new pulse">↺ Launch pulse</button><button class="button hide" id="clearPulses" title="Clear pulses you emitted" aria-label="Clear emitted pulses">✕ Clear</button></div><label class="timeline"><input type="range" id="timeline" min="0" max="12" step="0.01" value="0" aria-label="Simulation timeline"><span id="timelineValue">0.00 / 12 s</span></label></div></main>
+<aside class="panel analysis" id="analysisPanel"><div class="panel-head">OBSERVE &amp; EXPLAIN<button class="button icon close-panel" data-close="analysis" aria-label="Close insights">−</button></div><div class="panel-body"><div class="boundary-coach hide" id="boundaryCoach"><div class="coach-kicker">FOLLOW THE WAVE</div><div class="coach-steps" id="coachSteps"><span>1 INCOMING →</span><span>2 BOUNDARY</span><span>3 OUTGOING ↔</span></div><strong id="coachTitle"></strong><p id="coachText"></p></div><div class="section-label">LIVE MEASUREMENTS</div><div class="read-grid" id="measurements"></div><div class="section-label" style="margin-top:16px">THE MODEL</div><div class="formula" id="formula"></div><div class="boundary-notebook hide" id="boundaryNotebook"><div class="section-label">TEXTBOOK NOTES</div><details open><summary>1 · The boundary rules</summary><div id="bookBoundary"></div></details><details><summary>2 · Why the wave bends</summary><div id="bookSnell"></div></details><details><summary>3 · Worked example</summary><div id="bookExample"></div></details><details><summary>4 · Wave vs pulse</summary><div id="bookPulse"></div></details></div><div class="doppler-notebook hide" id="dopplerNotebook"><div class="section-label">WHY THE CRESTS MOVE</div><div id="dopplerStory" class="doppler-story"></div><details><summary>Derive the textbook formula</summary><div>Between two emissions, the source moves <b>vₛT</b> while the first crest travels <b>cT</b>. Therefore the crest spacing is <b>λ→ = (c − vₛ)T</b> on the right, and <b>λ← = (c + vₛ)T</b> on the left, where <b>T = 1/fₛ</b>.<br><br>A listener on the right meets crests at relative speed <b>c − vₒ</b>, so <b>fₒ = (c − vₒ)/λ→</b>. On the left the relative speed is <b>c + vₒ</b>, so <b>fₒ = (c + vₒ)/λ←</b>. If only the listener moves, the wavelength in air does <b>not</b> change.</div></details></div><div class="insight" id="insight"></div><div class="legend" id="legend"></div><div class="challenge"><strong>TRY THIS</strong><span id="challenge"></span></div><div class="warn" id="caution"></div></div></aside>
+</div><div class="backdrop hide" id="backdrop"></div></div>
+<img id="forkPhoto" src="../assets/waves/tuning-fork.png" alt="" hidden>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),TAU=Math.PI*2;
+const modes=[
+ {id:'super',icon:'≈',title:'Superposition',tag:'01 / 07 · TWO WAVES',description:'Two waveforms pass through each other; their displacements add at every point.',viz:'SPATIAL SNAPSHOT · DRAG THE PROBE',trace:'PROBE DISPLACEMENT vs TIME',note:'TEAL + CORAL = WHITE',caution:'Both components travel in the same medium: c = fλ. The switches isolate wave contributions immediately; they do not simulate a source shutting down and a front traveling outward.',challenge:'With both waves on, set their frequencies equal. Adjust phase until the sum almost disappears everywhere.',tip:'Wave speed is shared by both components (a nondispersive medium). Click or drag the stage to move the probe.'},
+ {id:'beats',icon:'≋',title:'Beats',tag:'02 / 07 · BEAT ENVELOPE',description:'Tap a fork to toggle its wave. Set A and B frequencies independently beside the photos, then watch them mix into beats below.',viz:'TAP FORKS · SET EACH Hz · WATCH A + B MAKE BEATS',trace:'A + B → MIXED PRESSURE AND BEAT ENVELOPE',note:'ACTUAL FREQUENCIES · TWO TIME SCALES',caution:'Teal A, coral B and their dark-ink pressure sum all use the actual fork frequencies and the same ear and short time scale. The lower gold graph uses a longer time scale to reveal the beat envelope, not a third sound wave. Sound travels at the selected air speed (343 m/s by default); Hear forks plays the chosen real pitches. Above about 20 Hz, the rapid amplitude variation sounds like roughness rather than separate beats.',challenge:'Double Δf. What happens to the time between two loudness peaks?',tip:'Tune fork A or B independently beside its image or with its slider. Manual tuning pauses the picture, so the untouched wave stays still; press Play to resume. Frequencies are whole-number Hz from 218 to 248. Use the presets to compare automatically. The gold beat envelope is not a third wave. Hear forks starts audio only when pressed.'},
+ {id:'doppler',icon:'◉',title:'Doppler effect',tag:'03 / 07 · MOVING SOURCE',description:'Each circle is a crest emitted one period apart. Compare spacing ahead and behind, then watch what the listener receives.',viz:'TEXTBOOK WAVEFRONTS · PRESSURE STRIP · WAVELENGTH RULERS',trace:'CRESTS REACHING THE LISTENER',note:'EACH SPIKE IS ONE RECEIVED CREST',caution:'Idealized sound in still air: source and listener move slower than sound. The predicted reception rate assumes constant velocities. Arrivals lag emission, so the most recent measured interval can reflect an earlier position.',challenge:'Compare Source approaches with Listener approaches. Why does the latter change the detected frequency but leave both ruler lengths equal?',tip:'Positive velocity points right. Gold marks shorter spacing, teal marks longer spacing; color in the field represents pressure. Listener motion changes how often crests arrive, not their wavelength in air.'},
+ {id:'standing',icon:'〰',title:'Standing waves',tag:'04 / 07 · FIXED-END STRING',description:'Two opposite-traveling waves form motionless nodes and moving antinodes.',viz:'STRING BETWEEN TWO FIXED ENDS',trace:'ONE POINT ON THE STRING vs TIME',note:'NODES REMAIN STILL',caution:'Both ends are fixed. The plotted mode has n half-wavelengths along the string; energy is not transported along an ideal standing-wave pattern.',challenge:'Move the probe onto a node, then an antinode. How does its time trace change?',tip:'The dashed line is the string at rest. Change harmonic number n to move its nodes.'},
+ {id:'boundary',icon:'⤴',title:'Reflection & refraction',tag:'05 / 07 · BOUNDARIES',description:'Gold arrives, coral returns, and—at a two-media boundary—teal passes through. Compare rigid and open ends.',viz:'DRAG THE BOUNDARY OR GOLD ANGLE HANDLE',trace:'SENSOR PRESSURE vs TIME',note:'INCIDENT + REFLECTED = TOTAL',caution:'An idealized acoustic-pressure plane-wave model. At a rigid wall pressure reflects in phase; at an open (pressure-release) end it inverts. Total internal reflection omits its evanescent field and complex phase. The Wave ON/OFF switch includes or hides the modeled field instantly; it does not simulate a source shutting down over travel time.',challenge:'Compare the total pressure at the boundary for rigid and open ends. Which one has a pressure node? Then try a two-medium interface at the critical angle.',tip:'Drag the boundary, gold angle handle or sensor. Use the wave-layer buttons on the picture to isolate the incoming and reflected waves.'},
+ {id:'ripple',icon:'◎',title:'Interactive ripple tank',tag:'06 / 07 · USER INTERFERENCE',description:'Drag two coherent emitters; place a sensor and tap the water to launch your own pulses.',viz:'LIVE 2D WAVEFIELD · DRAG A/B/◆ · TAP TO PULSE',trace:'SENSOR DISPLACEMENT vs TIME',note:'WARM CRESTS · COOL TROUGHS',caution:'A linear two-dimensional scalar-wave model, not a fluid simulation. The continuous field is the established steady state for the current source positions; tapped pulses travel outward causally. No wall reflections are included.',challenge:'Drag the two emitters until the sensor lies on a quiet nodal line. Then tap near the sensor: when does your pulse arrive?',tip:'Drag teal A, coral B, or the gold sensor diamond. Tap empty water to emit a traveling pulse. Adjust phase to move the nodal lines.'},
+ {id:'slits',icon:'⋈',title:'Double-slit interference',tag:'07 / 07 · LIGHT INTERFERENCE',description:'Two coherent openings produce bright and dark fringes on a screen.',viz:'DRAG SLIT MARKERS · TAP SCREEN TO SAMPLE',trace:'FRINGE INTENSITY vs y',note:'BRIGHT = CONSTRUCTIVE',caution:'The apparatus sketch is not to scale. The graph uses the small-angle far-field formula and includes a single-slit envelope; light is not being ray-traced.',challenge:'Double slit spacing d. How does fringe spacing change? Then increase slit width a and inspect the envelope.',tip:'Click or drag near the detection screen to sample a location. Wavelength and slit dimensions are in realistic units.'}
+];
+const definitions={
+ super:[['c','Wave speed c',1,6,.1,2.8,'m/s'],['f1','Wave 1 frequency f₁',.3,3,.05,1,'Hz'],['f2','Wave 2 frequency f₂',.3,3,.05,1.35,'Hz'],['a1','Wave 1 amplitude A₁',.1,1.1,.05,.7,'m'],['a2','Wave 2 amplitude A₂',.1,1.1,.05,.55,'m'],['phase','Wave 2 phase',-180,180,5,40,'°'],['dir','Wave 2 direction',null,null,null,'right','','select',[['right','→ right'],['left','← left']]]],
+ beats:[['c','Sound speed in air',300,360,1,343,'m/s'],['f1','Fork A · f_A',218,248,1,220,'Hz'],['f2','Fork B · f_B',218,248,1,222,'Hz'],['amp','Sound-pressure amplitude',.1,1.1,.05,.65,'Pa']],
+ doppler:[['c','Wave speed c',2.5,6,.1,3.2,'m/s'],['f','Emission frequency',.5,2,.05,.9,'Hz'],['vs','Source velocity (+ right)',-.9,1.5,.05,.95,'m/s'],['vo','Listener velocity (+ right)',-.5,.7,.05,0,'m/s']],
+ standing:[['c','Wave speed c',1,6,.1,3,'m/s'],['length','String length L',2,8,.1,5,'m'],['n','Harmonic number n',1,6,1,3,''],['amp','Traveling-wave amplitude A',.1,1,.05,.65,'m']],
+ boundary:[['kind','Boundary type',null,null,null,'interface','','select',[['interface','Two media'],['rigid','Rigid wall'],['open','Open end']]],['c1','Speed in medium 1',1.2,4,.1,2.2,'m/s'],['c2','Speed in medium 2',1,5,.1,3.3,'m/s'],['f','Wave frequency',.6,2.2,.05,1.1,'Hz'],['angle','Incoming angle θᵢ',0,75,1,28,'°'],['amp','Incident pressure amplitude',.2,1,.05,.75,'Pa']],
+ ripple:[['c','Wave speed c',1.2,5,.1,2.8,'m/s'],['f','Source frequency',.6,3,.05,1.45,'Hz'],['amp','Source amplitude',.2,1,.05,.8,'m'],['phase','Source B phase',-180,180,5,0,'°'],['decay','Attenuation per metre',0,.2,.01,.05,'1/m']],
+ slits:[['lambda','Light wavelength λ',400,700,10,550,'nm'],['spacing','Slit separation d',.25,1,.05,.45,'mm'],['width','Slit width a',.04,.20,.01,.08,'mm'],['distance','Screen distance D',1,3,.1,2,'m']]
+};
+const values=Object.fromEntries(modes.map(m=>[m.id,Object.fromEntries(definitions[m.id].map(d=>[d[0],d[5]]))]));
+values.super.on1=true;values.super.on2=true;
+const scene=$('scene'),ctx=scene.getContext('2d'),trace=$('trace'),tg=trace.getContext('2d');
+const state={mode:'super',time:0,playing:true,speed:1,probe:.52,detector:0,lastFrame:0,dirty:true,listen:false,audio:null,context:null,viewport:{scene:{w:0,h:0},trace:{w:0,h:0}},sources:[{u:.34,v:.34},{u:.34,v:.66}],sensor:{u:.77,v:.5},pulses:[],raster:null,dopplerRaster:null,boundary:.5,boundarySensor:{u:.79,v:.5},boundaryRaster:null,boundaryView:'sine',boundarySignal:'continuous',boundaryOn:true,beatsOn:true,beatOneOn:true,beatTwoOn:true,beatListener:{u:.83,v:.46},beatWindow:null,boundaryLayer:'total'};
+const colors={aqua:'#78e2da',coral:'#ffad91',gold:'#f6d07f',violet:'#c5aeff',white:'#f4fbf7',muted:'#9eb9bc'};
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));const fixed=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'—';const p=()=>values[state.mode];
+function currentMode(){return modes.find(m=>m.id===state.mode)}
+function renderModes(){for(const m of modes){const b=document.createElement('button');b.className='mode'+(m.id===state.mode?' selected':'');b.dataset.mode=m.id;b.innerHTML=`<span class="mode-icon">${m.icon}</span><span><b>${m.title}</b><small>${m.tag.split(' · ')[1]}</small></span>`;b.addEventListener('click',()=>selectMode(m.id));$('modeList').append(b)}}
+function updateSuperSwitches(){
+ for(const [key,index] of [['on1',1],['on2',2]]){const button=$('wave'+index+'Toggle');if(!button)continue;const on=values.super[key];button.classList.toggle('off',!on);button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label','Turn wave '+index+(on?' off':' on'));button.querySelector('.state').textContent=on?'ON':'OFF'}
+}
+function renderControls(){const holder=$('controls');holder.replaceChildren();
+ if(state.mode==='super'){
+  const title=document.createElement('div');title.className='section-label';title.textContent='INCLUDE IN THE SUM';const row=document.createElement('div');row.className='component-toggles';
+  for(const i of [1,2]){const button=document.createElement('button');button.type='button';button.id='wave'+i+'Toggle';button.className='component-toggle'+(i===2?' second':'');button.innerHTML='<span class="led" aria-hidden="true"></span> WAVE '+i+' <span class="state"></span>';
+   button.addEventListener('click',()=>{values.super['on'+i]=!values.super['on'+i];updateSuperSwitches();state.dirty=true;draw()});row.append(button)}
+  holder.append(title,row);updateSuperSwitches();
+ }
+ for(const d of definitions[state.mode]){const [key,name,min,max,step,defaultValue,unit,kind,options]=d,wrap=document.createElement('div');wrap.className='control';const head=document.createElement('div');head.className='control-head';const label=document.createElement('label');if(state.mode==='beats'&&(key==='f1'||key==='f2'))label.innerHTML='Fork '+(key==='f1'?'A':'B')+' · <i>f</i><sub>'+(key==='f1'?'A':'B')+'</sub>';else label.textContent=name;label.htmlFor='input-'+key;const out=document.createElement('output');out.id='output-'+key;head.append(label,out);wrap.append(head);const input=document.createElement(kind==='select'?'select':'input');input.id='input-'+key;input.dataset.parameter=key;if(kind==='select'){for(const [v,text] of options){const opt=document.createElement('option');opt.value=v;opt.textContent=text;input.append(opt)}}else{input.type='range';input.min=min;input.max=max;input.step=step}input.value=p()[key];const update=(event)=>{const previous=p()[key];p()[key]=kind==='select'?input.value:Number(input.value);if(state.mode==='beats'&&(key==='f1'||key==='f2')&&event&&p()[key]!==previous){state.playing=false;$('play').textContent='▶ Play';$('play').classList.remove('active')}out.textContent=kind==='select'?input.options[input.selectedIndex].textContent:fixed(Number(input.value),String(step).includes('.')?String(step).split('.')[1].length:0)+(unit?' '+unit:'');if(state.mode==='beats'&&(key==='f1'||key==='f2')){state.beatWindow=null;syncBeatPresets();const field=$(key==='f1'?'cardFreqA':'cardFreqB');if(field&&document.activeElement!==field)field.value=fixed(p()[key],0)}if(state.mode==='beats'&&state.audio){state.audio.tones.forEach((o,i)=>o.frequency.setTargetAtTime(i?p().f2:p().f1,state.audio.ac.currentTime,.025));updateBeatAudioLevels()}if(state.mode==='boundary'&&holder.contains(input))updateBoundaryControls();if(state.mode==='doppler'&&(key==='vs'||key==='vo')&&event&&!$('dopplerPreset').dataset.applying)$('dopplerPreset').value='custom';state.dirty=true;draw()};input.addEventListener('input',update);input.addEventListener('change',update);update();wrap.append(input);holder.append(wrap)}$('controlsNote').textContent=currentMode().tip;if(state.mode==='boundary')updateBoundaryControls()}
+function updateBoundaryControls(){
+ const kind=values.boundary.kind,second=$('input-c2');$('controlsNote').textContent=state.boundarySignal==='pulse'?'Choose rigid, open or two media. Press ↺ Launch pulse; pause near the boundary or drag the time slider. Gold goes in, coral comes back, teal passes through.':'Gold is incident, coral reflected, teal transmitted, and white their physical sum. Select Single pulse to watch one collision.';$('boundaryQuick').value=kind;const label=$('output-kind');if(label)label.textContent=kind==='interface'?'Two media':kind==='rigid'?'Rigid wall':'Open end';$('boundarySignal').value=state.boundarySignal;const frequency=$('input-f');if(frequency)frequency.closest('.control').classList.toggle('hide',state.boundarySignal==='pulse');if(second)second.closest('.control').classList.toggle('hide',kind!=='interface');
+ if(kind!=='interface'&&state.boundaryKindSeen!==kind&&state.boundarySensor.u>=state.boundary)state.boundarySensor.u=Math.max(.06,state.boundary-.13);state.boundaryKindSeen=kind;
+ const blocked=kind!=='interface'||boundaryPhysics().tir;if(blocked&&state.boundaryLayer==='transmitted')state.boundaryLayer='total';
+ for(const button of $('boundaryLayers').querySelectorAll('[data-wave-layer]')){button.disabled=button.dataset.waveLayer==='transmitted'&&blocked;button.classList.toggle('active',button.dataset.waveLayer===state.boundaryLayer);button.setAttribute('aria-pressed',String(button.dataset.waveLayer===state.boundaryLayer))}
+}
+$('boundaryQuick').addEventListener('change',event=>{values.boundary.kind=event.target.value;const sidebar=$('input-kind');if(sidebar){sidebar.value=event.target.value;$('output-kind').textContent=sidebar.options[sidebar.selectedIndex].textContent}updateBoundaryControls();state.dirty=true;draw()});
+function syncBoundaryPower(){const on=state.boundaryOn,button=$('boundaryPower');button.textContent=on?'● Wave ON':'○ Wave OFF';button.classList.toggle('off',!on);button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'Turn wave off':'Turn wave on')}
+$('boundaryPower').addEventListener('click',()=>{state.boundaryOn=!state.boundaryOn;syncBoundaryPower();state.dirty=true;draw()});
+function syncBeatsPower(){
+ const on=state.beatsOn,button=$('beatsPower');button.textContent=on?'● BEAT WAVES ON':'○ BEAT WAVES OFF';button.classList.toggle('off',!on);button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'Turn beat waves off':'Turn beat waves on');
+ const side=$('beatsSidebarPower');side.textContent=on?'ON':'OFF';side.classList.toggle('off',!on);side.setAttribute('aria-pressed',String(on));side.setAttribute('aria-label',on?'Turn beat waves off':'Turn beat waves on');
+ for(const [id,key,n] of [['beatTone1','beatOneOn',1],['beatTone2','beatTwoOn',2]]){const el=$(id),active=state[key];el.textContent='Tone '+n+' · '+(active?'ON':'OFF');el.classList.toggle('off',!active);el.setAttribute('aria-pressed',String(active));el.setAttribute('aria-label','Turn tone '+n+(active?' off':' on'))}
+ for(const [id,key,name] of [['instrumentA','beatOneOn','A'],['instrumentB','beatTwoOn','B']]){const card=$(id),active=on&&state[key];card.setAttribute('aria-pressed',String(active));card.setAttribute('aria-label','Turn fork '+name+(active?' off':' on'))}
+ const audible=on&&(state.beatOneOn||state.beatTwoOn);$('listen').disabled=!audible;$('listen').title=audible?'Hear the active beat tones':'Turn on a wave and at least one tone to listen';
+}
+function updateBeatAudioLevels(){if(!state.audio||!state.audio.gains)return;const sample=beatSample(state.time);state.audio.gains.forEach((gain,i)=>{const r=i?sample.r2:sample.r1;gain.gain.setTargetAtTime(state.beatsOn&&(i?state.beatTwoOn:state.beatOneOn)?.45*(values.beats.amp/.65)/(1+.105*r):0,state.audio.ac.currentTime,.035);state.audio.delays?.[i].delayTime.setTargetAtTime(r/values.beats.c,state.audio.ac.currentTime,.035)})}
+function toggleBeatMaster(){state.beatsOn=!state.beatsOn;if(!state.beatsOn)stopAudio();syncBeatsPower();state.dirty=true;draw()}
+$('beatsPower').addEventListener('click',toggleBeatMaster);$('beatsSidebarPower').addEventListener('click',toggleBeatMaster);
+function toggleBeatTone(key){
+ if(!state.beatsOn){state.beatsOn=true;state.beatOneOn=false;state.beatTwoOn=false;state[key]=true}
+ else state[key]=!state[key];
+ if(!state.beatOneOn&&!state.beatTwoOn)stopAudio();else updateBeatAudioLevels();syncBeatsPower();state.dirty=true;draw();
+}
+for(const [key,sidebar,card] of [['beatOneOn','beatTone1','instrumentA'],['beatTwoOn','beatTone2','instrumentB']]){
+ $(sidebar).addEventListener('click',()=>toggleBeatTone(key));
+ $(card).addEventListener('click',event=>{if(!event.target.closest('.fork-tune'))toggleBeatTone(key)});
+ $(card).addEventListener('keydown',event=>{if(event.target===event.currentTarget&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggleBeatTone(key)}});
+}
+function syncBeatPresets(){for(const button of document.querySelectorAll('[data-beat-preset]')){const n=Number(button.dataset.beatPreset),f=values.beats;const match=n===30?f.f1===218&&f.f2===248:f.f1===220&&f.f2===220+n;button.classList.toggle('active',match);button.setAttribute('aria-pressed',String(match))}}
+for(const button of document.querySelectorAll('[data-beat-preset]'))button.addEventListener('click',()=>{const n=Number(button.dataset.beatPreset),a=n===30?218:220,b=a+n;for(const [key,value] of [['f1',a],['f2',b]]){const input=$('input-'+key);input.value=String(value);input.dispatchEvent(new Event('input',{bubbles:true}))}state.beatWindow=null;state.time=0;state.playing=true;$('play').textContent='Ⅱ Pause';$('play').classList.add('active');syncBeatPresets();draw()});
+for(const [key,id] of [['f1','cardFreqA'],['f2','cardFreqB']]){
+ const field=$(id);const commit=()=>{const slider=$('input-'+key),number=Number(field.value);if(!field.value.trim()||!Number.isFinite(number)){field.value=fixed(values.beats[key],0);return}const next=clamp(Math.round(number),Number(slider.min),Number(slider.max));slider.value=String(next);slider.dispatchEvent(new Event('input',{bubbles:true}));field.value=fixed(next,0)};
+ field.addEventListener('input',()=>{const slider=$('input-'+key),number=Number(field.value);if(field.value.trim()&&Number.isFinite(number)&&number>=Number(slider.min)&&number<=Number(slider.max)){slider.value=String(Math.round(number));slider.dispatchEvent(new Event('input',{bubbles:true}))}});
+ field.addEventListener('change',commit);field.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Enter'){commit();field.blur()}});
+}
+for(const button of document.querySelectorAll('[data-fork-adjust]'))button.addEventListener('click',event=>{
+ event.stopPropagation();const key=button.dataset.forkAdjust,input=$('input-'+key),step=Number(button.dataset.direction);
+ input.value=String(clamp(Math.round(values.beats[key]+step),Number(input.min),Number(input.max)));
+ input.dispatchEvent(new Event('input',{bubbles:true}));
+});
+
+$('boundarySignal').addEventListener('change',event=>{state.boundarySignal=event.target.value;state.boundaryLayer='total';updateBoundaryViews();state.time=0;state.playing=true;$('play').textContent='Ⅱ Pause';$('play').classList.add('active');$('launchBoundary').classList.toggle('hide',state.boundarySignal!=='pulse'||state.mode!=='boundary');updateBoundaryControls();state.dirty=true;draw()});
+$('boundaryViews').querySelectorAll('[data-boundary-view]').forEach(button=>button.addEventListener('click',()=>{state.boundaryView=button.dataset.boundaryView;if(state.boundaryView==='sine')state.boundarySensor.v=.5;updateBoundaryViews();state.dirty=true;draw()}));
+$('boundaryViewQuick').addEventListener('change',event=>{state.boundaryView=event.target.value;if(state.boundaryView==='sine')state.boundarySensor.v=.5;updateBoundaryViews();state.dirty=true;draw()});
+function updateBoundaryViews(){const label=state.boundarySignal==='pulse'?'Pulse profile':'Sine wave';$('boundaryViews').querySelector('[data-boundary-view="sine"]').textContent=label;$('boundaryViewQuick').querySelector('[value="sine"]').textContent=label;$('boundaryViewQuick').value=state.boundaryView;for(const button of $('boundaryViews').querySelectorAll('button')){const active=button.dataset.boundaryView===state.boundaryView;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))}}
+$('boundaryLayers').querySelectorAll('[data-wave-layer]').forEach(button=>button.addEventListener('click',()=>{if(button.disabled)return;state.boundaryLayer=button.dataset.waveLayer;if((state.boundaryLayer==='incident'||state.boundaryLayer==='reflected')&&state.boundarySensor.u>=state.boundary)state.boundarySensor.u=Math.max(.04,state.boundary-.13);if(state.boundaryLayer==='transmitted'&&state.boundarySensor.u<=state.boundary)state.boundarySensor.u=Math.min(.96,state.boundary+.13);updateBoundaryControls();draw()}));
+const dopplerCases={rest:[0,0],source:[.95,0],observer:[0,-.5],both:[.95,-.5],away:[-.8,0],listenerAway:[0,.5]};
+$('dopplerPreset').addEventListener('change',event=>{
+ const speeds=dopplerCases[event.target.value];
+ if(!speeds)return;event.target.dataset.applying='yes';for(const [key,value] of [['vs',speeds[0]],['vo',speeds[1]]]){const slider=$('input-'+key);slider.value=value;slider.dispatchEvent(new Event('input',{bubbles:true}))}delete event.target.dataset.applying;
+ state.time=0;state.playing=true;$('play').textContent='Ⅱ Pause';$('play').classList.add('active');state.dirty=true;draw();
+});
+function selectMode(mode){if(!values[mode])return;stopAudio();state.beatWindow=null;for(const id of ['controlsPanel','analysisPanel']){$(id).classList.remove('minimized');$(id).querySelector('.close-panel').textContent='−'}document.querySelector('.shell').classList.remove('focused');state.mode=mode;state.time=0;state.probe=.52;state.detector=0;state.beatListener={u:.83,v:.44};state.pulses=[];state.playing=true;state.speed=mode==='beats'?.25:1;state.dirty=true;for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('selected',b.dataset.mode===mode);renderControls();const m=currentMode();$('brandChapter').textContent='INTERACTIVE PHYSICS · CHAPTER '+String(modes.findIndex(item=>item.id===mode)+1).padStart(2,'0');$('chapterTag').textContent=m.tag;$('stageTitle').textContent=mode==='boundary'&&innerWidth<=520?'Reflection lab':m.title;$('stageDescription').textContent=m.description;$('vizLabel').textContent=mode==='boundary'?'BOUNDARY LAB':m.viz;$('boundaryPower').classList.toggle('hide',mode!=='boundary');$('beatsPower').classList.toggle('hide',mode!=='beats');$('dopplerPreset').classList.toggle('hide',mode!=='doppler');if(mode==='doppler'){$('dopplerPreset').value=Object.keys(dopplerCases).find(key=>dopplerCases[key][0]===values.doppler.vs&&dopplerCases[key][1]===values.doppler.vo)||'custom'}$('dopplerNotebook').classList.toggle('hide',mode!=='doppler');document.querySelector('.shell').classList.toggle('doppler-study',mode==='doppler');$('beatControlDock').classList.toggle('hide',mode!=='beats');$('beatInstrumentRail').classList.toggle('hide',mode!=='beats');document.querySelector('.shell').classList.toggle('beats-study',mode==='beats');if(mode==='beats'){for(const id of ['beatPhotoA','beatPhotoB','beatTineA','beatTineB'])$(id).src=$('forkPhoto').src;syncBeatsPower()}$('boundaryToolbar').classList.toggle('hide',mode!=='boundary');$('boundaryFocus').classList.toggle('hide',mode!=='boundary'&&mode!=='beats');document.querySelector('.shell').classList.toggle('boundary-study',mode==='boundary');$('modeChooser').open=mode!=='boundary';$('boundaryFocus').textContent=mode==='beats'?'⛶ Bigger canvas':'⛶ Expand simulation';$('boundaryFocus').setAttribute('aria-pressed','false');scene.setAttribute('aria-label',mode==='beats'?'Textbook y A and y B wave shapes; measured sound pressures p A and p B in pascals. Drag the ear or tap the lower beat envelope to inspect mixing':mode==='ripple'?'Drag sources or sensor; tap to emit a ripple':mode==='boundary'?'Drag boundary, angle handle, or measurement sensor':mode==='slits'?'Drag slit markers or tap screen to sample interference':'Interactive wave simulation; drag to move the probe');$('traceLabel').textContent=m.trace;$('traceNote').textContent=m.note;$('challenge').textContent=m.challenge;$('caution').textContent=m.caution;$('listen').classList.toggle('hide',mode!=='beats');if(mode==='beats'){$('listen').textContent='♪ Hear forks';$('listen').setAttribute('aria-label','Hear tuning forks')}$('boundaryLayers').classList.toggle('hide',mode!=='boundary');$('boundaryCoach').classList.toggle('hide',mode!=='boundary');$('boundaryNotebook').classList.toggle('hide',mode!=='boundary');$('boundaryViews').classList.toggle('hide',mode!=='boundary');if(mode==='boundary'){updateBoundaryViews();syncBoundaryPower()}$('clearPulses').classList.toggle('hide',mode!=='ripple');$('launchBoundary').classList.toggle('hide',mode!=='boundary'||state.boundarySignal!=='pulse');$('play').textContent='Ⅱ Pause';$('play').classList.add('active');$('slow').classList.toggle('active',state.speed!==1);$('timeline').max=String(mode==='doppler'?6:12);syncText();closePanels();draw();requestAnimationFrame(resize)}
+function openPanel(which){closePanels();$(which==='controls'?'controlsPanel':'analysisPanel').classList.add('open');$('backdrop').classList.remove('hide')}
+function closePanels(){if(document.activeElement?.closest('.panel'))document.activeElement.blur();for(const id of ['controlsPanel','analysisPanel'])$(id).classList.remove('open');$('backdrop').classList.add('hide');document.body.scrollLeft=0}
+function updateBeatPanels(){for(const [id,name] of [['controlsPanel','controls'],['analysisPanel','insights']]){const panel=$(id),min=panel.classList.contains('minimized'),btn=panel.querySelector('.close-panel');btn.textContent=min?'+':'−';btn.setAttribute('aria-label',(min?'Open ':'Minimize ')+name)}const all=['controlsPanel','analysisPanel'].every(id=>$(id).classList.contains('minimized'));document.querySelector('.shell').classList.toggle('focused',all);$('boundaryFocus').textContent=all?'⛶ Show panels':'⛶ Bigger canvas';$('boundaryFocus').setAttribute('aria-pressed',String(all));requestAnimationFrame(resize)}
+$('boundaryFocus').addEventListener('click',()=>{if(state.mode==='beats'){const minimize=!document.querySelector('.shell').classList.contains('focused');for(const id of ['controlsPanel','analysisPanel'])$(id).classList.toggle('minimized',minimize);updateBeatPanels();return}const shell=document.querySelector('.shell'),on=shell.classList.toggle('focused');$('boundaryFocus').textContent=on?'⛶ Show sidebars':'⛶ Expand simulation';$('boundaryFocus').setAttribute('aria-pressed',String(on));closePanels();requestAnimationFrame(resize)});
+document.querySelectorAll('.panel .close-panel').forEach(b=>b.addEventListener('click',event=>{if(state.mode!=='beats'||innerWidth<=850)return;event.stopImmediatePropagation();const panel=b.closest('.panel'),minimized=panel.classList.toggle('minimized');b.textContent=minimized?'+':'−';b.setAttribute('aria-label',minimized?'Open '+(panel.classList.contains('controls')?'controls':'insights'):'Minimize '+(panel.classList.contains('controls')?'controls':'insights'));updateBeatPanels()}));$('openControls').addEventListener('click',()=>openPanel('controls'));$('openAnalysis').addEventListener('click',()=>openPanel('analysis'));$('backdrop').addEventListener('click',closePanels);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closePanels));
+$('reset').addEventListener('click',()=>{state.beatWindow=null;state.time=0;state.pulses=[];state.dirty=true;draw()});$('launchBoundary').addEventListener('click',()=>{state.boundaryOn=true;syncBoundaryPower();state.time=0;state.playing=true;$('play').textContent='Ⅱ Pause';$('play').classList.add('active');state.dirty=true;draw()});$('clearPulses').addEventListener('click',()=>{state.pulses=[];draw()});$('play').addEventListener('click',()=>{state.beatWindow=null;state.playing=!state.playing;$('play').textContent=state.playing?'Ⅱ Pause':'▶ Play';$('play').classList.toggle('active',state.playing);draw()});$('slow').addEventListener('click',()=>{state.speed=state.speed===1?.25:1;$('slow').classList.toggle('active',state.speed!==1)});
+$('timeline').addEventListener('input',e=>{state.beatWindow=null;state.time=Number(e.target.value);state.playing=false;$('play').textContent='▶ Play';$('play').classList.remove('active');draw()});
+async function startAudio(){if(state.audio||state.mode==='beats'&&(!state.beatsOn||!state.beatOneOn&&!state.beatTwoOn))return;const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){$('insight').textContent='This browser cannot generate Web Audio.';return}try{const ac=new Audio(),master=ac.createGain();master.gain.value=.085;master.connect(ac.destination);const gains=[],delays=[],ear=beatSample(state.time);const tones=[-1,1].map((sign,i)=>{const o=ac.createOscillator(),delay=ac.createDelay(.1),gain=ac.createGain(),r=i?ear.r2:ear.r1;gains.push(gain);delays.push(delay);o.type='sine';o.frequency.value=i?p().f2:p().f1;delay.delayTime.value=r/p().c;gain.gain.value=(i?state.beatTwoOn:state.beatOneOn)?.45*(p().amp/.65)/(1+.105*r):0;o.connect(delay).connect(gain).connect(master);o.start();return o});state.audio={ac,tones,gains,delays};$('listen').textContent='■ Mute forks';$('listen').setAttribute('aria-label','Mute tuning forks');$('listen').classList.add('active')}catch(error){$('insight').textContent='Audio could not start: '+error.message}}
+function stopAudio(){if(state.audio){for(const o of state.audio.tones)try{o.stop()}catch{}state.audio.ac.close();state.audio=null}$('listen').textContent=state.mode==='beats'?'♪ Hear forks':'♪ Listen';$('listen').setAttribute('aria-label','Hear tuning forks');$('listen').classList.remove('active')}
+$('listen').addEventListener('click',()=>state.audio?stopAudio():startAudio());
+function resizeCanvas(canvas,g,key){const r=canvas.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);if(!r.width||!r.height)return;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);g.setTransform(d,0,0,d,0,0);state.viewport[key]={w:r.width,h:r.height};state.dirty=true}
+function resize(){if(state.mode==='boundary')$('stageTitle').textContent=innerWidth<=520?'Reflection lab':'Reflection & refraction';resizeCanvas(scene,ctx,'scene');resizeCanvas(trace,tg,'trace');draw()}
+if('ResizeObserver' in window){new ResizeObserver(resize).observe(scene);new ResizeObserver(resize).observe(trace)}window.addEventListener('resize',resize);
+function scenePosition(e){const r=scene.getBoundingClientRect(),L=layout(r.width,r.height);return {x:e.clientX-r.left,y:e.clientY-r.top,L}}
+let dragging=false,gesture=null;
+function pointer(e){
+ const {x,y,L}=scenePosition(e);
+ if(state.mode==='boundary'){
+  if(gesture==='boundary')state.boundary=clamp((x-L.left)/L.width,.27,.73);
+  else if(gesture==='angle'){
+   const b=boundaryHandle(L),degrees=clamp(Math.atan2(b.by-y,b.bx-x)*180/Math.PI,0,75),control=$('input-angle');
+   control.value=String(Math.round(degrees));p().angle=Number(control.value);$('output-angle').textContent=fixed(p().angle,0)+' °';updateBoundaryControls();
+  }else state.boundarySensor={u:clamp((x-L.left)/L.width,.03,.97),v:state.boundaryView==='sine'?.5:clamp((y-L.top)/(L.bottom-L.top),.03,.97)};
+ }else if(state.mode==='ripple'){
+  const u=clamp((x-L.left)/L.width,.03,.97),v=clamp((y-L.top)/(L.bottom-L.top),.03,.97);
+  if(gesture==='source0'||gesture==='source1')state.sources[Number(gesture.at(-1))]={u,v};
+  else if(gesture==='sensor')state.sensor={u,v};
+ }else if(state.mode==='slits'){
+  if(gesture==='slit'){
+   p().spacing=clamp(.25+.75*(Math.abs(y-L.mid)-15)/34,.25,1);
+   const control=$('input-spacing');control.value=String(p().spacing);control.dispatchEvent(new Event('input',{bubbles:true}));
+  }else state.detector=clamp((L.mid-y)/(L.bottom-L.top)*24,-12,12);
+ }else if(state.mode==='beats'){if(gesture==='beatSeek'){const win=state.beatWindow;state.time=clamp(win.start+win.span*clamp((x-(L.left+(beatGeometry(L).compact?8:15)))/(L.width-2*(beatGeometry(L).compact?8:15)),0,1),0,Number($('timeline').max));state.playing=false;$('play').textContent='▶ Play';$('play').classList.remove('active')}else{state.beatListener={u:clamp((x-L.left)/L.width,.52,.95),v:((beatGeometry(L).sources[0].y+beatGeometry(L).sources[1].y)/2-L.top)/(L.bottom-L.top)};updateBeatAudioLevels()}}
+ else if(state.mode!=='doppler')state.probe=clamp((x-L.left)/L.width,0,1);
+ state.dirty=true;draw();
+}
+scene.addEventListener('pointerdown',e=>{
+ const {x,y,L}=scenePosition(e);dragging=true;gesture='probe';
+ if(state.mode==='boundary'){
+  const handle=boundaryHandle(L),sensor=state.boundarySensor,sensorY=state.boundaryView==='sine'?L.mid-boundaryDisplayedField(sensor.u,.5,state.time)*boundaryGraphScale(L):L.top+sensor.v*(L.bottom-L.top);
+  if(Math.hypot(x-handle.x,y-handle.y)<25)gesture='angle';
+  else if(Math.hypot(x-(L.left+sensor.u*L.width),y-sensorY)<24)gesture='boundarySensor';
+  else if(Math.abs(x-handle.bx)<23)gesture='boundary';
+  else gesture='boundarySensor';
+ }else if(state.mode==='ripple'){
+  const handles=[...state.sources.map((s,i)=>({name:'source'+i,u:s.u,v:s.v})),{name:'sensor',...state.sensor}];
+  const found=handles.find(handle=>Math.hypot(x-(L.left+handle.u*L.width),y-(L.top+handle.v*(L.bottom-L.top)))<24);
+  if(found)gesture=found.name;
+  else{state.pulses.push({u:clamp((x-L.left)/L.width,.02,.98),v:clamp((y-L.top)/(L.bottom-L.top),.02,.98),time:state.time,amp:p().amp*1.2});state.pulses=state.pulses.slice(-8);gesture='pulse';draw()}
+ }else if(state.mode==='slits'&&Math.abs(x-(L.left+L.width*.38))<25&&Math.abs(Math.abs(y-L.mid)-slitHalf())<24)gesture='slit';
+ else if(state.mode==='beats'){const geo=beatGeometry(L),mixTop=geo.waveBottom+7,mixH=L.bottom-mixTop,fastBottom=mixTop+Math.max(70,mixH*.59),stripTop=fastBottom+11;if(y>=stripTop-4&&y<=L.bottom-8){gesture='beatSeek';const delta=beatFrequencies().delta,span=delta>.001?Math.max(.075,Math.min(3,2.5/delta)):1.5;state.beatWindow={start:Math.max(0,state.time-span*.5),span}}}
+ scene.setPointerCapture(e.pointerId);if(gesture!=='pulse')pointer(e);
+});
+scene.addEventListener('pointermove',e=>{if(dragging&&gesture!=='pulse')pointer(e)});
+for(const ev of ['pointerup','pointercancel'])scene.addEventListener(ev,()=>{dragging=false;gesture=null});
+function axis(g,w,h,mid){g.clearRect(0,0,w,h);g.fillStyle='#0a202b';g.fillRect(0,0,w,h);g.strokeStyle='#274652';g.lineWidth=1;g.beginPath();for(let x=40;x<w-15;x+=Math.max(28,(w-70)/12)){g.moveTo(x,0);g.lineTo(x,h)}for(let y=mid%42;y<h;y+=42){g.moveTo(0,y);g.lineTo(w,y)}g.stroke();g.strokeStyle='#60838a';g.setLineDash([4,5]);g.beginPath();g.moveTo(18,mid);g.lineTo(w-16,mid);g.stroke();g.setLineDash([])}
+function line(g,x1,y1,x2,y2,color,width=1,dash=[]){g.beginPath();g.setLineDash(dash);g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=color;g.lineWidth=width;g.stroke();g.setLineDash([])}
+function text(g,str,x,y,color=colors.muted,size=11,align='left'){g.font=`700 ${size}px system-ui`;g.fillStyle=color;g.textAlign=align;g.fillText(str,x,y)}
+function curve(g,data,map,color,width=2,alpha=1,dash=[]){g.save();g.globalAlpha=alpha;g.setLineDash(dash);g.beginPath();data.forEach((z,i)=>{const [x,y]=map(z,i);i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle=color;g.lineWidth=width;g.stroke();g.restore()}
+function dot(g,x,y,color,r=4){g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=color;g.fill()}
+function superParts(t,x){const v=p(),q1=v.on1?v.a1*Math.sin(TAU*v.f1*(t-x/v.c)):0,q2=v.on2?v.a2*Math.sin(TAU*v.f2*(t-(v.dir==='right'?x:-x)/v.c)+v.phase*Math.PI/180):0;return {q1,q2,sum:q1+q2}}
+function beatFrequencies(v=values.beats){return {a:v.f1,b:v.f2,delta:Math.abs(v.f2-v.f1)}}
+function beatPhase(t=state.time,v=values.beats){const z=beatSample(t),delay=t-z.r1/v.c,angle=TAU*(v.f2-v.f1)*delay,cos=Math.cos(angle);return {degrees:((angle*180/Math.PI+180)%360+360)%360-180,cos,status:cos>.72?'REINFORCING':cos<-.72?'CANCELLING':'PARTIAL',strength:Math.abs(Math.cos(angle/2))}}
+function beatsParts(t,x){if(!state.beatsOn)return {q1:0,q2:0,sum:0,envelope:0};const v=p(),f=beatFrequencies(v),delay=t-x/v.c,q1=state.beatOneOn?v.amp*Math.sin(TAU*f.a*delay):0,q2=state.beatTwoOn?v.amp*Math.sin(TAU*f.b*delay):0,envelope=state.beatOneOn&&state.beatTwoOn?2*v.amp*Math.abs(Math.cos(Math.PI*f.delta*delay)):state.beatOneOn||state.beatTwoOn?v.amp:0;return {q1,q2,sum:q1+q2,envelope}}
+function standingParts(t,x){const v=p(),f=v.n*v.c/(2*v.length);return {sum:2*v.amp*Math.sin(v.n*Math.PI*x/v.length)*Math.cos(TAU*f*t),frequency:f}}
+/** Equal-density acoustic pressure waves: a rigid wall is in-phase, an open end inverts. */
+function boundaryPhysics(v=values.boundary){
+ const kind=v.kind||'interface',incident=v.angle*Math.PI/180,interfaceMode=kind==='interface',ratio=v.c2/v.c1*Math.sin(incident),tir=interfaceMode&&ratio>1+1e-10;
+ // Equality is the critical grazing case (θt = 90°), not total reflection.
+ const transmitted=interfaceMode&&!tir?Math.asin(Math.max(-1,Math.min(1,ratio))):null,z1=v.c1/Math.cos(incident),z2=!interfaceMode?(kind==='rigid'?Infinity:0):tir?Infinity:v.c2/Math.max(1e-12,Math.cos(transmitted));
+ const amplitudeReflection=kind==='rigid'?1:kind==='open'?-1:tir?1:(z2-z1)/(z2+z1),reflectance=amplitudeReflection**2;
+ return {kind,incident,transmitted,tir,critical:interfaceMode&&v.c2>v.c1?Math.asin(v.c1/v.c2):null,
+  amplitudeReflection,amplitudeTransmission:!interfaceMode||tir?0:1+amplitudeReflection,reflectance,transmittance:interfaceMode?1-reflectance:0,z1,z2};
+}
+function boundaryLesson(physics=boundaryPhysics(),geom=rippleGeometry()){
+ if(!state.boundaryOn)return {step:3,title:'Wave is switched off',detail:'No pressure wave is displayed, so the sensor reads 0 Pa. Switch Wave ON to restore the field.'+(state.boundarySignal==='pulse'?' Or press Launch pulse to begin again.':''),cue:'Wave OFF · switch ON to see the wave'};
+ const kind=physics.kind,wave=values.boundary;
+ if(state.boundarySignal!=='pulse')return {step:-1,title:'Follow the three colored waves',detail:kind==='interface'?'Gold travels in; coral returns; teal continues into medium 2. White shows their actual sum.':kind==='rigid'?'Gold travels in and coral returns without flipping. Their sum is strongest at the rigid wall.':'Gold travels in and coral returns upside down. Their sum is always zero at the open end.',cue:'Gold → incoming · coral ← returning'};
+ const impact=state.boundary*geom.width*.8*Math.cos(physics.incident)/wave.c1,half=.65/wave.c1,finish=impact+state.boundary*geom.width*Math.cos(physics.incident)/wave.c1+2*half,t=state.time;
+ if(t>finish)return {step:3,title:'The pulse has passed',detail:'Press ↺ Launch pulse to watch the collision again. Pause or drag the time slider to inspect a single moment.',cue:'Pulse passed · press ↺ to replay'};
+ if(t<impact-1.6*half)return {step:0,title:'1 · The pulse approaches',detail:'The gold hump is the incoming pressure pulse. Watch it move toward the vertical boundary line.',cue:'1/3  Incoming pulse → boundary'};
+ if(t<impact+1.6*half){const detail=kind==='rigid'?'It cannot cross the rigid wall. The returning pressure stays positive, so the pressure at the wall can double.':kind==='open'?'It cannot cross the open end. The returning pressure turns negative, keeping pressure at the opening zero.':physics.tir?'The angle is beyond the critical angle: the pulse turns back with no propagating transmitted wave.':'The pulse splits: a coral part returns to the left, and a teal part passes into medium 2 at a different speed and angle.';
+  return {step:1,title:'2 · At the boundary',detail,cue:kind==='interface'&&!physics.tir?'2/3  Contact: reflects + transmits':'2/3  Contact: pulse reflects'};
+ }
+ return {step:2,title:'3 · Watch what leaves',detail:kind==='interface'&&!physics.tir?'Coral travels back to the left; teal continues to the right. The white trace shows the physical pressure at your sensor.':kind==='rigid'?'The reflected pulse travels left as an upward (positive) hump. Compare it with the open end.':'The reflected pulse travels left as a downward (negative) hump. Compare it with the rigid wall.',cue:kind==='interface'&&!physics.tir?'3/3  Coral ← back · teal → through':'3/3  Reflected pulse ← returns'};
+}
+function boundaryPulseComponents(u,v,t,geom,physics){
+ const wave=values.boundary,dx=(u-state.boundary)*geom.width,y=(v-.5)*geom.height,impact=state.boundary*geom.width*.8*Math.cos(physics.incident)/wave.c1,width=.65;
+ const gaussian=z=>Math.exp(-.5*z*z),delay=t-impact,along=y*Math.sin(physics.incident);
+ if(dx<=0){
+  const incident=wave.amp*gaussian((dx*Math.cos(physics.incident)+along-wave.c1*delay)/width),reflected=wave.amp*physics.amplitudeReflection*gaussian((-dx*Math.cos(physics.incident)+along-wave.c1*delay)/width);
+  return {incident,reflected,transmitted:0,total:incident+reflected};
+ }
+ const transmitted=physics.kind!=='interface'||physics.tir?0:wave.amp*physics.amplitudeTransmission*gaussian((dx*Math.cos(physics.transmitted)+y*Math.sin(physics.transmitted)-wave.c2*delay)/(width*wave.c2/wave.c1));
+ return {incident:0,reflected:0,transmitted,total:transmitted};
+}
+function boundaryComponents(u,v,t,geom=rippleGeometry(),physics=boundaryPhysics()){
+ if(state.boundaryOn===false)return {incident:0,reflected:0,transmitted:0,total:0};
+ if(state.boundarySignal==='pulse')return boundaryPulseComponents(u,v,t,geom,physics);
+ const wave=values.boundary,dx=(u-state.boundary)*geom.width,y=(v-.5)*geom.height,omega=TAU*wave.f*t,k1=TAU*wave.f/wave.c1,common=y*Math.sin(physics.incident);
+ if(dx<=0){
+  const incident=wave.amp*Math.sin(k1*(dx*Math.cos(physics.incident)+common)-omega),reflected=wave.amp*physics.amplitudeReflection*Math.sin(k1*(-dx*Math.cos(physics.incident)+common)-omega);
+  return {incident,reflected,transmitted:0,total:incident+reflected};
+ }
+ const transmitted=physics.kind!=='interface'||physics.tir?0:wave.amp*physics.amplitudeTransmission*Math.sin(TAU*wave.f/wave.c2*(dx*Math.cos(physics.transmitted)+y*Math.sin(physics.transmitted))-omega);
+ return {incident:0,reflected:0,transmitted,total:transmitted};
+}
+function boundaryField(u,v,t,geom=rippleGeometry(),physics=boundaryPhysics()){return boundaryComponents(u,v,t,geom,physics).total}
+function boundaryDisplayedField(u,v,t,geom=rippleGeometry(),physics=boundaryPhysics()){return boundaryComponents(u,v,t,geom,physics)[state.boundaryLayer]}
+function boundaryGraphScale(L){const h=L.bottom-L.top;return h/(values.boundary.amp*(h<240?8:5))}
+function boundaryHandle(L){const x=L.left+state.boundary*L.width,y=L.mid,angle=values.boundary.angle*Math.PI/180,radius=Math.min(92,(L.bottom-L.top)*.32,(x-L.left)*.72);return {x:x-radius*Math.cos(angle),y:y-radius*Math.sin(angle),bx:x,by:y,radius}}
+function rippleGeometry(){const {w,h}=state.viewport.scene,L=layout(w||600,h||400);return {width:12,height:12*(L.bottom-L.top)/Math.max(1,L.width),L}}
+function ripplePoint(u,v,t,geom=rippleGeometry()){
+ const wave=p(),k=TAU*wave.f/wave.c,omega=TAU*wave.f,phase=wave.phase*Math.PI/180;
+ let sum=0;
+ for(let i=0;i<2;i++){
+  const source=state.sources[i],r=Math.hypot((u-source.u)*geom.width,(v-source.v)*geom.height);
+  const strength=wave.amp*Math.exp(-wave.decay*r)/Math.sqrt(r+.38);
+  sum+=strength*Math.sin(k*r-omega*t+(i?phase:0));
+ }
+ for(const pulse of state.pulses){
+  const r=Math.hypot((u-pulse.u)*geom.width,(v-pulse.v)*geom.height),age=t-pulse.time-r/wave.c;
+  if(age>=0&&age<.5)sum+=pulse.amp*Math.sin(Math.PI*age/.5)*Math.cos(TAU*wave.f*age)/Math.sqrt(r+.5);
+ }
+ return sum;
+}
+function ripplePaths(u,v){
+ const wave=p(),geom=rippleGeometry(),r1=Math.hypot((u-state.sources[0].u)*geom.width,(v-state.sources[0].v)*geom.height),r2=Math.hypot((u-state.sources[1].u)*geom.width,(v-state.sources[1].v)*geom.height);
+ const delta=TAU*wave.f*(r2-r1)/wave.c+wave.phase*Math.PI/180;
+ const a1=wave.amp*Math.exp(-wave.decay*r1)/Math.sqrt(r1+.38),a2=wave.amp*Math.exp(-wave.decay*r2)/Math.sqrt(r2+.38);
+ return {r1,r2,difference:r2-r1,phase:Math.atan2(Math.sin(delta),Math.cos(delta)),amplitude:Math.hypot(a1+a2*Math.cos(delta),a2*Math.sin(delta))};
+}
+function slitIntensity(yMM){const v=p(),theta=(yMM/1000)/v.distance,lambda=v.lambda*1e-9,d=v.spacing*1e-3,a=v.width*1e-3,interference=Math.cos(Math.PI*d*theta/lambda)**2,z=Math.PI*a*theta/lambda,envelope=Math.abs(z)<1e-9?1:(Math.sin(z)/z)**2;return interference*envelope}
+function dopplerEmission(x,y,t,v=values.doppler){
+ const dx=x-(4+v.vs*t),denom=v.c*v.c-v.vs*v.vs,delay=(v.vs*dx+Math.sqrt(v.c*v.c*dx*dx+denom*y*y))/denom;
+ return {emission:t-delay,distance:v.c*delay};
+}
+function dopplerWavelengths(v=values.doppler){return {left:(v.c+v.vs)/v.f,right:(v.c-v.vs)/v.f}}
+function dopplerArrivals(){const v=p(),events=[];for(let j=0;j<=Math.ceil(6*v.f);j++){const emission=j/v.f,xs=4+v.vs*emission,xo=9+v.vo*emission,sign=Math.sign(xo-xs)||1,received=(sign*(9-4-v.vs*emission)+v.c*emission)/(v.c-sign*v.vo);if(received>=emission)events.push({emission,received,sign,xs})}return events.sort((a,b)=>a.received-b.received)}
+function layout(w,h){const compact=state.mode==='boundary'&&w<450,left=compact?24:40,right=compact?w-12:w-22,top=compact?18:30,bottom=compact?h-25:h-28;return {left,right,top,bottom,mid:(top+bottom)/2,width:right-left,amp:Math.max(25,Math.min(105,(bottom-top)*.32))}}
+function beatGeometry(L){
+ const compact=L.width<350,railW=compact?Math.max(96,Math.min(110,L.width*.34)):Math.max(98,Math.min(160,L.width*.23)),fieldLeft=L.left+railW+7,fieldW=L.right-fieldLeft,waveBottom=L.top+(L.bottom-L.top)*.56,cardH=(waveBottom-L.top-7)/2,h=cardH-29,xf=L.left+railW/2,upper=L.top+cardH/2,lower=waveBottom-cardH/2,scale=L.width/12;
+ return {compact,railW,fieldLeft,fieldW,waveBottom,cardH,h,photoWidth:compact?25:32,xf,upper,lower,scale,sources:[{x:fieldLeft+3,y:upper-h*.17},{x:fieldLeft+3,y:lower-h*.17}]};
+}
+function beatSample(t,u=state.beatListener.u,z=state.beatListener.v,L){
+ const w=Math.max(300,state.viewport.scene.w),h=Math.max(220,state.viewport.scene.h);L??=layout(w,h);
+ const geo=beatGeometry(L),v=values.beats,x=L.left+u*L.width,y=L.top+z*(L.bottom-L.top),on=state.beatsOn;
+ const [one,two]=geo.sources.map((source,i)=>{const r=Math.hypot(x-source.x,y-source.y)/geo.scale,frequency=i?v.f2:v.f1,active=on&&(i?state.beatTwoOn:state.beatOneOn),amplitude=active?v.amp/(1+.105*r):0,phase=TAU*frequency*(t-r/v.c);return {value:amplitude*Math.cos(phase),amplitude,phase,r}});
+ const envelope=Math.sqrt(Math.max(0,one.amplitude**2+two.amplitude**2+2*one.amplitude*two.amplitude*Math.cos(one.phase-two.phase)));
+ return {q1:one.value,q2:two.value,sum:one.value+two.value,envelope,r1:one.r,r2:two.r};
+}
+function beatCanvasSymbol(g,symbol,letter,x,y,color,size){g.save();g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=color;g.font='italic 800 '+size+'px Georgia,serif';g.fillText(symbol,x,y);const width=g.measureText(symbol).width;g.font='800 '+Math.max(7,Math.round(size*.75))+'px system-ui';g.fillText(letter,x+width,y+3);g.restore();return width+size*.68}
+function drawBeatsLab(){
+ const {w,h}=state.viewport.scene;if(!w||!h)return;
+ const g=ctx,L=layout(w,h),geo=beatGeometry(L),v=values.beats,t=state.time;
+ const beatTeal='#117a76',beatCoral='#c96248',beatGold='#a2671d',beatInk='#243b44',beatMuted='#627977';
+ const lineV=((geo.sources[0].y+geo.sources[1].y)/2-L.top)/(L.bottom-L.top),lineY=L.top+lineV*(L.bottom-L.top);
+ state.beatListener.v=lineV;
+ const earX=L.left+state.beatListener.u*L.width,sample=beatSample(t,state.beatListener.u,lineV,L),one=state.beatsOn&&state.beatOneOn,two=state.beatsOn&&state.beatTwoOn,any=one||two;
+ g.clearRect(0,0,w,h);g.fillStyle='#f8f3e7';g.fillRect(0,0,w,h);
+ const rail=$('beatInstrumentRail');rail.style.left=L.left+'px';rail.style.top=(28+L.top)+'px';rail.style.width=geo.railW+'px';rail.style.height=(geo.waveBottom-L.top)+'px';
+ // Product photographs stay fully fitted in their own cards. Only the two prongs show a slow-motion vibration trail.
+ for(let i=0;i<2;i++){
+  const active=i?two:one,card=$(i?'instrumentB':'instrumentA'),trail=$(i?'beatTineB':'beatTineA'),frequency=(i?v.f2:v.f1)-217; // Cosmetic slow-motion tine trail only; plotted sound uses actual pitch.
+  card.classList.toggle('off',!active);card.classList.toggle('second',Boolean(i));trail.style.opacity=active?'.23':'0';trail.style.transform='translateX(calc(-50% + '+fixed(active?Math.sin(TAU*frequency*t)*(geo.compact?1.1:1.8):0,2)+'px))';
+  $(i?'forkPitchB':'forkPitchA').textContent=geo.compact?i?'B':'A':i?'FORK B':'FORK A';
+ }
+ const left=geo.fieldLeft,right=L.right,span=geo.fieldW,waveH=geo.waveBottom-L.top,upper=geo.upper,lower=geo.lower,ampPx=Math.min(55,waveH*.165);
+ // The 28 ms window resolves real ~220 Hz oscillations. Both upper rows and the mixed row use precisely this interval.
+ const zoomSpan=.028,zoomStart=Math.max(0,t-zoomSpan*.45),zoomCursor=(t-zoomStart)/zoomSpan;
+ g.fillStyle='#f8f3e7';g.fillRect(left,L.top,span,waveH);
+ // Two independent sinusoidal components: the top fork drives A, the bottom fork drives B.
+ for(const [i,center,active,color] of [[0,upper,one,beatTeal],[1,lower,two,beatCoral]]){
+  const bandTop=i?L.top+waveH/2+4:L.top,bandBottom=i?geo.waveBottom:L.top+waveH/2-4;
+  g.fillStyle=i?'#fbefe7':'#e9f3ed';g.fillRect(left,bandTop,span,bandBottom-bandTop);
+  for(let k=0;k<=6;k++){const gx=left+k*span/6;line(g,gx,bandTop,gx,bandBottom,'#a5aca76e',1)}
+  line(g,left+2,center,right-2,center,'#7389879c',1,[4,5]);
+  dot(g,left+4,center,active?color:'#8d9c99',geo.compact?3:4);
+  g.fillStyle='#f7f3eaca';g.fillRect(left+6,bandTop+5,geo.compact?70:112,17);text(g,(i?'2 · ':'1 · '),left+11,bandTop+17,active?color:beatMuted,geo.compact?9:10);const symbolX=left+(geo.compact?30:33),symbolW=beatCanvasSymbol(g,'y',i?'B':'A',symbolX,bandTop+17,active?color:beatMuted,geo.compact?9:10);text(g,'(t)'+(active?'':' · OFF'),symbolX+symbolW+2,bandTop+17,active?color:beatMuted,geo.compact?8:9);
+  if(active){const pts=[];for(let k=0;k<=240;k++){const x=left+span*k/240,z=beatSample(zoomStart+zoomSpan*k/240,state.beatListener.u,lineV,L);pts.push([x,center-(i?z.q2:z.q1)/v.amp*ampPx])}
+   g.save();g.beginPath();g.rect(left+1,bandTop+1,span-2,bandBottom-bandTop-2);g.clip();g.shadowColor=color;g.shadowBlur=geo.compact?0:1;curve(g,pts,z=>z,color,geo.compact?2:2.7);g.restore();
+   const current=i?sample.q2:sample.q1;dot(g,left+span*zoomCursor,center-current/v.amp*ampPx,beatGold,geo.compact?2.5:3.5);
+  }
+ }
+ // The movable ear selects a distance, not a point on the time axis above.
+ line(g,left+span*zoomCursor,L.top,left+span*zoomCursor,geo.waveBottom,'#b3854e77',1,[4,5]);
+ const earY=(upper+lower)/2,earColor=any?beatGold:'#8c9790';g.save();g.shadowColor=earColor;g.shadowBlur=any?Math.max(2,sample.envelope/v.amp*10):0;
+ g.fillStyle='#fffaf0';g.beginPath();g.arc(earX,earY,geo.compact?11:15,0,TAU);g.fill();g.shadowBlur=0;g.strokeStyle=earColor;g.lineWidth=geo.compact?1.5:2;g.beginPath();g.ellipse(earX,earY-1,geo.compact?4.5:6,geo.compact?7:9,-.13,-2.4,1.4);g.stroke();g.beginPath();g.arc(earX-1,earY+1,geo.compact?2:3,-.9,1.45);g.stroke();g.restore();
+ text(g,geo.compact?'DRAG EAR':'DRAG EAR · BOTH WAVES SAMPLED HERE',Math.min(right-3,earX+13),geo.waveBottom-7,earColor,geo.compact?8:9,'right');
+ const meterW=geo.compact?65:105,meterX=right-meterW-6,meterY=L.top+23,level=clamp(sample.envelope/(.65*1.65),0,1);
+ g.fillStyle='#fff9eddd';g.fillRect(meterX-5,meterY-14,meterW+10,geo.compact?28:31);text(g,any?'LOUDNESS':'SILENT',meterX,meterY-3,earColor,geo.compact?8:9);g.fillStyle='#d9d2bd';g.fillRect(meterX,meterY+1,meterW,geo.compact?5:7);g.fillStyle=beatGold;g.fillRect(meterX,meterY+1,meterW*level,geo.compact?5:7);
+ if(!any){g.fillStyle='#e9dfd0ee';g.fillRect(left+8,L.top+waveH/2-19,span-16,38);text(g,state.beatsOn?'BOTH FORKS OFF':'WAVES OFF',(left+right)/2,L.top+waveH/2+4,beatInk,geo.compact?9:11,'center')}
+ // Textbook beat construction: same sound sample at the ear, same fast time axis, same pressure scale.
+ // A separate, longer time axis below shows slow loudness changes without falsely slowing the carrier frequency.
+ const mixTop=geo.waveBottom+7,mixH=L.bottom-mixTop,mixLeft=L.left+(geo.compact?8:15),mixRight=L.right-(geo.compact?8:15),beatRate=beatFrequencies(v).delta,mixed=one&&two;
+ g.fillStyle='#f1ead9';g.fillRect(L.left,mixTop,L.width,mixH);line(g,L.left,mixTop,L.right,mixTop,'#a6977c',1.5);
+ text(g,geo.compact?'3 · SUM = A + B':'3 · SOUND PRESSURE SUM = A + B · SAME EAR & TIME',mixLeft,mixTop+14,beatInk,geo.compact?9:11);
+ const mixPhase=mixed?beatPhase(t,v):null;
+ if(mixed)text(g,geo.compact?mixPhase.cos>.72?'LOUD':mixPhase.cos<-.72?'QUIET':'MIXING':mixPhase.status,(mixLeft+mixRight)/2,mixTop+14,mixPhase.cos<-.72?beatCoral:beatTeal,geo.compact?8:9,'center');
+ text(g,mixed?fixed(beatRate,0)+' Hz':any?'NO BEAT':'SILENT',mixRight,mixTop+14,mixed?beatGold:beatMuted,geo.compact?10:12,'right');
+ const pressure=number=>(number>=0?'+':'')+fixed(number,2);
+ text(g,'A '+pressure(sample.q1),mixLeft,mixTop+27,one?beatTeal:beatMuted,geo.compact?7:9);
+ text(g,'+ B '+pressure(sample.q2),mixLeft+(geo.compact?54:88),mixTop+27,two?beatCoral:beatMuted,geo.compact?7:9);
+ text(g,'= Σ '+pressure(sample.sum)+' Pa',mixLeft+(geo.compact?110:177),mixTop+27,beatInk,geo.compact?7:9);
+ const fastTop=mixTop+35,fastBottom=mixTop+Math.max(70,mixH*.59),fastMid=(fastTop+fastBottom)/2,fastAmp=Math.max(7,(fastBottom-fastTop)*.45);
+ // Visual vertical zoom is shared by A, B, and A+B: it enlarges the picture, not the modeled pressure.
+ const mixDisplayScale=2*v.amp*.70;
+ const Xfast=u=>mixLeft+(mixRight-mixLeft)*u,Yfast=q=>fastMid-q/mixDisplayScale*fastAmp;
+ line(g,mixLeft,fastMid,mixRight,fastMid,'#899a9588',1,[3,4]);
+ for(let i=0;i<=4;i++){const x=Xfast(i/4);line(g,x,fastTop,x,fastBottom,'#c4c5b9a0',1)}
+ const sum=[],componentA=[],componentB=[],topEnv=[],bottomEnv=[];
+ for(let i=0;i<=560;i++){const instant=zoomStart+zoomSpan*i/560,z=beatSample(instant,state.beatListener.u,lineV,L),x=Xfast(i/560);
+  componentA.push([x,Yfast(z.q1)]);componentB.push([x,Yfast(z.q2)]);sum.push([x,Yfast(z.sum)]);
+  topEnv.push([x,Yfast(z.envelope)]);bottomEnv.push([x,Yfast(-z.envelope)]);
+ }
+ g.save();g.beginPath();g.rect(mixLeft,fastTop,mixRight-mixLeft,fastBottom-fastTop);g.clip();
+ // Two translucent earlier frames show motion persistence; they are not extra pressure terms.
+ if(mixed&&state.playing&&t>.005){for(const [lag,opacity] of (geo.compact?[[.0018,.11]]:[[.003,.06],[.0015,.13]])){const ghost=[];for(let i=0;i<=360;i++){const instant=zoomStart+zoomSpan*i/360-lag,z=beatSample(instant,state.beatListener.u,lineV,L);ghost.push([Xfast(i/360),Yfast(z.sum)])}curve(g,ghost,z=>z,beatInk,geo.compact?1.15:1.65,opacity)}}
+ if(one)curve(g,componentA,z=>z,beatTeal,geo.compact?1.15:1.4,.8);
+ if(two)curve(g,componentB,z=>z,beatCoral,geo.compact?1.15:1.4,.8);
+ if(mixed){curve(g,topEnv,z=>z,beatGold,1,.7,[3,3]);curve(g,bottomEnv,z=>z,beatGold,1,.7,[3,3])}
+ curve(g,sum,z=>z,beatInk,geo.compact?2:3.1);
+ g.restore();
+ const cursorX=Xfast(zoomCursor);line(g,cursorX,fastTop,cursorX,fastBottom,'#a97026aa',1,[4,4]);dot(g,cursorX,Yfast(sample.sum),beatInk,geo.compact?2.5:3.7);
+ // Equal-distance paths give pΣ = 2a cos(πΔf τ) cos(2πfavg τ), with τ = t − r/c.
+ // This strip is the exact amplitude of the two traveling signals (not an invented third oscillation).
+ const stripTop=fastBottom+11,stripBottom=L.bottom-14,stripMid=(stripTop+stripBottom)/2,stripHeight=Math.max(3,stripBottom-stripTop),halfHeight=Math.max(2,stripHeight/2-2);
+ // Shared display-only magnification for the band, its true carrier, and the envelope; sound pressure itself is unchanged.
+ const beatBandDisplayScale=2*v.amp*.80;
+ const beatSpan=state.beatWindow?.span??(beatRate>.001?Math.max(.075,Math.min(3,2.5/beatRate)):1.5),beatStart=state.beatWindow?.start??Math.max(0,t-beatSpan*.5);
+ text(g,geo.compact?'BEAT BAND · ×1.25':'MIXED SOUND BAND · GOLD ±ENVELOPE · HEIGHT ×1.25 · TAP TO INSPECT',mixLeft,stripTop-3,beatGold,geo.compact?7:9);
+ for(let i=0;i<=4;i++){const x=Xfast(i/4);line(g,x,stripTop,x,stripBottom,'#c4c5b98c',1)}
+ line(g,mixLeft,stripMid,mixRight,stripMid,'#8c9b9477',1);
+ const upperEnv=[],lowerEnv=[],slowSum=[];
+ for(let i=0;i<=640;i++){const instant=beatStart+beatSpan*i/640,z=beatSample(instant,state.beatListener.u,lineV,L),x=Xfast(i/640),radius=z.envelope/beatBandDisplayScale*halfHeight;
+  upperEnv.push([x,stripMid-radius]);lowerEnv.push([x,stripMid+radius]);slowSum.push([x,stripMid-z.sum/beatBandDisplayScale*halfHeight]);
+ }
+ g.save();g.beginPath();g.rect(mixLeft,stripTop,mixRight-mixLeft,stripHeight);g.clip();
+ // If the ~220 Hz carrier is too dense for a pixel, draw its exact attainable pressure band, not an aliased fake wave.
+ if(any){g.beginPath();upperEnv.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));for(let i=lowerEnv.length-1;i>=0;i--)g.lineTo(...lowerEnv[i]);g.closePath();g.fillStyle='#405e5e45';g.fill()}
+ if((v.f1+v.f2)*.5*beatSpan < (mixRight-mixLeft)/7)curve(g,slowSum,z=>z,beatInk,geo.compact?1.05:1.4,.85);
+ curve(g,upperEnv,z=>z,beatGold,geo.compact?1.45:2.1);curve(g,lowerEnv,z=>z,beatGold,geo.compact?1.45:2.1);
+ g.restore();
+ const beatX=Xfast((t-beatStart)/beatSpan);line(g,beatX,stripTop,beatX,stripBottom,'#7d5633b3',1,[3,3]);dot(g,beatX,stripMid-sample.sum/beatBandDisplayScale*halfHeight,beatInk,geo.compact?2:3);
+ text(g,geo.compact?'textbook y · pressure Pa · trail':'TEXTBOOK y: WAVE SHAPE · HERE: SOUND PRESSURE (Pa) · 28 ms · TRAIL',L.left+L.width/2,L.bottom-4,beatMuted,geo.compact?8:9,'center');
+ text(g,geo.compact?'f beat = '+(mixed?fixed(beatRate,0)+' Hz':'—'):'BEAT RATE = '+(mixed?fixed(beatRate,0)+' Hz':'—')+' · PERIOD T = '+(mixed&&beatRate?fixed(1/beatRate,2)+' s':'—'),L.left,L.bottom+17,beatMuted,geo.compact?8:10);
+}
+function drawWaveScene(mode){
+ if(mode==='beats'){drawBeatsLab();return}
+ const {w,h}=state.viewport.scene;if(!w||!h)return;const g=ctx,L=layout(w,h),v=p(),t=state.time;axis(g,w,h,L.mid);
+ const X=x=>L.left+L.width*x/12,Y=q=>L.mid-q*L.amp/2.1,pts=[],first=[],second=[];
+ for(let i=0;i<=240;i++){const x=12*i/240,z=superParts(t,x);pts.push([x,z.sum]);first.push([x,z.q1]);second.push([x,z.q2])}
+ const isolated=v.on1!==v.on2;if(isolated)curve(g,pts,z=>[X(z[0]),Y(z[1])],colors.white,1.5,.6,[6,4]);
+ if(v.on1)curve(g,first,z=>[X(z[0]),Y(z[1])],colors.aqua,isolated?3:1.7,isolated?1:.8);
+ if(v.on2)curve(g,second,z=>[X(z[0]),Y(z[1])],colors.coral,isolated?3:1.7,isolated?1:.8);
+ if(!isolated)curve(g,pts,z=>[X(z[0]),Y(z[1])],colors.white,3,1);
+ const x=12*state.probe,z=superParts(t,x);line(g,X(x),L.top,X(x),L.bottom,'#f6d07f99',1,[4,4]);dot(g,X(x),Y(z.sum),colors.gold,5);text(g,'PROBE',clamp(X(x),L.left+40,L.right-30),L.top-8,colors.gold,10,'center');text(g,'0 m',L.left,L.bottom+17,colors.muted,10);text(g,'12 m',L.right,L.bottom+17,colors.muted,10,'right');
+}
+function drawStanding(){const {w,h}=state.viewport.scene;if(!w||!h)return;const g=ctx,L=layout(w,h),v=p(),t=state.time;axis(g,w,h,L.mid);const X=u=>L.left+L.width*u,Y=q=>L.mid-q*L.amp/2.3;const samples=[];for(let i=0;i<=240;i++){const u=i/240;samples.push([u,standingParts(t,u*v.length).sum])}curve(g,samples,z=>[X(z[0]),Y(z[1])],colors.aqua,3.1);for(let i=0;i<=v.n;i++){const x=X(i/v.n);dot(g,x,L.mid,colors.coral,i===0||i===v.n?5:3.4);if(i&&i<v.n)text(g,'NODE',x,L.bottom+17,colors.coral,9,'center')}dot(g,X(state.probe),Y(standingParts(t,state.probe*v.length).sum),colors.gold,6);line(g,X(state.probe),L.top,X(state.probe),L.bottom,'#f6d07f7a',1,[4,4]);text(g,'x = '+fixed(state.probe*v.length,2)+' m',clamp(X(state.probe),L.left+38,L.right-38),L.top-8,colors.gold,10,'center');text(g,'L = '+fixed(v.length,1)+' m',L.right,L.bottom+18,colors.muted,10,'right')}
+function rayArrow(g,x1,y1,x2,y2,color,labelText){
+ line(g,x1,y1,x2,y2,color,2);const angle=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-10*Math.cos(angle-.44),y2-10*Math.sin(angle-.44));g.lineTo(x2-10*Math.cos(angle+.44),y2-10*Math.sin(angle+.44));g.closePath();g.fillStyle=color;g.fill();text(g,labelText,x2,y2-11,color,9,'center');
+}
+function boundaryWavefronts(g,L,geom,physics){
+ const bx=L.left+state.boundary*L.width,wave=values.boundary,k=TAU*wave.f/wave.c1,kx=k*Math.cos(physics.incident),ky=k*Math.sin(physics.incident),omega=TAU*wave.f*state.time,px=L.width/geom.width,halfY=geom.height/2;
+ g.save();g.beginPath();g.rect(L.left,L.top,bx-L.left,L.bottom-L.top);g.clip();g.globalAlpha=state.boundaryLayer==='total'?.46:.52;
+ for(const component of ['incident','reflected']){
+  if(state.boundaryLayer!=='total'&&state.boundaryLayer!==component)continue;
+  if(component==='reflected'&&Math.abs(physics.amplitudeReflection)<.025)continue;
+  const incoming=component==='incident',phaseShift=!incoming&&physics.amplitudeReflection<0?Math.PI:0;
+  for(let n=-25;n<=25;n++){
+   const position=y=>bx+(incoming?(TAU*n+Math.PI/2+omega-ky*y):(ky*y-omega+phaseShift-Math.PI/2-TAU*n))/kx*px;
+   const top=position(-halfY),bottom=position(halfY);
+   if(Math.min(top,bottom)>bx+4||Math.max(top,bottom)<L.left-4)continue;
+   line(g,top,L.top,bottom,L.bottom,incoming?colors.gold:colors.coral,state.boundaryLayer==='total'?1.3:1.7,incoming?[]:[6,7]);
+  }
+ }
+ g.restore();
+}
+function boundaryPulsefronts(g,L,geom,physics){
+ const bx=L.left+state.boundary*L.width,wave=values.boundary,delay=state.time-state.boundary*geom.width*.8*Math.cos(physics.incident)/wave.c1,px=L.width/geom.width,h=geom.height/2;
+ for(const component of ['incident','reflected','transmitted']){
+  if(state.boundaryLayer!=='total'&&state.boundaryLayer!==component)continue;
+  if(component==='reflected'&&Math.abs(physics.amplitudeReflection)<.015)continue;
+  if(component==='transmitted'&&(physics.kind!=='interface'||physics.tir))continue;
+  const outgoing=component==='transmitted',angle=outgoing?physics.transmitted:physics.incident,speed=outgoing?wave.c2:wave.c1;
+  const position=y=>bx+(component==='reflected'?(y*Math.sin(angle)-speed*delay):(speed*delay-y*Math.sin(angle)))/Math.cos(angle)*px;
+  g.save();g.beginPath();g.rect(component==='transmitted'?bx:L.left,L.top,component==='transmitted'?L.right-bx:bx-L.left,L.bottom-L.top);g.clip();g.globalAlpha=.8;
+  line(g,position(-h),L.top,position(h),L.bottom,component==='incident'?colors.gold:component==='reflected'?colors.coral:colors.aqua,2,component==='reflected'?[6,5]:[]);
+  g.restore();
+ }
+}
+function drawBoundarySine(g,L,geom,physics){
+ const bx=L.left+state.boundary*L.width,mid=L.mid,h=L.bottom-L.top,wave=values.boundary,Y=value=>mid-value*boundaryGraphScale(L);
+ g.fillStyle='#102632';g.fillRect(L.left,L.top,L.width,h);g.fillStyle=physics.kind==='interface'?'#222b46':'#243743';g.fillRect(bx,L.top,L.right-bx,h);
+ for(let step=0;step<=12;step++)line(g,L.left+step*L.width/12,L.top,L.left+step*L.width/12,L.bottom,'#8eacb018',1);
+ for(const offset of [-wave.amp,0,wave.amp])line(g,L.left,Y(offset),L.right,Y(offset),offset===0?'#e5f1ed75':'#a6c0c02b',offset===0?1.2:1,offset===0?[5,4]:[3,7]);
+ if(!state.boundaryOn){line(g,L.left,mid,L.right,mid,colors.white,2);text(g,'0 Pa',L.right-5,mid-7,colors.muted,9,'right');return}
+ const samples=(from,to,key)=>{const points=[];for(let i=0;i<=240;i++){const u=from+(to-from)*i/240,component=boundaryComponents(u,.5,state.time,geom,physics);points.push([u,component[key]])}return points};
+ const paint=(from,to,key,color,width,alpha,dash=[])=>curve(g,samples(from,to,key),z=>[L.left+z[0]*L.width,Y(z[1])],color,width,alpha,dash);
+ const selected=state.boundaryLayer;
+ if(selected==='total'){
+  const pulse=state.boundarySignal==='pulse';
+  if(pulse){paint(0,state.boundary,'total',colors.white,4,1);if(physics.kind==='interface'&&!physics.tir)paint(state.boundary+1e-7,1,'total',colors.white,4,1)}
+  paint(0,state.boundary,'incident',colors.gold,pulse?2.2:1.8,.9);
+  if(Math.abs(physics.amplitudeReflection)>.015)paint(0,state.boundary,'reflected',colors.coral,pulse?2.2:1.8,.9,[5,4]);
+  if(physics.kind==='interface'&&!physics.tir)paint(state.boundary+1e-7,1,'transmitted',colors.aqua,pulse?2.2:1.8,.9);
+  if(!pulse){paint(0,state.boundary,'total',colors.white,3.2,1);if(physics.kind==='interface'&&!physics.tir)paint(state.boundary+1e-7,1,'total',colors.white,3.2,1)}
+ }else if(selected==='transmitted')paint(state.boundary+1e-7,1,'transmitted',colors.aqua,3,1);
+ else paint(0,state.boundary,selected,selected==='incident'?colors.gold:colors.coral,3,1);
+ text(g,'0 Pa',L.right-5,mid-7,colors.muted,9,'right');
+}
+function drawBoundary(){
+ const {w,h}=state.viewport.scene;if(!w||!h)return;const g=ctx,L=layout(w,h),physics=boundaryPhysics(),geom=rippleGeometry(),gridW=Math.max(90,Math.min(228,Math.round(L.width/3.1))),gridH=Math.max(65,Math.round(gridW*(L.bottom-L.top)/L.width));
+ if(!state.boundaryRaster||state.boundaryRaster.canvas.width!==gridW||state.boundaryRaster.canvas.height!==gridH){const canvas=document.createElement('canvas');canvas.width=gridW;canvas.height=gridH;const context=canvas.getContext('2d');state.boundaryRaster={canvas,context,image:context.createImageData(gridW,gridH)}}
+ if(state.boundaryView==='sine'){g.clearRect(0,0,w,h);g.fillStyle='#071d29';g.fillRect(0,0,w,h);drawBoundarySine(g,L,geom,physics)}else{
+ const {canvas,context,image}=state.boundaryRaster,data=image.data,scale=Math.max(.2,values.boundary.amp*(state.boundaryLayer==='total'?2.2:1.3));
+ for(let j=0;j<gridH;j++)for(let i=0;i<gridW;i++){
+  const u=(i+.5)/gridW,q=clamp(boundaryDisplayedField(u,(j+.5)/gridH,state.time,geom,physics)/scale,-1,1),pos=Math.pow(Math.max(0,q),.76),neg=Math.pow(Math.max(0,-q),.76),o=(j*gridW+i)*4,right=u>state.boundary;
+  data[o]=(right?19:11)+Math.round((right?171:201)*pos+30*neg);data[o+1]=(right?29:32)+Math.round((right?109:129)*pos+135*neg);data[o+2]=(right?61:48)+Math.round((right?153:93)*pos+155*neg);data[o+3]=255;
+ }
+ context.putImageData(image,0,0);g.clearRect(0,0,w,h);g.fillStyle='#071d29';g.fillRect(0,0,w,h);g.imageSmoothingEnabled=true;g.drawImage(canvas,L.left,L.top,L.width,L.bottom-L.top);if(state.boundaryOn)(state.boundarySignal==='pulse'?boundaryPulsefronts(g,L,geom,physics):boundaryWavefronts(g,L,geom,physics));
+ }
+ const bh=boundaryHandle(L),bx=bh.bx,mid=L.mid;
+ if(physics.kind==='rigid'){g.fillStyle='#314958aa';g.fillRect(bx+3,L.top,L.right-bx-3,L.bottom-L.top);for(let y=L.top-10;y<L.bottom+20;y+=15)line(g,bx+8,y,bx+22,y+14,'#7895a080',1);line(g,bx,L.top,bx,L.bottom,'#d6e9e9',4)}
+ else if(physics.kind==='open'){g.fillStyle='#12243299';g.fillRect(bx+2,L.top,L.right-bx-2,L.bottom-L.top);line(g,bx,L.top,bx,L.bottom,'#c5aeff',2,[7,5])}
+ else line(g,bx,L.top,bx,L.bottom,'#9be6dc',2);g.fillStyle='#143640';g.fillRect(bx-17,L.top+2,34,18);text(g,'↔',bx,L.top+15,colors.aqua,13,'center');
+ line(g,L.left,mid,L.right,mid,'#e2efe85a',1,[4,5]);text(g,'NORMAL',bx+8,mid-6,colors.muted,9,'left');
+ dot(g,bh.x,bh.y,colors.gold,10);dot(g,bh.x,bh.y,'#122d36',5);if(state.boundaryView==='sine'&&w<450){line(g,bh.x,bh.y,bx,mid,'#f6d07f80',1,[4,4]);text(g,'θ',bh.x-12,bh.y-9,colors.gold,11,'center')}else if(state.boundaryOn&&(state.boundaryLayer==='total'||state.boundaryLayer==='incident'))rayArrow(g,bh.x,bh.y,bx,mid,colors.gold,'IN');else line(g,bh.x,bh.y,bx,mid,'#f6d07f50',1,[4,4]);
+ const reflectedLength=Math.min(92,(bx-L.left)*.7,(L.bottom-mid)*.8/Math.max(.2,Math.sin(physics.incident)));
+ if(state.boundaryOn&&!(state.boundaryView==='sine'&&w<450)&&(state.boundaryLayer==='total'||state.boundaryLayer==='reflected'))rayArrow(g,bx,mid,bx-reflectedLength*Math.cos(physics.incident),mid+reflectedLength*Math.sin(physics.incident),colors.coral,'REFL');
+ if(state.boundaryOn&&!(state.boundaryView==='sine'&&w<450)&&physics.kind==='interface'&&!physics.tir&&(state.boundaryLayer==='total'||state.boundaryLayer==='transmitted')){const length=Math.min(96,(L.right-bx)*.75,(L.bottom-mid)*.78/Math.max(.2,Math.sin(physics.transmitted)));rayArrow(g,bx,mid,bx+length*Math.cos(physics.transmitted),mid+length*Math.sin(physics.transmitted),colors.aqua,'REFR')}
+ else if(physics.tir||physics.kind!=='interface')text(g,w<450?(physics.kind==='interface'?'TIR · NO TRANSMISSION':physics.kind==='rigid'?'RIGID · ANTINODE':'OPEN · NODE'):(physics.kind==='interface'?'TOTAL INTERNAL REFLECTION':physics.kind==='rigid'?'RIGID · PRESSURE ANTINODE':'OPEN · PRESSURE NODE'),L.right-7,L.top+(w<450?62:17),colors.gold,9,'right');
+ const sensor=state.boundarySensor,sx=L.left+sensor.u*L.width,sy=state.boundaryView==='sine'?L.mid-boundaryDisplayedField(sensor.u,.5,state.time,geom,physics)*boundaryGraphScale(L):L.top+sensor.v*(L.bottom-L.top);if(state.boundaryView==='sine')line(g,sx,L.mid,sx,sy,'#f6d07f6b',1,[3,4]);g.save();g.translate(sx,sy);g.rotate(Math.PI/4);g.fillStyle='#09232e';g.strokeStyle=colors.gold;g.lineWidth=2.5;g.fillRect(-8,-8,16,16);g.strokeRect(-8,-8,16,16);g.restore();dot(g,sx,sy,colors.gold,2.5);text(g,'SENSOR',clamp(sx,L.left+35,L.right-35),state.boundaryView==='sine'&&L.bottom-L.top<240&&sy<L.top+100?sy+25:sy-18,colors.gold,9,'center');
+ text(g,(w<450?'MED 1 · ':'MEDIUM 1 · ')+fixed(values.boundary.c1,1)+' m/s',L.left+8,L.bottom-10,colors.aqua,9);text(g,physics.kind==='interface'?(w<450?'MED 2 · ':'MEDIUM 2 · ')+fixed(values.boundary.c2,1)+' m/s':physics.kind==='rigid'?(w<450?'RIGID WALL':'RIGID / CLOSED'):(w<450?'OPEN END':'OPEN / PRESSURE RELEASE'),L.right-8,L.bottom-10,colors.violet,9,'right');
+ const lesson=boundaryLesson(physics,geom);text(g,!state.boundaryOn?lesson.cue:state.boundarySignal==='pulse'?lesson.cue:state.boundaryView==='sine'?(w<450?'pressure vs x · drag θ / ◆':'SINE SNAPSHOT · PRESSURE vs DISTANCE NORMAL TO BOUNDARY'):(w<450?'drag line / ● / ◆':'DRAG BOUNDARY · GOLD ANGLE HANDLE · SENSOR'),L.left,L.bottom+17,!state.boundaryOn?colors.muted:state.boundarySignal==='pulse'?(lesson.step===2?colors.coral:colors.gold):colors.muted,10);
+}
+function drawRipple(){
+ const {w,h}=state.viewport.scene;if(!w||!h)return;const g=ctx,L=layout(w,h),gridW=Math.max(90,Math.min(228,Math.round(L.width/3.1))),gridH=Math.max(65,Math.round(gridW*(L.bottom-L.top)/L.width));
+ if(!state.raster||state.raster.canvas.width!==gridW||state.raster.canvas.height!==gridH){const canvas=document.createElement('canvas');canvas.width=gridW;canvas.height=gridH;const context=canvas.getContext('2d');state.raster={canvas,context,image:context.createImageData(gridW,gridH)}}
+ const {canvas,context,image}=state.raster,data=image.data,scale=Math.max(.2,p().amp*2.45),geom=rippleGeometry();
+ for(let j=0;j<gridH;j++)for(let i=0;i<gridW;i++){
+  const value=clamp(ripplePoint((i+.5)/gridW,(j+.5)/gridH,state.time,geom)/scale,-1,1),positive=Math.pow(Math.max(0,value),.76),negative=Math.pow(Math.max(0,-value),.76),o=(j*gridW+i)*4;
+  data[o]=11+Math.round(214*positive+34*negative);data[o+1]=33+Math.round(137*positive+133*negative);data[o+2]=49+Math.round(97*positive+170*negative);data[o+3]=255;
+ }
+ context.putImageData(image,0,0);g.clearRect(0,0,w,h);g.fillStyle='#071d29';g.fillRect(0,0,w,h);g.imageSmoothingEnabled=true;g.drawImage(canvas,L.left,L.top,L.width,L.bottom-L.top);
+ g.strokeStyle='#8bc3d266';g.lineWidth=1;g.strokeRect(L.left+.5,L.top+.5,L.width-1,L.bottom-L.top-1);
+ const X=u=>L.left+u*L.width,Y=v=>L.top+v*(L.bottom-L.top),sensor=state.sensor;
+ for(const source of state.sources)line(g,X(source.u),Y(source.v),X(sensor.u),Y(sensor.v),'#f6d07f55',1,[4,5]);
+ state.sources.forEach((source,i)=>{const x=X(source.u),y=Y(source.v),color=i?colors.coral:colors.aqua;g.beginPath();g.arc(x,y,14,0,TAU);g.fillStyle='#071922dd';g.fill();g.strokeStyle=color;g.lineWidth=2.5;g.stroke();dot(g,x,y,color,5);text(g,i?'B':'A',x,y-21,color,12,'center')});
+ const sx=X(sensor.u),sy=Y(sensor.v);g.save();g.translate(sx,sy);g.rotate(Math.PI/4);g.fillStyle='#0b2430';g.strokeStyle=colors.gold;g.lineWidth=2.5;g.fillRect(-9,-9,18,18);g.strokeRect(-9,-9,18,18);g.restore();dot(g,sx,sy,colors.gold,3);text(g,'SENSOR',clamp(sx,L.left+42,L.right-42),sy-21,colors.gold,10,'center');
+ for(const pulse of state.pulses){const radius=(state.time-pulse.time)*p().c/12*L.width;if(radius>2&&radius<Math.hypot(L.width,L.bottom-L.top)){g.beginPath();g.arc(X(pulse.u),Y(pulse.v),radius,0,TAU);g.strokeStyle='#ffffff53';g.lineWidth=1.3;g.stroke()}}
+ text(g,'CREST +',L.left+7,L.bottom-11,'#ffcb9d',10);text(g,'TROUGH −',L.right-8,L.bottom-11,'#8de9fa',10,'right');text(g,w<450?'drag A / B / ◆ · tap to pulse':'DRAG A, B OR SENSOR  ·  TAP EMPTY WATER TO EMIT A PULSE',L.left,L.bottom+17,colors.muted,10);
+}
+function drawDoppler(){
+ const {w,h}=state.viewport.scene;if(!w||!h)return;
+ const g=ctx,L=layout(w,h),v=p(),t=state.time,compact=w<450,worldMin=-2,span=18,scale=L.width/span,map=x=>L.left+(x-worldMin)*scale;
+ const stripH=Math.min(compact?53:84,(L.bottom-L.top)*.24),fieldBottom=L.bottom-stripH-4,fieldH=fieldBottom-L.top,y=L.top+fieldH*.53,stripTop=fieldBottom+4;
+ const xs=4+v.vs*t,xo=9+v.vo*t,sourceX=map(xs),listenerX=map(xo),lambda=dopplerWavelengths(v),period=1/v.f;
+ const gridW=Math.max(95,Math.min(240,Math.round(L.width/3))),gridH=Math.max(54,Math.round(gridW*fieldH/L.width));
+ if(!state.dopplerRaster||state.dopplerRaster.canvas.width!==gridW||state.dopplerRaster.canvas.height!==gridH){const canvas=document.createElement('canvas');canvas.width=gridW;canvas.height=gridH;const context=canvas.getContext('2d');state.dopplerRaster={canvas,context,image:context.createImageData(gridW,gridH)}}
+ const {canvas,context,image}=state.dopplerRaster,data=image.data,worldHeight=span*fieldH/L.width;
+ for(let j=0;j<gridH;j++)for(let i=0;i<gridW;i++){
+  const wx=worldMin+(i+.5)/gridW*span,wy=((j+.5)/gridH-(y-L.top)/fieldH)*worldHeight,{emission,distance}=dopplerEmission(wx,wy,t,v),pressure=emission<0?0:Math.cos(TAU*v.f*emission)*Math.exp(-.035*distance)/(1+.06*distance),crest=Math.pow(Math.max(0,pressure),.9),trough=Math.pow(Math.max(0,-pressure),.9),o=(j*gridW+i)*4;
+  data[o]=10+Math.round(96*crest+9*trough);data[o+1]=30+Math.round(89*crest+62*trough);data[o+2]=45+Math.round(55*crest+96*trough);data[o+3]=255;
+ }
+ context.putImageData(image,0,0);g.clearRect(0,0,w,h);g.fillStyle='#081e29';g.fillRect(0,0,w,h);
+ g.save();g.beginPath();g.rect(L.left,L.top,L.width,fieldH);g.clip();g.imageSmoothingEnabled=true;g.drawImage(canvas,L.left,L.top,L.width,fieldH);
+ // Textbook model: each circle is one wave crest, centered where the source was at emission.
+ const emitted=[];for(let i=0;i<=Math.floor(t*v.f);i++){const emit=i*period,center=4+v.vs*emit,radius=(t-emit)*v.c;emitted.push({emit,center,radius});if(radius*scale<1)continue;
+  const fade=Math.max(.36,.89-(t-emit)*.055);
+  for(const [a,b,right] of [[-Math.PI/2,Math.PI/2,true],[Math.PI/2,Math.PI*1.5,false]]){g.beginPath();g.arc(map(center),y,radius*scale,a,b);g.strokeStyle=(right?v.vs>0:v.vs<0)?colors.gold:colors.aqua;g.globalAlpha=fade;g.lineWidth=compact?1.7:2.1;g.stroke();g.globalAlpha=1}
+  if(Math.abs(v.vs)>.02)dot(g,map(center),y,'#cee8e866',compact?1.5:2);
+ }
+ g.restore();
+ if(Math.abs(v.vs)>.02){line(g,map(4),y,sourceX,y,'#ffad9173',1,[3,4]);dot(g,map(4),y,'#ffad9166',2.5)}
+ const bracketY=L.top+(compact?38:50),newest=emitted.at(-1),nearestRight=newest.center+newest.radius,nearestLeft=newest.center-newest.radius,hasPair=emitted.length>1;
+ function bracket(a,b,label,color,rowY){const xa=map(a),xb=map(b),markY=rowY;if(Math.min(xa,xb)<L.left+3||Math.max(xa,xb)>L.right-3){text(g,label,clamp((xa+xb)/2,L.left+37,L.right-37),markY-9,color,compact?9:10,'center');return}
+  line(g,xa,markY,xb,markY,color,1.8);line(g,xa,markY-5,xa,markY+5,color,1.5);line(g,xb,markY-5,xb,markY+5,color,1.5);text(g,label,(xa+xb)/2,markY-9,color,compact?9:10,'center')}
+ bracket(hasPair?nearestLeft-lambda.left:xs-lambda.left,hasPair?nearestLeft:xs,'λ← '+fixed(lambda.left,2)+' m',v.vs<0?colors.gold:colors.aqua,bracketY);
+ bracket(hasPair?nearestRight:xs,hasPair?nearestRight+lambda.right:xs+lambda.right,'λ→ '+fixed(lambda.right,2)+' m',v.vs>0?colors.gold:colors.aqua,bracketY+(compact?18:0));
+ line(g,L.left,y,L.right,y,'#d7eee870',1,[5,5]);
+ const received=dopplerArrivals().filter(e=>e.received<=t),last=received.at(-1),flash=last&&t-last.received<.13;
+ dot(g,sourceX,y,colors.coral,compact?10:12);dot(g,sourceX,y,'#16303a',compact?4:5);
+ dot(g,listenerX,y,flash?colors.gold:colors.violet,compact?9:11);
+ if(flash){g.beginPath();g.arc(listenerX,y,compact?15:19,-.8,.8);g.strokeStyle=colors.gold;g.lineWidth=2;g.stroke()}
+ text(g,'SOURCE',clamp(sourceX,L.left+35,L.right-35),y-25,colors.coral,compact?9:10,'center');text(g,'LISTENER',clamp(listenerX,L.left+39,L.right-39),y+(compact?28:-25),colors.violet,compact?9:10,'center');
+ if(!compact){text(g,'vₛ '+(v.vs>0?'→':v.vs<0?'←':'= 0'),clamp(sourceX,L.left+30,L.right-30),y+68,colors.coral,10,'center');text(g,'vₒ '+(v.vo>0?'→':v.vo<0?'←':'= 0'),clamp(listenerX,L.left+30,L.right-30),y+68,colors.violet,10,'center')}
+ text(g,v.vs<0?'CROWDED ←':v.vs>0?'STRETCHED ←':'EQUAL ←',L.left+6,fieldBottom-9,v.vs<0?colors.gold:colors.aqua,9);
+ text(g,v.vs>0?'→ CROWDED':v.vs<0?'→ STRETCHED':'→ EQUAL',L.right-6,fieldBottom-9,v.vs>0?colors.gold:colors.aqua,9,'right');
+ // Same crests, seen in a conventional one-dimensional pressure-versus-position diagram.
+ g.fillStyle='#102a35';g.fillRect(L.left,stripTop,L.width,stripH);line(g,L.left,stripTop,L.right,stripTop,'#547884',1);
+ text(g,compact?'PRESSURE ALONG LINE':'AIR PRESSURE ALONG THE SOURCE–LISTENER LINE',L.left+6,stripTop+11,colors.muted,compact?8:9);
+ const plotY=stripTop+stripH*.64,amplitude=Math.min(compact?10:19,stripH*.22);
+ line(g,L.left,plotY,L.right,plotY,'#65919b8a',1,[3,4]);g.save();g.beginPath();g.rect(L.left,stripTop+13,L.width,stripH-14);g.clip();g.strokeStyle='#f5f0da';g.lineWidth=compact?1.3:1.8;g.beginPath();let started=false;
+ for(let px=L.left;px<=L.right;px+=1.5){const wx=worldMin+(px-L.left)/scale,{emission}=dopplerEmission(wx,0,t,v),yy=plotY-(emission<0?0:Math.cos(TAU*v.f*emission)*amplitude);if(!started){g.moveTo(px,yy);started=true}else g.lineTo(px,yy)}g.stroke();
+ for(const {center,radius} of emitted){if(radius<=0)continue;for(const [position,color] of [[center-radius,v.vs<0?colors.gold:colors.aqua],[center+radius,v.vs>0?colors.gold:colors.aqua]]){const px=map(position);if(px<L.left||px>L.right)continue;line(g,px,stripTop+16,px,L.bottom-4,color,compact?1:1.3)}}g.restore();
+ if(!compact)text(g,'CRESTS IN THE STRIP LINE UP WITH THE CIRCLES ABOVE',L.right-5,L.bottom-5,colors.muted,9,'right');
+ text(g,compact?'Source changes λ · listener changes f':'SOURCE MOTION CHANGES WAVELENGTH · LISTENER MOTION CHANGES CREST ARRIVAL RATE',L.left,L.bottom+17,colors.muted,compact?9:10);
+}
+function slitHalf(){return 15+(p().spacing-.25)/.75*34}
+function drawSlits(){const {w,h}=state.viewport.scene;if(!w||!h)return;const g=ctx,L=layout(w,h),t=state.time,barrier=L.left+L.width*.38,screen=L.left+L.width*.82,mid=L.mid,half=slitHalf(),gap=Math.min(half*.8,6+p().width/.08*5);axis(g,w,h,mid);g.fillStyle='#69808c';g.fillRect(barrier-4,L.top,8,Math.max(0,mid-half-gap-L.top));g.fillRect(barrier-4,mid-half+gap,8,Math.max(0,2*half-2*gap));g.fillRect(barrier-4,mid+half+gap,8,Math.max(0,L.bottom-mid-half-gap));g.save();g.beginPath();g.rect(barrier,L.top,screen-barrier,L.bottom-L.top);g.clip();for(const sy of [mid-half,mid+half])for(let i=0;i<10;i++){const radius=((t*67-i*35)%400+400)%400;if(radius<5)continue;g.beginPath();g.arc(barrier,sy,radius,-Math.PI/2,Math.PI/2);g.strokeStyle=sy<mid?'#78e2da40':'#ffad9140';g.lineWidth=1.5;g.stroke()}g.restore();dot(g,barrier,mid-half,colors.aqua,4);dot(g,barrier,mid+half,colors.coral,4);g.fillStyle='#253a48';g.fillRect(screen-3,L.top,9,L.bottom-L.top);for(let py=L.top;py<=L.bottom;py+=2){const mm=(mid-py)/(L.bottom-L.top)*24,intensity=slitIntensity(mm),alpha=.1+.83*intensity;g.fillStyle=`rgba(246,208,127,${alpha.toFixed(3)})`;g.fillRect(screen+5,py,13,2.5)}const yy=mid-state.detector/24*(L.bottom-L.top);line(g,screen-7,yy,screen+24,yy,colors.gold,2);dot(g,screen+18,yy,colors.gold,4);text(g,'TWO SLITS',barrier,Math.max(18,L.top-7),colors.aqua,10,'center');text(g,'SCREEN',screen,Math.max(18,L.top-7),colors.gold,10,'center');text(g,'DET '+fixed(state.detector,1)+' mm',Math.min(w-10,screen+25),yy-10,colors.gold,10,'right');text(g,w<450?'Schematic view · calculated fringes':'wavefronts are schematic · fringe spacing is calculated',L.left,L.bottom+17,colors.muted,10)}
+function traceGrid(g,w,h){g.clearRect(0,0,w,h);g.fillStyle='#0b202b';g.fillRect(0,0,w,h);for(let j=0;j<5;j++)line(g,36+j*(w-54)/4,14,36+j*(w-54)/4,h-21,'#294957',1);for(let j=0;j<3;j++)line(g,36,14+j*(h-36)/2,w-18,14+j*(h-36)/2,'#294957',1);line(g,36,(h-6)/2,w-18,(h-6)/2,'#537681',1,[3,4])}
+function drawTrace(){const {w,h}=state.viewport.trace;if(!w||!h)return;const g=tg,t=state.time,mode=state.mode,v=p();traceGrid(g,w,h);const left=36,right=w-18,top=14,bottom=h-21,mid=(top+bottom)/2,height=(bottom-top)*.44;const x=u=>left+(right-left)*u;
+ if(mode==='boundary'){
+  const start=Math.max(0,t-2.5),end=start+6,points=[],sensor=state.boundarySensor,geom=rippleGeometry(),physics=boundaryPhysics();
+  for(let i=0;i<=360;i++){const when=start+(end-start)*i/360;points.push([i/360,boundaryDisplayedField(sensor.u,sensor.v,when,geom,physics)])}
+  const scale=Math.max(p().amp,Math.max(...points.map(z=>Math.abs(z[1])))*1.15,.1),Y=q=>mid-q/scale*height;
+  curve(g,points,z=>[x(z[0]),Y(z[1])],colors.white,2.2);
+  const pos=(t-start)/(end-start);line(g,x(pos),top,x(pos),bottom,'#f6d07f88',1,[4,3]);dot(g,x(pos),Y(boundaryDisplayedField(sensor.u,sensor.v,t,geom,physics)),colors.gold,4);
+  text(g,fixed(start,1)+' s',left,h-5,colors.muted,9);text(g,fixed(end,1)+' s',right,h-5,colors.muted,9,'right');return;
+ }
+ if(mode==='ripple'){
+  const start=Math.max(0,t-2.5),end=start+6,points=[],sensor=state.sensor;
+  for(let i=0;i<=360;i++){const when=start+(end-start)*i/360;points.push([i/360,ripplePoint(sensor.u,sensor.v,when)])}
+  const scale=Math.max(p().amp,Math.max(...points.map(z=>Math.abs(z[1])))*1.15,.1),Y=q=>mid-q/scale*height;
+  curve(g,points,z=>[x(z[0]),Y(z[1])],colors.white,2.2);
+  const pos=(t-start)/(end-start);line(g,x(pos),top,x(pos),bottom,'#f6d07f88',1,[4,3]);dot(g,x(pos),Y(ripplePoint(sensor.u,sensor.v,t)),colors.gold,4);
+  const geom=rippleGeometry();for(const pulse of state.pulses){const distance=Math.hypot((sensor.u-pulse.u)*geom.width,(sensor.v-pulse.v)*geom.height),arrival=pulse.time+distance/p().c;if(arrival>=start&&arrival<=end){const at=x((arrival-start)/(end-start));line(g,at,top,at,bottom,'#ffad9188',1,[3,4])}}
+  text(g,fixed(start,1)+' s',left,h-5,colors.muted,9);text(g,fixed(end,1)+' s',right,h-5,colors.muted,9,'right');return;
+ }
+ if(mode==='slits'){const ys=[];for(let i=0;i<=180;i++){const mm=-12+24*i/180;ys.push([i/180,slitIntensity(mm)])}curve(g,ys,z=>[x(z[0]),bottom-z[1]*(bottom-top)*.95],colors.gold,2.2);const pos=clamp((state.detector+12)/24,0,1);line(g,x(pos),top,x(pos),bottom,'#fff4b388',1,[4,3]);dot(g,x(pos),bottom-slitIntensity(state.detector)*(bottom-top)*.95,colors.white,4);text(g,'−12 mm',left,h-5,colors.muted,9);text(g,'+12 mm',right,h-5,colors.muted,9,'right');return}
+ if(mode==='doppler'){const arrivals=dopplerArrivals(),end=6;for(const ev of arrivals){if(ev.received>end||ev.received<0)continue;const at=x(ev.received/end);line(g,at,bottom,at,top+6,ev.received<=t?colors.gold:'#f6d07f48',1.5)}line(g,x(t/end),top,x(t/end),bottom,colors.white,1,[4,3]);text(g,'0 s',left,h-5,colors.muted,9);text(g,'6 s',right,h-5,colors.muted,9,'right');return}
+ const span=mode==='beats'?Math.max(5,Math.min(10,5/Math.max(.05,beatFrequencies(v).delta))):6,start=Math.max(0,t-span*.55),end=start+span,probe=mode==='standing'?state.probe*v.length:state.probe*12,scale=mode==='super'?p().a1+p().a2:2*p().amp;const samples=[],envelope=[];for(let i=0;i<=360;i++){const instant=start+span*i/360,z=mode==='beats'?beatSample(instant):mode==='standing'?standingParts(instant,probe):superParts(instant,probe);samples.push([i/360,z.sum]);if(mode==='beats'){envelope.push([i/360,z.envelope]);}}
+ const Y=q=>mid-q/Math.max(.01,scale)*height;curve(g,samples,z=>[x(z[0]),Y(z[1])],colors.white,2);if(envelope.length&&(mode!=='beats'||state.beatsOn&&(state.beatOneOn||state.beatTwoOn))){curve(g,envelope,z=>[x(z[0]),Y(z[1])],colors.gold,1.4,.8,[5,3]);curve(g,envelope,z=>[x(z[0]),Y(-z[1])],colors.gold,1.4,.8,[5,3])}const pos=(t-start)/span,current=mode==='beats'?beatSample(t).sum:mode==='standing'?standingParts(t,probe).sum:superParts(t,probe).sum;line(g,x(pos),top,x(pos),bottom,'#f6d07f88',1,[4,3]);dot(g,x(pos),Y(current),colors.gold,4);text(g,fixed(start,1)+' s',left,h-5,colors.muted,9);text(g,fixed(end,1)+' s',right,h-5,colors.muted,9,'right')}
+function setMeasurements(items){const box=$('measurements');box.replaceChildren(...items.map(([label,value])=>{const div=document.createElement('div');div.className='read';const a=document.createElement('small'),b=document.createElement('strong');if(state.mode==='beats'&&(label==='FREQUENCY A'||label==='FREQUENCY B')){a.append('FREQUENCY ');const symbol=document.createElement('i'),sub=document.createElement('sub');symbol.textContent='f';sub.textContent=label.endsWith('A')?'A':'B';a.append(symbol,sub)}else a.textContent=label;b.textContent=value;div.append(a,b);return div}))}
+function updateBoundaryNotebook(b){
+ const wave=values.boundary,incident=wave.angle,trans=b.transmitted===null?'—':fixed(b.transmitted*180/Math.PI,1)+'°',pulse=state.boundarySignal==='pulse',reflect=100*b.reflectance,transmit=100*b.transmittance;
+ $('bookBoundary').innerHTML=b.kind==='rigid'?'A rigid surface cannot move normal to itself. Incoming and outgoing particle velocities cancel, but their <b>pressures add</b>. The pressure reflection coefficient is +1.<span class="equation">vₙ = 0 · pᵣ = +pᵢ · p₍wall₎ = 2pᵢ</span>That makes the wall a <b>pressure antinode</b>. All incident energy reflects; none crosses.':b.kind==='open'?'At an ideal pressure-release opening, the excess pressure stays zero. The reflected pressure must cancel the incident pressure, so its coefficient is −1.<span class="equation">p₍end₎ = 0 · pᵣ = −pᵢ</span>This is a <b>pressure node</b>. The return pulse is an inverted (negative) hump; no energy crosses this idealized end.':'At an interface the <b>pressure</b> and <b>normal particle velocity</b> match on both sides. A part returns; another part enters medium 2.<span class="equation">pᵢ + pᵣ = pₜ<br>r = (Z₂ₙ − Z₁ₙ)/(Z₂ₙ + Z₁ₙ)<br>Zⱼₙ = ρcⱼ / cos θⱼ</span>Here density ρ is equal in both media. The color plot shows pressure, not particle displacement.';
+ $('bookSnell').innerHTML='Angles are measured from the dashed <b>normal</b>, not from the boundary. Reflection obeys θᵣ = θᵢ.'+(b.kind==='interface'?'<span class="equation">sin θᵢ/c₁ = sin θₜ/c₂<br>sin θₜ = (c₂/c₁) sin θᵢ</span>'+ (b.tir?'Here the requested sine exceeds 1. There is <b>no propagating transmitted wave</b> (total internal reflection).':wave.c2>wave.c1?'The second medium is faster, so the transmitted direction bends <b>away from the normal</b>.':'The second medium is slower, so the transmitted direction bends <b>toward the normal</b>.')+(b.critical===null?'':' The critical angle is '+fixed(b.critical*180/Math.PI,1)+'°.'): 'At a rigid wall or open end there is no second propagating medium, so no refraction angle exists.');
+ $('bookExample').innerHTML=b.kind==='interface'?b.tir?'With θᵢ = '+fixed(incident,1)+'° and c₁ = '+fixed(wave.c1,1)+' m/s, the critical angle is '+fixed(b.critical*180/Math.PI,1)+'°. This idealized view shows <b>100% returned energy</b> and no propagating transmission. In a full wave treatment the reflection phase is complex and an evanescent field remains near the interface.':'With c₁ = '+fixed(wave.c1,1)+' m/s, c₂ = '+fixed(wave.c2,1)+' m/s, and θᵢ = '+fixed(incident,1)+'°:<span class="equation">θₜ = '+trans+'<br>Z₁ₙ/ρ = '+fixed(b.z1,2)+' m/s<br>Z₂ₙ/ρ = '+fixed(b.z2,2)+' m/s<br>r = '+fixed(b.amplitudeReflection,3)+'</span>The pressure return is '+(b.amplitudeReflection<0?'inverted':'not inverted')+'. Reflected energy: <b>'+fixed(reflect,1)+'%</b>; transmitted: <b>'+fixed(transmit,1)+'%</b>. The percentages add to 100% for this lossless model.':'For this '+(b.kind==='rigid'?'rigid wall':'open end')+', r = '+fixed(b.amplitudeReflection,0)+'. A '+fixed(wave.amp,2)+' Pa incoming pressure peak produces a '+fixed(wave.amp*b.amplitudeReflection,2)+' Pa reflected peak. At the end their sum is <b>'+(b.kind==='rigid'?fixed(2*wave.amp,2):'0.00')+' Pa</b> when the incident peak arrives.';
+ $('bookPulse').innerHTML=pulse?'One <b>Gaussian pressure hump</b> is launched from the left. Its width parameter σ is 0.65 m along its direction of travel. It has no single wavelength or frequency. A rigid wall returns a positive hump; an open end returns a negative hump. When a pulse crosses into medium 2, its spatial width changes with speed while its time duration remains consistent. Press <b>↺ Launch pulse</b> to replay.':'A continuous sinusoid has one frequency <b>f = '+fixed(wave.f,2)+' Hz</b> and wavelength λ = c/f: λ₁ = '+fixed(wave.c1/wave.f,2)+' m'+(b.kind==='interface'?', λ₂ = '+fixed(wave.c2/wave.f,2)+' m':'')+'. The horizontal profile cuts an oblique wave at constant height, so its visible horizontal spacing is λ/cos θ. Select <b>Single pulse</b> to follow one collision instead of a steady stream.';
+}
+function updateAnalysis(){const mode=state.mode,v=p(),t=state.time;let items=[],formula='',insight='',legend=[];
+ if(mode==='super'){
+  const x=state.probe*12,z=superParts(t,x),first=v.on1?'y₁':'0',second=v.on2?'y₂':'0';
+  items=[['WAVE SPEED',fixed(v.c,2)+' m/s'],['WAVE 1 λ',v.on1?fixed(v.c/v.f1,2)+' m':'OFF'],['WAVE 2 λ',v.on2?fixed(v.c/v.f2,2)+' m':'OFF'],['SUM AT PROBE',fixed(z.sum,3)+' m']];
+  formula='<b>Active sum:</b> y(x,t) = '+first+' + '+second+'.<br>The two switches include or exclude each component mathematically.';
+  insight=!v.on1&&!v.on2?'Both waves are <b>off</b>. The medium is flat: turn one on to examine it alone.':'At the probe, <b>'+fixed(z.q1,2)+' m + '+fixed(z.q2,2)+' m = '+fixed(z.sum,2)+' m</b>. '+(!v.on1?'Wave 1 is off.':!v.on2?'Wave 2 is off.':'Opposite signs cancel; matching signs reinforce.');
+  legend=[[v.on1?'#78e2da':'#647c85','wave 1'+(v.on1?'':' off')],[v.on2?'#ffad91':'#647c85','wave 2'+(v.on2?'':' off')],['#f4fbf7','sum']];
+  $('traceNote').textContent='WAVE 1 '+(v.on1?'ON':'OFF')+' · WAVE 2 '+(v.on2?'ON':'OFF');
+ }
+ else if(mode==='beats'){
+  const z=beatSample(t),f=beatFrequencies(v),both=state.beatsOn&&state.beatOneOn&&state.beatTwoOn,any=state.beatsOn&&(state.beatOneOn||state.beatTwoOn);
+  const phase=both?beatPhase(t,v):null;items=[['FREQUENCY A',fixed(v.f1,0)+' Hz'],['FREQUENCY B',fixed(v.f2,0)+' Hz'],['BEAT RATE',both?fixed(f.delta,0)+' Hz':'—'],['TIME BETWEEN BEATS',both&&f.delta>.0001?fixed(1/f.delta,2)+' s':'—'],['PHASE GAP AT EAR',phase?fixed(Math.abs(phase.degrees),0)+'°':'—'],['MIXING NOW',phase?phase.status==='REINFORCING'?'REINFORCE':phase.status==='CANCELLING'?'CANCEL':'PARTIAL':any?'ONE TONE':'SILENT']];
+  formula='<b>Read the symbols:</b> Textbook <i>y</i><sub>total</sub> = <i>y</i><sub>A</sub> + <i>y</i><sub>B</sub> sketches generic wave addition. Here the plotted quantity is acoustic pressure <i>p</i><sub>A</sub>, <i>p</i><sub>B</sub> in Pa—not particle displacement.<br><b>At the midline ear (equal paths r):</b> τ = t − r/c, a = a<sub>0</sub>/(1 + 0.105r), p<sub>A</sub> = a cos(2πf<sub>A</sub>τ), p<sub>B</sub> = a cos(2πf<sub>B</sub>τ). Thus <b>p<sub>A</sub> + p<sub>B</sub> = 2a cos(π[f<sub>B</sub> − f<sub>A</sub>]τ) cos(2π[(f<sub>A</sub> + f<sub>B</sub>)/2]τ)</b>.<br><b>Beat rate = |f<sub>B</sub> − f<sub>A</sub>|</b> loudness maxima per second. The mixing plot magnifies A, B and their sum by the same visual factor, preserving point-by-point addition; all three use the same 28 ms interval. Faint sum lines show previous animation frames, not additional waves. The gold ±beat envelope below uses a longer time axis; its shaded band represents the fast mixed oscillations when too dense to resolve. Its height is magnified for reading; the pressure values and beat rate are not altered.';
+  insight=!state.beatsOn?'Master wave switch <b>OFF</b>. Tap a fork photo to switch on that fork alone.':!any?'Both forks are <b>OFF</b>. Tap either image to restore its own wave.':!both?'One fork is <b>ON</b>: the teal or coral sine wave remains, but there is no beat. Tap the other fork to combine them.':f.delta<.0001?'Both forks have the <b>same frequency</b>; the two waves combine without a periodic beat. Use − or + next to one fork to separate their frequencies.':'The two textbook-style wave shapes and the dark mixed trace show the <b>same 28 ms interval at the ear</b>: teal A + coral B equals the dark pressure trace point by point. The shaded sound band and gold envelope span longer; their loudness peaks repeat every <b>'+fixed(1/f.delta,2)+' s</b>. Right now the phase gap is <b>'+fixed(Math.abs(phase.degrees),0)+'°</b> ('+phase.status.toLowerCase()+'). Tap the band to freeze that moment. Use − / + beside either fork to change its frequency by 1 Hz; <b>Hear forks</b> plays the selected pitches. Above ~20 Hz beats merge into roughness.';
+  $('traceNote').textContent=!state.beatsOn?'WAVE OFF · ZERO SIGNAL':'TONE 1 '+(state.beatOneOn?'ON':'OFF')+' · TONE 2 '+(state.beatTwoOn?'ON':'OFF');
+  legend=[[any&&state.beatOneOn?'#117a76':'#647c85','A · pressure'+(!state.beatOneOn?' off':'')],[any&&state.beatTwoOn?'#c96248':'#647c85','B · pressure'+(!state.beatTwoOn?' off':'')],['#243b44','A+B · pressure'],[both?'#a2671d':'#647c85',both?'loudness · longer view':'steady / no beat']];
+ }
+ else if(mode==='standing'){const f=v.n*v.c/(2*v.length),x=state.probe*v.length,y=standingParts(t,x).sum;items=[['HARMONIC',String(v.n)],['MODE FREQUENCY',fixed(f,2)+' Hz'],['WAVELENGTH',fixed(2*v.length/v.n,2)+' m'],['PROBE POSITION',fixed(x,2)+' m']];formula='<b>Fixed ends:</b> y(x,t) = 2A sin(nπx/L) cos(2πfₙt).<br>fₙ = nc/(2L); nodes at x = mL/n.';insight='Probe displacement <b>'+fixed(y,2)+' m</b>. A node is always still, even while its neighboring antinodes swing.';legend=[['#78e2da','string'],['#ffad91','nodes'],['#f6d07f','probe']]}
+ else if(mode==='doppler'){
+  const xs=4+v.vs*t,xo=9+v.vo*t,n=Math.sign(xo-xs)||1,theory=v.f*(v.c-n*v.vo)/(v.c-n*v.vs),lambda=dopplerWavelengths(v),events=dopplerArrivals().filter(e=>e.received<=t),lastTwo=events.slice(-2),detected=lastTwo.length===2?1/(lastTwo[1].received-lastTwo[0].received):null;
+  items=[['EMISSION PERIOD T',fixed(1/v.f,2)+' s'],['STILL-SOURCE λ₀',fixed(v.c/v.f,2)+' m'],['λ← LEFT IN AIR',fixed(lambda.left,2)+' m'],['λ→ RIGHT IN AIR',fixed(lambda.right,2)+' m'],['PREDICTED f OBS',fixed(theory,2)+' Hz'],['FROM LAST 2 CRESTS',detected?fixed(detected,2)+' Hz':'waiting…'],['CRESTS RECEIVED',String(events.length)]];
+  formula='<b>Moving source:</b> λ→ = (c − vₛ)/fₛ; λ← = (c + vₛ)/fₛ.<br><b>Moving listener:</b> fₒ = fₛ(c − nvₒ)/(c − nvₛ), where n points from source to listener. Positive velocity means rightward.';
+  $('dopplerStory').innerHTML='<b>1 · Emission:</b> Every T = '+fixed(1/v.f,2)+' s, a new circular crest starts at the source. The previous crest moves '+fixed(v.c/v.f,2)+' m in that interval; the source moves '+fixed(Math.abs(v.vs)/v.f,2)+' m '+(v.vs<0?'left':v.vs>0?'right':'(stationary)')+'.<br><b>2 · Spacing:</b> The ruler reads '+fixed(lambda.left,2)+' m to the left and '+fixed(lambda.right,2)+' m to the right. The lower strip cuts through the same circles.<br><b>3 · Detection:</b> The listener '+(n*v.vo<0?'moves toward':n*v.vo>0?'moves away from':'is stationary in the air relative to')+' the source; it encounters crests at '+fixed(theory,2)+' per second. Changing listener speed alone leaves both ruler lengths unchanged.';
+  insight=(v.vs===0?'The source is stationary: <b>equal spacing</b> on both sides.':'The <b>'+(v.vs>0?'right-hand':'left-hand')+' wavefronts</b> are closer together ahead of the moving source.')+' Moving the listener changes <b>crest arrivals</b>, not either wavelength. Current predicted reception rate: <b>'+fixed(theory,2)+' Hz</b>.';
+  legend=[['#ffad91','source'],['#c5aeff','listener'],['#f6d07f','shorter spacing'],['#78e2da','longer spacing']];
+ }
+ else if(mode==='boundary'){
+  const b=boundaryPhysics(),sensor=state.boundarySensor,actual=boundaryField(sensor.u,sensor.v,t),displayed=boundaryDisplayedField(sensor.u,sensor.v,t),crit=b.critical===null?'—':fixed(b.critical*180/Math.PI,1)+'°';
+  const selected={total:'Total',incident:'Incident',reflected:'Reflected',transmitted:'Transmitted'}[state.boundaryLayer],pulse=state.boundarySignal==='pulse',impact=state.boundary*12*.8*Math.cos(b.incident)/v.c1,lesson=boundaryLesson(b);updateBoundaryNotebook(b);$('coachTitle').textContent=lesson.title;$('coachText').textContent=lesson.detail;[...$('coachSteps').children].forEach((step,i)=>step.classList.toggle('on',lesson.step===-1||lesson.step===i));
+  items=[['INCIDENT θᵢ',fixed(v.angle,1)+'°'],['REFRACTED θₜ',b.kind!=='interface'?'n/a':b.tir?'NO PROPAGATION':fixed(b.transmitted*180/Math.PI,1)+'°'],[pulse?'PULSE WIDTH σ':'WAVELENGTH λ₁',pulse?'0.65 m':fixed(v.c1/v.f,2)+' m'],[pulse?'CENTER REACHES WALL':'WAVELENGTH λ₂',pulse?fixed(impact,2)+' s':b.kind==='interface'?fixed(v.c2/v.f,2)+' m':'n/a'],['REFLECTED ENERGY'+(state.boundaryOn?'':' · IF ON'),fixed(b.reflectance*100,1)+'%'],['TRANSMITTED ENERGY'+(state.boundaryOn?'':' · IF ON'),fixed(b.transmittance*100,1)+'%'],['CRITICAL ANGLE',crit],['SENSOR · '+selected.toUpperCase(),fixed(displayed,3)+' Pa']];
+  formula=b.kind==='rigid'?'<b>Rigid wall:</b> pressure returns with the same sign (r = +1). The wall is a pressure antinode.':b.kind==='open'?'<b>Open end:</b> pressure returns with the opposite sign (r = −1). The opening is a pressure node.':'<b>Two media:</b> the reflected part returns; the transmitted part changes direction by Snell’s law. Open Textbook Notes for the equations.';
+  if(pulse)formula+=' The single pulse is a localized hump, not a sinusoid.';
+  insight=b.kind==='rigid'?'A rigid wall reflects <b>100%</b> of the energy. Pressure peaks at the wall; the physical total at the sensor is <b>'+fixed(actual,3)+' Pa</b>.':b.kind==='open'?'An open pressure-release end reflects <b>100%</b> with a <b>'+ (pulse?'polarity reversal':'180° pressure inversion')+'</b>. Pressure is zero at the end; physical total at the sensor is <b>'+fixed(actual,3)+' Pa</b>.':b.tir?'Beyond the <b>'+crit+'</b> critical angle, this idealized model shows <b>100% reflected energy</b> and no propagating transmitted wave.':'The wave bends '+(b.transmitted>b.incident?'away from':'toward')+' the normal. <b>'+fixed(b.reflectance*100,1)+'%</b> of incident energy reflects and <b>'+fixed(b.transmittance*100,1)+'%</b> transmits.';
+  if(!state.boundaryOn)insight='Wave <b>OFF</b>: the modeled pressure is zero everywhere. The reflection and transmission percentages above are predictions for when the wave is ON.';
+  if(state.boundaryOn&&state.boundaryLayer!=='total')insight+=' Viewing <b>'+selected.toLowerCase()+' only</b>; switch to Total for the physical sum.';else if(state.boundaryOn)insight+=pulse?' Watch one localized hump travel in, split (for two media), and return; press Launch pulse to replay.':state.boundaryView==='sine'?' The white sine curve is the sum; gold is the incoming pressure and coral is the reflected pressure.':' Thin gold and coral lines mark the traveling incident and reflected crests.';
+  legend=[['#f6d07f','incident pressure'],['#ffad91','reflected pressure'],['#78e2da',b.kind==='interface'?'transmitted pressure':'boundary'],['#c5aeff',b.kind==='interface'?'medium 2':b.kind==='rigid'?'rigid wall':'open end']];
+  $('traceNote').textContent=pulse?selected.toUpperCase()+' PULSE · Pa':selected.toUpperCase()+' PRESSURE · Pa';$('challenge').textContent=pulse?'Launch one pulse and watch it reach the boundary. Is the return positive at a rigid wall and negative at an open end? Try two media to see it split.':currentMode().challenge;
+ }
+ else if(mode==='ripple'){
+  const paths=ripplePaths(state.sensor.u,state.sensor.v),eta=ripplePoint(state.sensor.u,state.sensor.v,t),wavelength=v.c/v.f,alignment=Math.cos(paths.phase),stateName=alignment>.83?'constructive':alignment<-.83?'destructive':'partial';
+  items=[['WAVELENGTH c/f',fixed(wavelength,2)+' m'],['PATH DIFFERENCE',fixed(paths.difference,2)+' m'],['PHASE AT SENSOR',fixed(paths.phase*180/Math.PI,0)+'°'],['SENSOR DISPLACEMENT',fixed(eta,3)+' m']];
+  formula='<b>Linear wavefield:</b> η = Σ [A exp(−αrⱼ)/√(rⱼ + 0.38)] sin(krⱼ − ωt + φⱼ) + emitted pulses.<br>k = 2π/λ and λ = c/f.';
+  insight='Two paths meet at the sensor with <b>'+fixed(paths.difference,2)+' m</b> difference. Their phase is <b>'+fixed(paths.phase*180/Math.PI,0)+'°</b>: '+stateName+' interference. '+state.pulses.length+' tapped pulse'+(state.pulses.length===1?'':'s')+' in the tank.';
+  legend=[['#78e2da','source A'],['#ffad91','source B'],['#f6d07f','drag sensor'],['#ffd2a6','crest'],['#77cde0','trough']];
+ }
+ else{const delta=v.lambda*1e-3*v.distance/v.spacing,at=slitIntensity(state.detector);items=[['WAVELENGTH',String(v.lambda)+' nm'],['FRINGE SPACING',fixed(delta,2)+' mm'],['DETECTOR y',fixed(state.detector,1)+' mm'],['RELATIVE INTENSITY',fixed(100*at,0)+' %']];formula='<b>Two slits:</b> I/I₀ = cos²(πdy/λD) · sinc²(πay/λD).<br>Fringe spacing Δy ≈ λD/d; sinc(z) = sin(z)/z.';insight='At <b>y = '+fixed(state.detector,1)+' mm</b>, relative brightness is <b>'+fixed(at*100,0)+'%</b>. The broad single-slit envelope suppresses distant fringes.';legend=[['#78e2da','slit 1'],['#ffad91','slit 2'],['#f6d07f','screen brightness']]}
+ setMeasurements(items);$('formula').innerHTML=formula;$('insight').innerHTML=insight;$('legend').replaceChildren(...legend.map(([color,name])=>{const span=document.createElement('span'),dot=document.createElement('i');dot.className='dot';dot.style.background=color;span.append(dot,document.createTextNode(name));return span}));$('vizValue').textContent=mode==='boundary'?'SENSOR p = '+fixed(boundaryDisplayedField(state.boundarySensor.u,state.boundarySensor.v,t),2)+' Pa':mode==='ripple'?'SENSOR η = '+fixed(ripplePoint(state.sensor.u,state.sensor.v,t),2)+' m':mode==='doppler'?'t = '+fixed(t,2)+' s':mode==='beats'?(state.beatsOn&&state.beatOneOn&&state.beatTwoOn?'BEAT '+fixed(beatFrequencies(v).delta,0)+' Hz':'NO BEAT'):mode==='slits'?'y = '+fixed(state.detector,1)+' mm':mode==='standing'?'x = '+fixed(state.probe*v.length,2)+' m':'PROBE x = '+fixed(state.probe*12,1)+' m'}
+function syncText(){const limit=Number($('timeline').max);$('timeReadout').textContent=fixed(state.time,2)+' s';$('timeline').value=String(state.time);$('timelineValue').textContent=fixed(state.time,2)+' / '+limit+' s'}
+function draw(){if(!state.viewport.scene.w||(state.mode!=='beats'&&!state.viewport.trace.w))return;const mode=state.mode;if(mode==='doppler')drawDoppler();else if(mode==='standing')drawStanding();else if(mode==='boundary')drawBoundary();else if(mode==='ripple')drawRipple();else if(mode==='slits')drawSlits();else drawWaveScene(mode);if(mode!=='beats')drawTrace();updateAnalysis();syncText();state.dirty=false}
+function frame(ms){if(!state.lastFrame)state.lastFrame=ms;const dt=clamp((ms-state.lastFrame)/1000,0,.055);state.lastFrame=ms;if(state.playing){state.time+=dt*state.speed;const end=Number($('timeline').max);if(state.time>end)state.time-=end;draw()}else if(state.dirty)draw();requestAnimationFrame(frame)}
+renderModes();selectMode(values[location.hash.slice(1)]?location.hash.slice(1):'beats');resize();requestAnimationFrame(frame);
+</script>
+<script data-cfasync="false" src="../vendor/supabase.js?v=350"></script>
+<script data-cfasync="false" src="../access.js?v=800"></script>
+<script src="../learning-progress.js?v=403"></script>
+<script>if(window.PLAB_PROGRESS)window.PLAB_PROGRESS.record({id:'lab:waves_interference.html',title:'Waves and Interference Laboratory',detail:'Class XI · Waves',type:'Experiment',href:location.href});</script>
+</body></html>

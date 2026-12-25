@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent Portal | PhysicsLab</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👨‍👩‍👧</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="vendor/supabase.js?v=350"></script>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Plus Jakarta Sans',sans-serif; }
+    :root { --pri:#4F46E5; --violet:#8B5CF6; --sky:#38BDF8; --ok:#10B981; --warn:#F59E0B; --bad:#EF4444;
+        --page:#F1F5F9; --card:#FFFFFF; --border:rgba(15,23,42,0.08); --text:#0F172A; --muted:#64748B; }
+    body { background:var(--page); color:var(--text); min-height:100vh; padding:22px 16px 60px; }
+    .wrap { max-width:640px; margin:0 auto; }
+    .hero { text-align:center; margin-bottom:20px; }
+    .hero .logo { font-weight:800; font-size:1.1rem; color:var(--pri); }
+    .hero p { color:var(--muted); font-size:0.82rem; margin-top:3px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; margin-bottom:15px; box-shadow:0 2px 10px rgba(15,23,42,0.04); }
+    .stumid { display:flex; gap:15px; align-items:center; }
+    .stumid img { width:66px; height:66px; border-radius:50%; border:3px solid var(--violet); background:#EEF2FF; }
+    .stumid h1 { font-size:1.3rem; }
+    .stumid small { color:var(--muted); display:block; font-weight:600; }
+    .badge { font-size:0.65rem; font-weight:800; padding:5px 11px; border-radius:999px; display:inline-block; margin-top:6px; margin-right:5px; }
+    .b-violet { background:rgba(139,92,246,0.12); color:#7C3AED; border:1px solid rgba(139,92,246,0.4); }
+    .b-sky { background:rgba(56,189,248,0.12); color:#0284C7; border:1px solid rgba(56,189,248,0.4); }
+    .b-green { background:rgba(16,185,129,0.12); color:#059669; border:1px solid rgba(16,185,129,0.4); }
+    .b-amber { background:rgba(245,158,11,0.14); color:#B45309; border:1px solid rgba(245,158,11,0.45); }
+    .b-red { background:rgba(239,68,68,0.12); color:#DC2626; border:1px solid rgba(239,68,68,0.4); }
+    h3 { font-size:0.8rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:11px; }
+    .row { display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid #E9EEF5; border-radius:11px; padding:10px 13px; font-size:0.86rem; margin-bottom:7px; gap:10px; }
+    .row small { color:var(--muted); display:block; font-size:0.7rem; }
+    .metrics { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:15px; }
+    .metric { background:#F8FAFC; border:1px solid #E9EEF5; border-radius:13px; text-align:center; padding:13px 6px; }
+    .metric b { font-size:1.35rem; font-family:'Space Mono',monospace; display:block; }
+    .metric small { color:var(--muted); font-size:0.62rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; }
+    .exam { text-align:center; background:linear-gradient(135deg,rgba(239,68,68,0.08),rgba(245,158,11,0.08)); border:1px solid rgba(239,68,68,0.25); border-radius:14px; padding:13px; margin-bottom:15px; font-weight:800; }
+    .foot { text-align:center; color:var(--muted); font-size:0.72rem; margin-top:24px; }
+    .gate { text-align:center; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:44px 30px; max-width:460px; margin:60px auto; }
+    .gate .big { font-size:2.6rem; margin-bottom:10px; }
+    .gate h2 { margin-bottom:8px; } .gate p { color:var(--muted); font-size:0.86rem; }
+</style>
+<script data-cfasync="false" src="theme-sync.js?v=304"></script>
+<link rel="stylesheet" href="plab-redesign.css?v=304">
+</head>
+<body>
+<div class="wrap">
+    <div class="hero">
+        <div class="logo">🧭 PhysicsLab · Parent Portal</div>
+        <p>A private, read-only view of your child's progress — shared personally by Subhajit Sir.</p>
+    </div>
+
+    <div id="gate" class="gate">
+        <div class="big">🔐</div>
+        <h2>Opening your private view…</h2>
+        <p id="gateMsg">Checking your link. This page only opens with the personal link Sir shared with you (it looks like <b>portal.html?t=…</b>).</p>
+    </div>
+
+    <div id="view" style="display:none;"></div>
+</div>
+
+<script>
+const sb = window.supabase.createClient('https://seqafrzlsvbzhswoemgi.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlcWFmcnpsc3Ziemhzd29lbWdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1ODQ1MDcsImV4cCI6MjEwMzE2MDUwN30.tUDIYAM0R4dZjjMdTv2vM87uPsRRZ_k9uMk1SsgMVxk');
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmtT = tm => { if (!tm) return ''; const hm = String(tm).split(':').map(Number); if (isNaN(hm[0])) return ''; let h = hm[0]; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(hm[1] || 0).padStart(2, '0') + ' ' + ap; };
+
+(async () => {
+    const params = new URLSearchParams(location.search);
+    const token = params.get('t');
+    if (!token) { document.getElementById('gateMsg').innerHTML = 'This link is incomplete. Please use the exact link Sir shared with you on WhatsApp.'; return; }
+    const { data, error } = await sb.rpc('get_parent_view', { p_token: token });
+    if (error || !data) { document.getElementById('gateMsg').innerHTML = 'This link is not valid (or was reset). Please ask Sir for a fresh link.'; return; }
+    const v = typeof data === 'string' ? JSON.parse(data) : data;
+    if (!v || !v.name) { document.getElementById('gateMsg').innerHTML = 'This link is not valid. Please ask Sir for a fresh link.'; return; }
+    document.getElementById('gate').style.display = 'none';
+    const view = document.getElementById('view');
+    const attPct = v.att_total ? Math.round(v.att_present / v.att_total * 100) : null;
+    const tests = v.tests || [];
+    const avg = tests.length ? Math.round(tests.reduce((a, t) => a + (t.p || 0), 0) / tests.length) : null;
+    let examHtml = '';
+    if (v.exam_name && v.exam_date) {
+        const dday = Math.ceil((new Date(v.exam_date + 'T00:00:00') - new Date()) / 86400000);
+        if (dday >= 0) examHtml = '<div class="exam">⏳ ' + esc(v.exam_name) + ' — ' + dday + ' day' + (dday === 1 ? '' : 's') + ' to go</div>';
+    }
+    // v6.0: syllabus progress
+    let sylHtml = '';
+    try {
+        const sr = await sb.rpc('get_parent_syllabus', { p_token: token });
+        const sv = typeof (sr.data) === 'string' ? JSON.parse(sr.data) : sr.data;
+        if (sv && sv.total) sylHtml = '<div class="row"><span>Syllabus<small>' + (sv.recent && sv.recent.length ? 'Recently finished: ' + esc(sv.recent.join(', ')) : 'Chapters in progress') + '</small></span><b>' + sv.done + '/' + sv.total + ' (' + sv.pct + '%)</b></div>';
+    } catch (eS) {}
+    const nxt = v.next;
+    const nextHtml = nxt ? '<div class="row"><span>Next class<small>' + esc(new Date(nxt.d + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })) + '</small></span><b>' + fmtT(nxt.t) + ' IST' + (nxt.k === 'extra' ? ' · Extra' : '') + '</b></div>' : '';
+    const testRows = tests.length ? tests.map(t =>
+        '<div class="row"><span>' + esc(t.t) + '<small>' + (t.d ? new Date(t.d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '') + '</small></span><b style="color:' + (t.p >= 75 ? 'var(--ok)' : t.p >= 40 ? 'var(--warn)' : 'var(--bad)') + '">' + t.p + '%</b></div>').join('')
+        : '<div class="row"><span>No test scores yet</span></div>';
+    const attCol = attPct === null ? 'var(--muted)' : attPct >= 75 ? 'var(--ok)' : attPct >= 50 ? 'var(--warn)' : 'var(--bad)';
+    const avgCol = avg === null ? 'var(--muted)' : avg >= 75 ? 'var(--ok)' : avg >= 40 ? 'var(--warn)' : 'var(--bad)';
+    view.innerHTML = `
+        <div class="card">
+            <div class="stumid">
+                <img src="https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(v.avatar || 'Student')}" alt="">
+                <div>
+                    <h1>${esc(v.name)}</h1>
+                    <small>${esc([v.class_level, v.batch].filter(Boolean).join(' · '))}</small>
+                    <div>${v.timing ? '<span class="badge b-violet">🕒 ' + esc(v.timing) + '</span>' : ''}</div>
+                </div>
+            </div>
+        </div>
+        ${examHtml}
+        <div class="card">
+            <div class="metrics">
+                <div class="metric"><b style="color:${attCol};
+    try { const _sv = document.createElement('div'); _sv.innerHTML = sylHtml; view.appendChild(_sv); } catch (eA) {}">${attPct === null ? '—' : attPct + '%'}</b><small>Attendance</small></div>
+                <div class="metric"><b style="color:${avgCol};">${avg === null ? '—' : avg + '%'}</b><small>Avg score</small></div>
+                <div class="metric"><b style="color:var(--pri);">${tests.length}</b><small>Recent tests</small></div>
+            </div>
+            ${nextHtml}
+        </div>
+        <div class="card"><h3>📊 Recent test scores</h3>${testRows}</div>
+        <div class="foot">This is a private read-only view for ${esc(v.name)}'s family · Powered by PhysicsLab</div>`;
+})();
+</script>
+<script data-cfasync="false" src="plab-redesign.js?v=304"></script>
+</body>
+</html>

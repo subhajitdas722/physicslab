@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magnetic Effects Laboratory | PhysicsLab</title>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        
+        body { 
+            background: #050811; 
+            width: 100vw; 
+            height: 100vh; 
+            overflow: hidden; 
+            display: flex; 
+            flex-direction: column; 
+            font-family: 'Rajdhani', sans-serif;
+            color: #f8fafc;
+        }
+
+        .app-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none; 
+            cursor: default;
+        }
+
+        /* --- FUTURISTIC GLASSMORPHIC HUD CARDS --- */
+        .hud-card {
+            position: absolute;
+            background: rgba(9, 14, 28, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            border-radius: 14px;
+            padding: 12px 14px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75), 0 0 15px rgba(0, 240, 255, 0.08);
+            z-index: 25;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .hud-card:hover {
+            border-color: rgba(0, 240, 255, 0.65);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85), 0 0 20px rgba(0, 240, 255, 0.15);
+        }
+
+        .hud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: #00f0ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+            padding-bottom: 6px;
+            cursor: move;
+        }
+        .hud-header .icons { display: flex; gap: 10px; align-items: center; }
+        .hud-header i { color: #facc15; font-size: 12px; cursor: pointer; }
+        .hud-header i:hover { color: #ffffff; }
+
+        /* HUD Initial Positions */
+        #hudPower { top: 20px; left: 20px; width: 260px; }
+        #hudTelemetry { top: 260px; left: 20px; width: 260px; }
+        #hudControl { top: 20px; right: 20px; width: 290px; max-height: calc(100vh - 100px); overflow-y: auto; }
+        
+        /* Gaussmeter Probe HUD */
+        #hudProbe {
+            bottom: 80px; left: 20px; width: 260px;
+            border-color: #facc15; display: none;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8), 0 0 20px rgba(250, 204, 21, 0.15);
+        }
+        #hudProbe.show { display: flex; }
+
+        .hud-card::-webkit-scrollbar { width: 4px; }
+        .hud-card::-webkit-scrollbar-thumb { background: rgba(0,240,255,0.3); border-radius: 4px; }
+
+        .param-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+        .param-row span.val {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #00f0ff;
+            font-size: 12px;
+        }
+        
+        select, input[type="range"] { 
+            width: 100%; cursor: pointer; accent-color: #00f0ff; margin: 3px 0; 
+            background: rgba(15, 23, 42, 0.9); color: #ffffff;
+            border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 6px; padding: 6px;
+            font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 700; outline: none;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 3px 0;
+            color: #e2e8f0;
+        }
+        .checkbox-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #00f0ff; cursor: pointer; }
+
+        .osc-container {
+            background: #020617;
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: 8px;
+            padding: 4px;
+            position: relative;
+        }
+
+        .source-btns { display: flex; gap: 6px; width: 100%; }
+        .btn-source {
+            flex: 1; border: 1px solid rgba(0, 240, 255, 0.3);
+            background: rgba(15, 23, 42, 0.8); border-radius: 6px;
+            padding: 6px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; gap: 6px;
+            font-family: 'Rajdhani', sans-serif; font-size: 13px;
+            font-weight: 700; color: #cbd5e1; transition: 0.15s;
+        }
+        .btn-source.active {
+            border-color: #00f0ff; background: rgba(0, 240, 255, 0.2);
+            color: #00f0ff; box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+        }
+
+        .loops-stepper { display: flex; align-items: center; gap: 6px; }
+        .loops-stepper button {
+            width: 26px; height: 26px; border: 1px solid #00f0ff;
+            background: #1e293b; border-radius: 4px; font-weight: 700;
+            color: #00f0ff; cursor: pointer;
+        }
+        .loops-stepper button:hover { background: #00f0ff; color: #050811; }
+        .loops-stepper span {
+            display: inline-block; width: 28px; text-align: center;
+            background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: 4px; padding: 2px 0; font-family: 'JetBrains Mono', monospace;
+            font-weight: 700; color: #00f0ff;
+        }
+
+        .btn-magnet {
+            background: rgba(0, 240, 255, 0.15); color: #00f0ff; border: 1px solid #00f0ff;
+            padding: 7px 10px; border-radius: 6px; font-weight: 700; font-size: 12px;
+            cursor: pointer; transition: 0.2s; display: flex; align-items: center;
+            justify-content: center; gap: 6px; width: 100%;
+        }
+        .btn-magnet:hover { background: #00f0ff; color: #050811; }
+        .btn-magnet.red { background: rgba(255, 0, 85, 0.15); border-color: #ff0055; color: #ff0055; }
+        .btn-magnet.red:hover { background: #ff0055; color: #ffffff; }
+
+        .probe-table { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 12px; font-weight: 600; }
+        .probe-table td.label { padding: 3px 6px; color: #cbd5e1; }
+        .probe-table td.val {
+            background: rgba(2, 6, 23, 0.9);
+            border: 1px solid rgba(250, 204, 21, 0.4);
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #facc15;
+            text-align: right;
+            padding: 3px 8px;
+        }
+
+        /* --- BOTTOM PLAYBACK BAR --- */
+        .playback-bar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(9, 14, 28, 0.92);
+            border: 1px solid #00f0ff;
+            border-radius: 40px;
+            padding: 8px 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 25px rgba(0,240,255,0.25);
+            z-index: 30;
+        }
+        .btn-play {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: #00f0ff; border: none; color: #050811;
+            font-size: 18px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center;
+            font-weight: 700; transition: 0.15s;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+        }
+        .btn-play:hover { background: #7dd3fc; transform: scale(1.05); }
+        .btn-step {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: #1e293b; border: 1px solid #475569; color: #ffffff;
+            font-size: 13px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; transition: 0.15s;
+        }
+        .btn-step:hover { border-color: #00f0ff; background: #334155; }
+        
+        .btn-audio {
+            background: rgba(15, 23, 42, 0.9); border: 1px solid #00ff66;
+            color: #00ff66; border-radius: 20px; padding: 6px 14px;
+            font-size: 12px; font-weight: 700; cursor: pointer; display: flex;
+            align-items: center; gap: 6px; transition: 0.2s;
+        }
+        .btn-audio.active { background: #00ff66; color: #050811; box-shadow: 0 0 15px rgba(0, 255, 102, 0.5); }
+
+        .back-link {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #00f0ff;
+            text-decoration: none;
+            padding: 7px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            font-weight: 700;
+            font-size: 13px;
+            z-index: 20;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .back-link:hover { background: #00f0ff; color: #050811; }
+    </style>
+<style id="plab-sim-skin">
+#plabSimBar { position:fixed; top:0; left:0; right:0; height:4px; z-index:2147483000; pointer-events:none; background:linear-gradient(90deg,#7C3AED 0 33.4%,#06B6D4 33.4% 66.7%,#F59E0B 66.7% 100%); box-shadow:0 1px 6px rgba(0,0,0,0.35); }
+#plabSimToast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:2147483000; background:rgba(2,6,23,0.88); color:#F8FAFC; border:1px solid rgba(0,229,255,0.4); font:700 12px/1 Inter,system-ui,sans-serif; padding:9px 16px; border-radius:99px; pointer-events:none; opacity:0; transition:opacity .5s; box-shadow:0 8px 24px rgba(0,0,0,0.4); max-width:86vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#plabSimToast.on { opacity:1; }
+#plabSimFs { position:fixed; right:12px; bottom:12px; z-index:2147483000; width:40px; height:40px; border-radius:50%; border:1px solid rgba(0,229,255,0.45); background:rgba(2,6,23,0.85); color:#00E5FF; font-size:16px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimFs:hover { transform:scale(1.1); }
+::-webkit-scrollbar { width:9px; height:9px; }
+::-webkit-scrollbar-thumb { background:rgba(0,229,255,0.35); border-radius:99px; }
+:focus-visible { outline:2px solid #00E5FF; outline-offset:2px; }
+</style>
+<script data-cfasync="false" id="plab-sim-skin-2">
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var b = document.createElement('div'); b.id = 'plabSimBar'; document.body.appendChild(b);
+        var tt = String(document.title || 'PhysicsLab Simulation');
+        if (tt.length > 48) tt = tt.slice(0, 46) + '…';
+        var t = document.createElement('div'); t.id = 'plabSimToast'; t.textContent = '⚡ ' + tt + ' · PhysicsLab Simulations'; document.body.appendChild(t);
+        requestAnimationFrame(function () { t.classList.add('on'); });
+        setTimeout(function () { t.classList.remove('on'); }, 3800);
+        var f = document.createElement('button'); f.id = 'plabSimFs'; f.type = 'button'; f.title = 'Fullscreen'; f.innerHTML = '\u26F6';
+        f.addEventListener('click', function () {
+            var el = document.documentElement;
+            if (document.fullscreenElement) { document.exitFullscreen(); return; }
+            if (el.requestFullscreen) el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        });
+        document.body.appendChild(f);
+    });
+})();
+</script>
+<style id="plab-sim-kit">
+#plabSimHome { position:fixed; left:12px; bottom:12px; z-index:2147483000; display:inline-flex; align-items:center; gap:7px; padding:9px 14px; border-radius:99px; border:1px solid rgba(0,229,255,0.45); background:rgba(2,6,23,0.85); color:#00E5FF; font:800 12px/1 Inter,system-ui,sans-serif; text-decoration:none; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimHome:hover { transform:scale(1.06); }
+#plabSimHelp { position:fixed; right:12px; bottom:60px; z-index:2147483000; width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,193,7,0.55); background:rgba(2,6,23,0.85); color:#FFC107; font-size:17px; font-weight:900; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimHelp:hover { transform:scale(1.1); }
+#plabHelpOv { position:fixed; inset:0; z-index:2147483600; display:none; align-items:center; justify-content:center; background:rgba(2,6,23,0.78); backdrop-filter:blur(6px); }
+#plabHelpOv.on { display:flex; }
+.plabHelpCard { width:min(430px, 90vw); background:linear-gradient(160deg,#0F172A,#0B1226); border:1px solid rgba(0,229,255,0.35); border-radius:18px; padding:22px 22px 18px; color:#F8FAFC; font-family:Inter,system-ui,sans-serif; box-shadow:0 30px 80px rgba(0,0,0,0.6); }
+.plabHelpCard h3 { margin:0 0 4px; font-size:1.02rem; }
+.plabHelpCard .ph-tag { font-size:0.6rem; font-weight:800; letter-spacing:1.4px; color:#06B6D4; text-transform:uppercase; }
+.plabHelpCard ul { margin:12px 0 18px; padding-left:2px; list-style:none; }
+.plabHelpCard li { font-size:0.84rem; line-height:1.55; color:#CBD5E1; margin-bottom:9px; padding-left:24px; position:relative; }
+.plabHelpCard li::before { content:'\2192'; position:absolute; left:2px; color:#22D3EE; font-weight:900; }
+.plabHelpCard button { width:100%; border:none; border-radius:11px; padding:12px; background:linear-gradient(135deg,#06B6D4,#7C3AED); color:#fff; font:800 0.88rem Inter,system-ui,sans-serif; cursor:pointer; }
+input[type="range"] { accent-color:#00E5FF; }
+input[type="checkbox"] { accent-color:#00E5FF; }
+select { cursor:pointer; }
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%87%AE%F0%9F%87%B3%3C/text%3E%3C/svg%3E">
+<script data-cfasync="false" id="plab-sim-kit-2">
+(function () {
+    var TITLE = 'Magnetic Effects Laboratory', HELP = ['Move the charge or wire, flip the current and field directions.','Watch field lines and the resulting force — verify every right-hand rule yourself.','Increase the field or speed and see how the force answers.'];
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var home = document.createElement('a');
+        home.id = 'plabSimHome'; home.href = '../index.html#student-home';
+        home.innerHTML = '\u2190 PhysicsLab';
+        document.body.appendChild(home);
+        var hb = document.createElement('button');
+        hb.id = 'plabSimHelp'; hb.type = 'button'; hb.title = 'How to use this lab'; hb.textContent = '?';
+        document.body.appendChild(hb);
+        var ov = document.createElement('div'); ov.id = 'plabHelpOv';
+        var lis = '';
+        for (var i = 0; i < HELP.length; i++) lis += '\u003Cli\u003E' + HELP[i] + '\u003C/li\u003E';
+        ov.innerHTML = '\u003Cdiv class="plabHelpCard"\u003E\u003Cdiv class="ph-tag"\u003EPhysicsLab Simulation\u003C/div\u003E\u003Ch3\u003E' + TITLE + '\u003C/h3\u003E\u003Cul\u003E' + lis + '\u003C/ul\u003E\u003Cbutton id="plabHelpOk" type="button"\u003EGot it \u2014 let me experiment\u003C/button\u003E\u003C/div\u003E';
+        document.body.appendChild(ov);
+        var key = 'plab-help-seen';
+        var seen = true;
+        try { seen = localStorage.getItem(key) === '1'; } catch (e) { seen = true; }
+        function show() { ov.classList.add('on'); setTimeout(function () { ov.classList.remove('on'); }, 15000); }
+        function hide() { ov.classList.remove('on'); try { localStorage.setItem(key, '1'); } catch (e2) {} }
+        if (!seen) setTimeout(show, 900);
+        ov.addEventListener('click', function (e) { if (e.target === ov) hide(); });
+        hb.addEventListener('click', show);
+        ov.addEventListener('click', function (e) { if (e.target === ov) hide(); });
+        document.getElementById('plabHelpOk').addEventListener('click', hide);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    });
+})();
+</script>
+<style id="plab-sim-kit-mq">
+@media (max-width:760px) {
+    #plabSimHome { padding:8px 11px; font-size:11px; opacity:0.55; }
+    #plabSimHelp, #plabSimFs { width:34px; height:34px; font-size:14px; opacity:0.55; }
+    #plabSimHome:hover, #plabSimHelp:hover, #plabSimFs:hover,
+    #plabSimHome:active, #plabSimHelp:active, #plabSimFs:active { opacity:1; transform:none; }
+}
+</style>
+<style id="plab-sim-kit2">
+#plabSimHome { left:auto !important; right:12px !important; bottom:108px !important; opacity:0.5; }
+#plabSimHelp { opacity:0.5; }
+#plabSimFs { opacity:0.5; }
+#plabSimHome.plab-dim, #plabSimHelp.plab-dim, #plabSimFs.plab-dim { opacity:0.22; }
+#plabSimHome:hover, #plabSimHelp:hover, #plabSimFs:hover,
+#plabSimHome:active, #plabSimHelp:active, #plabSimFs:active { opacity:1 !important; }
+@media (max-width:760px) { #plabSimHome { bottom:98px !important; } }
+</style>
+<script data-cfasync="false" id="plab-sim-kit2-2">
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var els = [document.getElementById('plabSimHome'), document.getElementById('plabSimHelp'), document.getElementById('plabSimFs')].filter(Boolean);
+        if (!els.length) return;
+        var t = null;
+        function dim() { els.forEach(function (e) { e.classList.add('plab-dim'); }); }
+        function wake() {
+            els.forEach(function (e) { e.classList.remove('plab-dim'); });
+            if (t) clearTimeout(t);
+            t = setTimeout(dim, 6000);
+        }
+        wake();
+        ['mousemove', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) { window.addEventListener(ev, wake, { passive: true }); });
+    });
+})();
+</script>
+<style id="plab-sim-theme">/* v9.26 unified theme: matches main page (tricolour + Inter) */
+html { scrollbar-color: #334155 #0B1226; scrollbar-width: thin; }
+body { font-family: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif !important; }
+h1, h2, h3 { font-family: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif !important; letter-spacing: 0.4px; }
+body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 2147483647; background: linear-gradient(90deg, #7C3AED 0 33%, #06B6D4 33% 66%, #F59E0B 66% 100%); pointer-events: none; }
+input[type="range"] { accent-color: #06B6D4; }
+input[type="checkbox"] { accent-color: #7C3AED; }
+::selection { background: rgba(255, 153, 51, 0.35); }
+#plabSimHome, #plabSimHelp { border-color: rgba(255, 153, 51, 0.45) !important; color: #67E8F9 !important; }
+</style>
+<style id="plab-canvas-beauty">/* v9.30 canvas + control glow */
+canvas { border-radius: 10px; box-shadow: 0 16px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(148,163,184,0.10); }
+input[type="range"]::-webkit-slider-thumb { box-shadow: 0 0 10px rgba(6,182,212,0.55); }
+input[type="range"]::-moz-range-thumb { box-shadow: 0 0 10px rgba(6,182,212,0.55); }
+</style>
+<style id="plab-labprem">
+    .plabTopBar { width:min(1020px,96vw); margin:10px auto 0; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .plabHome { font:700 0.72rem Inter,system-ui,sans-serif; color:#0B1226; background:linear-gradient(135deg,#06B6D4,#F8FAFC,#7C3AED); padding:6px 14px; border-radius:999px; text-decoration:none; box-shadow:0 2px 10px rgba(6,182,212,0.25); }
+    .plabHome:hover { filter:brightness(1.08); }
+    .plabChapter { font:600 0.68rem 'Space Mono',monospace; color:#7DD3FC; border:1px solid rgba(56,189,248,0.4); background:rgba(34,211,238,0.08); padding:5px 12px; border-radius:999px; letter-spacing:1px; text-align:right; }
+    .plabFormulas { width:min(1020px,96vw); margin:16px auto 0; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+    .plabFormulas .pf-t { color:#7DD3FC; letter-spacing:2.5px; font:700 0.62rem Inter,system-ui,sans-serif; width:100%; text-align:center; margin-bottom:2px; }
+    .plabFormulas .pf-chip { font:600 0.72rem 'Space Mono',monospace; color:#67E8F9; background:rgba(15,23,42,0.78); border:1px solid rgba(6,182,212,0.35); border-radius:999px; padding:6px 13px; }
+    .plabFoot { width:min(1020px,96vw); margin:20px auto 24px; border-top:3px solid; border-image:linear-gradient(90deg,#7C3AED,#06B6D4,#F59E0B) 1; padding-top:12px; text-align:center; font:600 0.75rem/1.8 Inter,system-ui,sans-serif; color:#94A3B8; }
+    .plabFoot a { color:#4ADE80; text-decoration:none; font-weight:700; }
+    .plabFoot b { color:#E2E8F0; }
+    @media (max-width:760px) { .plabChapter { font-size:0.58rem; padding:4px 9px; } .plabFormulas .pf-chip { font-size:0.64rem; padding:5px 10px; } }
+</style>
+<style id="plab-mobile">
+/* v9.60 - mobile comfort + smoothness: no sideways scroll, no iOS zoom, scrollable tables,
+   canvases scale to the screen, lighter shadows on phones */
+html, body { max-width: 100%; overflow-x: hidden; }
+canvas { max-width: 100%; height: auto; }
+img, svg { max-width: 100%; height: auto; }
+@media (max-width: 760px) {
+    input[type="text"], input[type="number"], input[type="range"], select, textarea, button { font-size: 16px; max-width: 100%; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.3rem; }
+    table { display: block; max-width: 100%; overflow-x: auto; }
+    pre { max-width: 100%; overflow-x: auto; }
+    .plabFormulas { flex-wrap: wrap; gap: 6px; }
+    .plabFormulas .pf-chip { font-size: 0.64rem; padding: 5px 10px; }
+    .plabHelpCard { width: min(92vw, 340px); max-height: 78vh; overflow-y: auto; }
+    .card, .panel { box-shadow: 0 6px 16px rgba(2, 6, 23, 0.12) !important; }
+    * { scrollbar-width: thin; }
+}
+</style>
+<link rel="stylesheet" href="../plab-redesign.css?v=304">
+<link rel="stylesheet" href="../simulation-lab.css?v=304">
+<link rel="stylesheet" href="lab-clean.css?v=414">
+</head>
+<body>
+<div class="plabTopBar"><a class="plabHome" href="../index.html#student-home">⌂ All Labs</a><span class="plabChapter">XII · MOVING CHARGES</span></div>
+
+    <div class="app-container">
+        <!-- 1. AC/DC POWER SUPPLY HUD -->
+        <div class="hud-card" id="hudPower">
+            <div class="hud-header">
+                <span id="powerTitle">⚡ AC Power Supply</span>
+                <div class="icons">
+                    −
+                    ✥
+                </div>
+            </div>
+            <div class="hud-body" style="display: flex; flex-direction: column; gap: 8px;">
+                <div class="osc-container">
+                    <canvas id="oscCanvas" width="228" height="70"></canvas>
+                </div>
+
+                <div class="param-row">
+                    <span>Voltage Level:</span>
+                    <span class="val" id="voltDispText">100%</span>
+                </div>
+                <input type="range" id="voltageSlider" min="0" max="100" step="5" value="100">
+
+                <div class="param-row" id="freqHudRow">
+                    <span>AC Frequency:</span>
+                    <span class="val" id="freqDispText">50%</span>
+                </div>
+                <input type="range" id="freqSlider" min="10" max="100" step="5" value="50">
+            </div>
+        </div>
+
+        <!-- 2. INDUCTANCE & ENERGY TELEMETRY HUD -->
+        <div class="hud-card" id="hudTelemetry">
+            <div class="hud-header">
+                <span>📊 Coil Telemetry & Energy</span>
+                <div class="icons">
+                    −
+                    ✥
+                </div>
+            </div>
+            <div class="hud-body" style="display: flex; flex-direction: column; gap: 5px;">
+                <div class="param-row"><span>Current (I):</span><span class="val" id="telI" style="color: #00ff66;">-- A</span></div>
+                <div class="param-row"><span>Inductance (L):</span><span class="val" id="telL">-- mH</span></div>
+                <div class="param-row"><span>Magnetic Flux (Φ_B):</span><span class="val" id="telFlux">-- Wb</span></div>
+                <div class="param-row"><span>Stored Energy (U_B):</span><span class="val" id="telEnergy" style="color: #f97316;">-- mJ</span></div>
+            </div>
+        </div>
+
+        <!-- 3. LAB CONTROL PANEL HUD -->
+        <div class="hud-card" id="hudControl">
+            <div class="hud-header">
+                <span>⚙ Electromagnetism Lab</span>
+                <div class="icons">
+                    −
+                    ✥
+                </div>
+            </div>
+            <div class="hud-body" style="display: flex; flex-direction: column; gap: 8px;">
+                <select id="systemSelect">
+                    <option value="solenoid">1. Solenoid Electromagnet</option>
+                    <option value="toroid">2. Toroid (Endless Ring Coil)</option>
+                    <option value="bar_magnet">3. Multi Bar Magnet Lab</option>
+                </select>
+
+                <div class="source-btns" id="sourceGroup">
+                    <button class="btn-source" id="btnSourceDC">🔋 DC BATTERY</button>
+                    <button class="btn-source active" id="btnSourceAC">∿ AC GENERATOR</button>
+                </div>
+
+                <div class="param-row" id="loopsControl">
+                    <span>Coil Loops / Turns:</span>
+                    <div class="loops-stepper">
+                        <button id="btnLoopDown">◀</button>
+                        <span id="loopCountDisplay">4</span>
+                        <button id="btnLoopUp">▶</button>
+                    </div>
+                </div>
+
+                <!-- MULTI BAR MAGNET CONTROLS -->
+                <div id="magnetControls" style="display: none; flex-direction: column; gap: 6px;">
+                    <button class="btn-magnet" id="btnAddMagnet">＋ Add Bar Magnet (Max 3)</button>
+                    <button class="btn-magnet red" id="btnClearMagnets">⟲ Reset Magnets</button>
+                </div>
+
+                <div id="currentModeBox" style="display: flex; flex-direction: column; gap: 4px; background: rgba(15,23,42,0.6); padding: 6px; border-radius: 6px; border: 1px solid rgba(0,240,255,0.2);">
+                    <div style="font-size: 11px; font-weight: 700; color: #00f0ff; text-transform: uppercase;">Charge Flow Display:</div>
+                    <div class="checkbox-row">
+                        <label><input type="radio" name="currentMode" value="electrons" checked> <span>Electrons (e⁻)</span></label>
+                        <span style="color: #38bdf8; font-weight: 700;">●</span>
+                    </div>
+                    <div class="checkbox-row">
+                        <label><input type="radio" name="currentMode" value="conventional"> <span>Conventional Current (I)</span></label>
+                        <span style="color: #f97316; font-weight: 700;">►</span>
+                    </div>
+                </div>
+
+                <hr style="border: none; border-top: 1px solid rgba(0,240,255,0.2); margin: 2px 0;">
+
+                <div class="checkbox-row">
+                    <label><input type="checkbox" id="chkField" checked> Vector Needle Matrix</label>
+                </div>
+                <div class="checkbox-row">
+                    <label><input type="checkbox" id="chkLines" checked> Magnetic Streamlines</label>
+                </div>
+                <div class="checkbox-row" id="chkElectronsBox">
+                    <label><input type="checkbox" id="chkElectrons" checked> Charge Carriers</label>
+                </div>
+                <div class="checkbox-row">
+                    <label><input type="checkbox" id="chkCompass" checked> Virtual Compass</label>
+                    <span style="color: #facc15; font-size: 12px;">◄N|S►</span>
+                </div>
+                <div class="checkbox-row">
+                    <label><input type="checkbox" id="chkMeter"> Gaussmeter Probe</label>
+                    ⊕
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. GAUSSMETER PROBE HUD -->
+        <div class="hud-card" id="hudProbe">
+            <div class="hud-header">
+                <span>⊕ Gaussmeter Probe</span>
+                <div class="icons">
+                    −
+                    ✥
+                </div>
+            </div>
+            <div class="hud-body">
+                <table class="probe-table">
+                    <tr><td class="label">Total Field (|B|):</td><td class="val" id="meterB">4.72 × 10⁻⁵ T</td></tr>
+                    <tr><td class="label">B_x Component:</td><td class="val" id="meterBx">6.29 × 10⁻⁶ T</td></tr>
+                    <tr><td class="label">B_y Component:</td><td class="val" id="meterBy">4.68 × 10⁻⁵ T</td></tr>
+                    <tr><td class="label">Field Angle (θ):</td><td class="val" id="meterAngle">82.34°</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- BOTTOM PLAYBACK BAR -->
+        <div class="playback-bar">
+            <button class="btn-play" id="btnPlayPause" title="Play / Pause">❚❚</button>
+            <button class="btn-step" id="btnStep" title="Step Forward">⏭</button>
+            <button class="btn-step" id="btnResetAll" title="Reset Simulation">⟲</button>
+            <button class="btn-audio" id="btnAudioToggle" title="Toggle Synth Audio">🔊 AC/DC Hum</button>
+        </div>
+
+        <canvas id="simCanvas"></canvas>
+
+        <a href="../index.html" class="back-link">← HOME</a>
+    </div>
+
+    
+<div class="plabFormulas"><span class="pf-t">KEY FORMULAS</span>
+        <span class="pf-chip">B_wire = μ₀I/2πr</span>
+        <span class="pf-chip">B_loop = μ₀I/2R</span>
+        <span class="pf-chip">F = qvB·sinθ</span>
+        <span class="pf-chip">τ = NIAB·sinθ</span>
+    </div>
+
+
+<script data-cfasync="false">
+        const canvas = document.getElementById("simCanvas");
+        const ctx = canvas.getContext("2d");
+        const oscCanvas = document.getElementById("oscCanvas");
+        const oscCtx = oscCanvas.getContext("2d");
+
+        // --- Draggable HUD Card Architecture ---
+        function makeHudDraggable(hudId) {
+            const hud = document.getElementById(hudId);
+            const header = hud.querySelector(".hud-header");
+            const btnCollapse = header.querySelector(".btn-collapse");
+            let isDragging = false, offsetX = 0, offsetY = 0;
+
+            header.addEventListener("mousedown", (e) => {
+                if (e.target === btnCollapse || e.target.tagName === "INPUT") return;
+                isDragging = true;
+                const rect = hud.getBoundingClientRect();
+                hud.style.bottom = "auto";
+                hud.style.right = "auto";
+                hud.style.top = `${rect.top}px`;
+                hud.style.left = `${rect.left}px`;
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+            });
+            window.addEventListener("mousemove", (e) => {
+                if (isDragging) {
+                    let newLeft = Math.max(10, Math.min(window.innerWidth - hud.offsetWidth - 10, e.clientX - offsetX));
+                    let newTop = Math.max(10, Math.min(window.innerHeight - hud.offsetHeight - 10, e.clientY - offsetY));
+                    hud.style.left = `${newLeft}px`;
+                    hud.style.top = `${newTop}px`;
+                }
+            });
+            window.addEventListener("mouseup", () => { isDragging = false; });
+
+            if (btnCollapse) {
+                btnCollapse.addEventListener("click", () => {
+                    const body = hud.querySelector(".hud-body");
+                    if (body) {
+                        const isHidden = body.style.display === "none";
+                        body.style.display = isHidden ? "flex" : "none";
+                        btnCollapse.textContent = isHidden ? '−' : '＋';
+                    }
+                });
+            }
+        }
+        makeHudDraggable("hudPower");
+        makeHudDraggable("hudTelemetry");
+        makeHudDraggable("hudControl");
+        makeHudDraggable("hudProbe");
+
+        // =========================================================
+        // WEB AUDIO SYNTH ENGINE (AC/DC HUM GENERATOR)
+        // =========================================================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let humOsc = null, humGain = null;
+        let isAudioActive = false;
+
+        function toggleAudio() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (!isAudioActive) {
+                humOsc = audioCtx.createOscillator();
+                humGain = audioCtx.createGain();
+                humOsc.type = 'sawtooth';
+                humOsc.frequency.setValueAtTime(60, audioCtx.currentTime);
+                humGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                humOsc.connect(humGain);
+                humGain.connect(audioCtx.destination);
+                humOsc.start();
+                isAudioActive = true;
+                document.getElementById("btnAudioToggle").classList.add("active");
+            } else {
+                if (humOsc) { humOsc.stop(); humOsc.disconnect(); }
+                isAudioActive = false;
+                document.getElementById("btnAudioToggle").classList.remove("active");
+            }
+        }
+        document.getElementById("btnAudioToggle").addEventListener("click", toggleAudio);
+
+        function updateAudioPitch(v, freq) {
+            if (!isAudioActive || !humOsc || !humGain) return;
+            const now = audioCtx.currentTime;
+            if (powerSource === "AC") {
+                const targetFreq = 40 + (freqPercent / 100) * 80;
+                humOsc.frequency.setTargetAtTime(targetFreq, now, 0.05);
+                const amp = Math.abs(v / 10) * 0.1;
+                humGain.gain.setTargetAtTime(Math.max(0.01, amp), now, 0.05);
+            } else {
+                humOsc.frequency.setTargetAtTime(50, now, 0.05);
+                humGain.gain.setTargetAtTime((Math.abs(v) / 10) * 0.07, now, 0.05);
+            }
+        }
+
+        // --- DOM Elements ---
+        const powerTitle = document.getElementById("powerTitle");
+        const voltageSlider = document.getElementById("voltageSlider");
+        const voltDispText = document.getElementById("voltDispText");
+        const freqSlider = document.getElementById("freqSlider");
+        const freqDispText = document.getElementById("freqDispText");
+        const freqHudRow = document.getElementById("freqHudRow");
+
+        const btnSourceDC = document.getElementById("btnSourceDC");
+        const btnSourceAC = document.getElementById("btnSourceAC");
+        const systemSelect = document.getElementById("systemSelect");
+        const loopsControl = document.getElementById("loopsControl");
+        const loopCountDisplay = document.getElementById("loopCountDisplay");
+        const magnetControls = document.getElementById("magnetControls");
+        const currentModeBox = document.getElementById("currentModeBox");
+        const chkElectronsBox = document.getElementById("chkElectronsBox");
+
+        const chkField = document.getElementById("chkField");
+        const chkLines = document.getElementById("chkLines");
+        const chkElectrons = document.getElementById("chkElectrons");
+        const chkCompass = document.getElementById("chkCompass");
+        const chkMeter = document.getElementById("chkMeter");
+        const probeBox = document.getElementById("hudProbe");
+
+        const meterB = document.getElementById("meterB");
+        const meterBx = document.getElementById("meterBx");
+        const meterBy = document.getElementById("meterBy");
+        const meterAngle = document.getElementById("meterAngle");
+
+        // Telemetry readouts
+        const telI = document.getElementById("telI");
+        const telL = document.getElementById("telL");
+        const telFlux = document.getElementById("telFlux");
+        const telEnergy = document.getElementById("telEnergy");
+
+        const btnPlayPause = document.getElementById("btnPlayPause");
+        const btnStep = document.getElementById("btnStep");
+        const btnResetAll = document.getElementById("btnResetAll");
+
+        // --- Physics & Simulation State ---
+        let cX = 0, cY = 0;
+        let powerSource = "AC"; 
+        let voltagePercent = 100;
+        let freqPercent = 50;
+        let effectiveVoltage = 10;
+        let loops = 4;
+        let scale = 18; 
+        let time = 0;
+        let isPaused = false;
+        const MU_0 = 4 * Math.PI * 1e-7;
+
+        let compassPos = { x: 0, y: 0 };
+        let isDraggingCompass = false;
+        let probeSensorPos = { x: 0, y: 0 };
+        let isDraggingProbeSensor = false;
+        let isDraggingApparatus = false;
+        let apparatusDragOffset = { x: 0, y: 0 };
+        let barMagnets = [];
+        let activeMagnetIdx = -1;
+        let isDraggingMagnetBody = false;
+        let isRotatingMagnet = false;
+
+        function initBarMagnets() {
+            barMagnets = [{ x: canvas.width / 2, y: canvas.height / 2, angle: 0, L: 65, W: 40 }];
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            if (cX === 0) {
+                cX = canvas.width / 2 - 10;
+                cY = canvas.height / 2;
+                compassPos = { x: cX + 170, y: cY };
+                probeSensorPos = { x: cX - 40, y: cY - 40 };
+                initBarMagnets();
+            }
+            drawScene();
+        }
+        window.addEventListener("resize", resizeCanvas);
+
+        btnSourceDC.addEventListener("click", () => {
+            powerSource = "DC";
+            btnSourceDC.classList.add("active"); btnSourceAC.classList.remove("active");
+            freqHudRow.style.display = "none"; freqSlider.style.display = "none";
+            powerTitle.innerHTML = `🔋 DC Power Supply`;
+            updateUI();
+        });
+
+        btnSourceAC.addEventListener("click", () => {
+            powerSource = "AC";
+            btnSourceAC.classList.add("active"); btnSourceDC.classList.remove("active");
+            freqHudRow.style.display = "flex"; freqSlider.style.display = "block";
+            powerTitle.innerHTML = `∿ AC Power Supply`;
+            updateUI();
+        });
+
+        btnPlayPause.addEventListener("click", () => {
+            isPaused = !isPaused;
+            btnPlayPause.innerHTML = isPaused ? `▶` : `❚❚`;
+        });
+
+        btnStep.addEventListener("click", () => {
+            if (isPaused) { time += 1 / 60; updateVoltageAndWave(); drawScene(); }
+        });
+
+        btnResetAll.addEventListener("click", () => {
+            time = 0; isPaused = false;
+            btnPlayPause.innerHTML = `❚❚`;
+            loops = 4; loopCountDisplay.innerText = loops;
+            voltagePercent = 100; voltageSlider.value = 100;
+            freqPercent = 50; freqSlider.value = 50;
+            compassPos = { x: cX + 170, y: cY };
+            probeSensorPos = { x: cX - 40, y: cY - 40 };
+            initBarMagnets(); updateUI();
+        });
+
+        function switchSystem() {
+            isDraggingMagnetBody = isRotatingMagnet = isDraggingCompass = isDraggingProbeSensor = isDraggingApparatus = false;
+            activeMagnetIdx = -1;
+            cX = canvas.width / 2 - 10; cY = canvas.height / 2;
+            if (systemSelect.value === "bar_magnet" && barMagnets.length === 0) initBarMagnets();
+            updateUI();
+        }
+        systemSelect.addEventListener("change", switchSystem);
+
+        document.getElementById("btnAddMagnet").addEventListener("click", () => {
+            if (barMagnets.length < 3) {
+                const offset = (barMagnets.length * 100) - 100;
+                barMagnets.push({ x: canvas.width / 2 + offset, y: canvas.height / 2 + 80, angle: Math.PI / 4, L: 65, W: 40 });
+                drawScene();
+            }
+        });
+        document.getElementById("btnClearMagnets").addEventListener("click", () => { initBarMagnets(); drawScene(); });
+
+        function updateUI() {
+            voltagePercent = parseInt(voltageSlider.value);
+            freqPercent = parseInt(freqSlider.value);
+            voltDispText.innerText = `${voltagePercent}%`;
+            freqDispText.innerText = `${freqPercent}%`;
+
+            const sys = systemSelect.value;
+            loopsControl.style.display = (sys === "solenoid" || sys === "toroid") ? "flex" : "none";
+            magnetControls.style.display = (sys === "bar_magnet") ? "flex" : "none";
+            currentModeBox.style.display = (sys === "bar_magnet") ? "none" : "flex";
+            chkElectronsBox.style.display = (sys === "bar_magnet") ? "none" : "flex";
+            document.getElementById("hudPower").style.display = (sys === "bar_magnet") ? "none" : "flex";
+            document.getElementById("hudTelemetry").style.display = (sys === "bar_magnet") ? "none" : "flex";
+
+            probeBox.classList.toggle("show", chkMeter.checked);
+            updateMeterReadout();
+            drawScene();
+        }
+
+        voltageSlider.addEventListener("input", updateUI);
+        freqSlider.addEventListener("input", updateUI);
+        chkField.addEventListener("change", drawScene);
+        chkLines.addEventListener("change", drawScene);
+        chkElectrons.addEventListener("change", drawScene);
+        chkCompass.addEventListener("change", drawScene);
+        chkMeter.addEventListener("change", updateUI);
+        document.querySelectorAll('input[name="currentMode"]').forEach(el => el.addEventListener("change", drawScene));
+
+        document.getElementById("btnLoopDown").addEventListener("click", () => {
+            loops = Math.max(1, loops - 1); loopCountDisplay.innerText = loops; drawScene();
+        });
+        document.getElementById("btnLoopUp").addEventListener("click", () => {
+            loops = Math.min(8, loops + 1); loopCountDisplay.innerText = loops; drawScene();
+        });
+
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            let cX_val = e.clientX, cY_val = e.clientY;
+            if (e.touches && e.touches.length > 0) { cX_val = e.touches[0].clientX; cY_val = e.touches[0].clientY; }
+            return { x: cX_val - rect.left, y: cY_val - rect.top };
+        }
+
+        canvas.addEventListener("mousedown", (e) => {
+            const pos = getPointerPos(e);
+            const sys = systemSelect.value;
+
+            if (chkMeter.checked && Math.hypot(pos.x - probeSensorPos.x, pos.y - probeSensorPos.y) <= 30) {
+                isDraggingProbeSensor = true; canvas.style.cursor = "grabbing"; return;
+            }
+            if (chkCompass.checked && Math.hypot(pos.x - compassPos.x, pos.y - compassPos.y) <= 38) {
+                isDraggingCompass = true; canvas.style.cursor = "grabbing"; return;
+            }
+            if (sys === "bar_magnet") {
+                for (let i = barMagnets.length - 1; i >= 0; i--) {
+                    const mag = barMagnets[i];
+                    const nx = mag.x + mag.L * Math.cos(mag.angle), ny = mag.y + mag.L * Math.sin(mag.angle);
+                    if (Math.hypot(pos.x - nx, pos.y - ny) <= 22) {
+                        activeMagnetIdx = i; isRotatingMagnet = true; canvas.style.cursor = "pointer"; return;
+                    }
+                    if (Math.hypot(pos.x - mag.x, pos.y - mag.y) <= mag.L) {
+                        activeMagnetIdx = i; isDraggingMagnetBody = true;
+                        apparatusDragOffset = { x: pos.x - mag.x, y: pos.y - mag.y }; canvas.style.cursor = "grabbing"; return;
+                    }
+                }
+            }
+            if ((sys === "solenoid" || sys === "toroid") && Math.hypot(pos.x - cX, pos.y - cY) <= 130) {
+                isDraggingApparatus = true;
+                apparatusDragOffset = { x: pos.x - cX, y: pos.y - cY };
+                canvas.style.cursor = "grabbing"; return;
+            }
+        });
+
+        window.addEventListener("mousemove", (e) => {
+            const pos = getPointerPos(e);
+            if (isDraggingProbeSensor) {
+                probeSensorPos.x = Math.max(20, Math.min(canvas.width - 20, pos.x));
+                probeSensorPos.y = Math.max(20, Math.min(canvas.height - 20, pos.y));
+                updateMeterReadout(); drawScene();
+            } else if (isDraggingCompass) {
+                compassPos.x = Math.max(40, Math.min(canvas.width - 40, pos.x));
+                compassPos.y = Math.max(40, Math.min(canvas.height - 40, pos.y));
+                drawScene();
+            } else if (isDraggingMagnetBody && activeMagnetIdx !== -1) {
+                barMagnets[activeMagnetIdx].x = pos.x - apparatusDragOffset.x;
+                barMagnets[activeMagnetIdx].y = pos.y - apparatusDragOffset.y;
+                drawScene();
+            } else if (isRotatingMagnet && activeMagnetIdx !== -1) {
+                const mag = barMagnets[activeMagnetIdx];
+                mag.angle = Math.atan2(pos.y - mag.y, pos.x - mag.x);
+                drawScene();
+            } else if (isDraggingApparatus) {
+                cX = Math.max(80, Math.min(canvas.width - 80, pos.x - apparatusDragOffset.x));
+                cY = Math.max(80, Math.min(canvas.height - 80, pos.y - apparatusDragOffset.y));
+                drawScene();
+            }
+        });
+
+        window.addEventListener("mouseup", () => {
+            isDraggingProbeSensor = isDraggingCompass = isDraggingMagnetBody = isRotatingMagnet = isDraggingApparatus = false;
+            activeMagnetIdx = -1; canvas.style.cursor = "default";
+        });
+
+        // Touch support
+        canvas.addEventListener("touchstart", (e) => {
+            const pos = getPointerPos(e); const sys = systemSelect.value;
+            if (chkMeter.checked && Math.hypot(pos.x - probeSensorPos.x, pos.y - probeSensorPos.y) <= 35) isDraggingProbeSensor = true;
+            else if (chkCompass.checked && Math.hypot(pos.x - compassPos.x, pos.y - compassPos.y) <= 45) isDraggingCompass = true;
+            else if (sys === "bar_magnet") {
+                for (let i = barMagnets.length - 1; i >= 0; i--) {
+                    const mag = barMagnets[i];
+                    const nx = mag.x + mag.L * Math.cos(mag.angle), ny = mag.y + mag.L * Math.sin(mag.angle);
+                    if (Math.hypot(pos.x - nx, pos.y - ny) <= 28) { activeMagnetIdx = i; isRotatingMagnet = true; return; }
+                    if (Math.hypot(pos.x - mag.x, pos.y - mag.y) <= mag.L) {
+                        activeMagnetIdx = i; isDraggingMagnetBody = true;
+                        apparatusDragOffset = { x: pos.x - mag.x, y: pos.y - mag.y }; return;
+                    }
+                }
+            } else if ((sys === "solenoid" || sys === "toroid") && Math.hypot(pos.x - cX, pos.y - cY) <= 130) {
+                isDraggingApparatus = true; apparatusDragOffset = { x: pos.x - cX, y: pos.y - cY };
+            }
+        }, { passive: false });
+
+        window.addEventListener("touchmove", (e) => {
+            if (isDraggingProbeSensor || isDraggingCompass || isDraggingMagnetBody || isRotatingMagnet || isDraggingApparatus) {
+                e.preventDefault(); const pos = getPointerPos(e);
+                if (isDraggingProbeSensor) {
+                    probeSensorPos.x = Math.max(20, Math.min(canvas.width - 20, pos.x));
+                    probeSensorPos.y = Math.max(20, Math.min(canvas.height - 20, pos.y));
+                    updateMeterReadout();
+                } else if (isDraggingCompass) {
+                    compassPos.x = Math.max(40, Math.min(canvas.width - 40, pos.x));
+                    compassPos.y = Math.max(40, Math.min(canvas.height - 40, pos.y));
+                } else if (isDraggingMagnetBody && activeMagnetIdx !== -1) {
+                    barMagnets[activeMagnetIdx].x = pos.x - apparatusDragOffset.x;
+                    barMagnets[activeMagnetIdx].y = pos.y - apparatusDragOffset.y;
+                } else if (isRotatingMagnet && activeMagnetIdx !== -1) {
+                    const mag = barMagnets[activeMagnetIdx];
+                    mag.angle = Math.atan2(pos.y - mag.y, pos.x - mag.x);
+                } else if (isDraggingApparatus) {
+                    cX = Math.max(80, Math.min(canvas.width - 80, pos.x - apparatusDragOffset.x));
+                    cY = Math.max(80, Math.min(canvas.height - 80, pos.y - apparatusDragOffset.y));
+                }
+                drawScene();
+            }
+        }, { passive: false });
+
+        window.addEventListener("touchend", () => {
+            isDraggingProbeSensor = isDraggingCompass = isDraggingMagnetBody = isRotatingMagnet = isDraggingApparatus = false;
+            activeMagnetIdx = -1;
+        });
+
+        // =========================================================
+        // MAGNETIC FIELD ENGINE
+        // =========================================================
+        function getMagneticField(x, y) {
+            const sys = systemSelect.value;
+            const dx = x - cX, dy = y - cY;
+            const I = effectiveVoltage * 1.5; 
+            let bx = 0, by = 0;
+
+            if (sys === "bar_magnet") {
+                barMagnets.forEach(mag => {
+                    const nx = mag.x + mag.L * Math.cos(mag.angle), ny = mag.y + mag.L * Math.sin(mag.angle);
+                    const sx = mag.x - mag.L * Math.cos(mag.angle), sy = mag.y - mag.L * Math.sin(mag.angle);
+
+                    const ndx = x - nx, ndy = y - ny;
+                    const nDistSq = Math.max(300, ndx * ndx + ndy * ndy);
+                    const nMag = 35000 / Math.pow(nDistSq, 1.5);
+                    bx += nMag * ndx; by += nMag * ndy;
+
+                    const sdx = x - sx, sdy = y - sy;
+                    const sDistSq = Math.max(300, sdx * sdx + sdy * sdy);
+                    const sMag = 35000 / Math.pow(sDistSq, 1.5);
+                    bx -= sMag * sdx; by -= sMag * sdy;
+                });
+            }
+            else if (Math.abs(I) < 0.05) return { bx: 0, by: 0, bMag: 0, angle: 0 };
+            else if (sys === "solenoid") {
+                const L = loops * 26, R = 48;
+                for (let i = 0; i < loops; i++) {
+                    const loopX = cX - L/2 + (i + 0.5) * (L / loops);
+                    const ldx = x - loopX, ldy = y - cY;
+                    const distSq = ldx * ldx + ldy * ldy + R * R;
+                    const bLoop = (I * R * R) / Math.pow(distSq, 1.5);
+                    const angle = Math.atan2(ldy, ldx);
+                    bx += bLoop * (2 * Math.cos(angle) * Math.cos(angle) - Math.sin(angle) * Math.sin(angle));
+                    by += bLoop * (3 * Math.sin(angle) * Math.cos(angle));
+                }
+                bx *= 25; by *= 25;
+            } 
+            else if (sys === "toroid") {
+                const rPx = Math.hypot(dx, dy);
+                if (rPx >= 65 && rPx <= 145) {
+                    const r_m = Math.max(0.01, (rPx / scale) / 100);
+                    const bMag = (MU_0 * (loops * 40) * Math.abs(I)) / (2 * Math.PI * r_m) * 1e4;
+                    const tangent = Math.atan2(dy, dx) + (I >= 0 ? Math.PI / 2 : -Math.PI / 2);
+                    bx = bMag * Math.cos(tangent);
+                    by = bMag * Math.sin(tangent);
+                }
+            }
+
+            const bMag = Math.hypot(bx, by);
+            const angle = Math.atan2(by, bx);
+            return { bx, by, bMag, angle };
+        }
+
+        function formatScientific(val) {
+            if (Math.abs(val) < 1e-10) return "0.00 T";
+            const exp = Math.floor(Math.log10(Math.abs(val)));
+            const mantissa = val / Math.pow(10, exp);
+            return `${mantissa.toFixed(2)} × 10<sup>${exp}</sup> T`;
+        }
+
+        function updateMeterReadout() {
+            if (!chkMeter.checked) return;
+            const field = getMagneticField(probeSensorPos.x, probeSensorPos.y);
+            const bTesla = field.bMag * 1e-6;
+            meterB.innerHTML = formatScientific(bTesla);
+            meterBx.innerHTML = formatScientific(field.bx * 1e-6);
+            meterBy.innerHTML = formatScientific(field.by * 1e-6);
+            meterAngle.innerText = `${(field.angle * 180 / Math.PI).toFixed(2)}°`;
+        }
+
+        function updateTelemetry() {
+            const sys = systemSelect.value;
+            const I = effectiveVoltage * 1.5;
+            telI.innerText = `${I.toFixed(2)} A`;
+
+            let L_mH = 0, flux_Wb = 0, energy_mJ = 0;
+            if (sys === "solenoid") {
+                const N = loops * 20;
+                const len_m = (loops * 26) / 100;
+                const area_m2 = Math.PI * Math.pow(0.05, 2);
+                L_mH = ((MU_0 * N * N * area_m2) / len_m) * 1000;
+                flux_Wb = (L_mH * 1e-3 * Math.abs(I)) / N;
+                energy_mJ = 0.5 * (L_mH * 1e-3) * I * I * 1000;
+            } else if (sys === "toroid") {
+                const N = loops * 40;
+                L_mH = (MU_0 * N * N * 0.015) * 1000;
+                flux_Wb = (L_mH * 1e-3 * Math.abs(I)) / N;
+                energy_mJ = 0.5 * (L_mH * 1e-3) * I * I * 1000;
+            }
+            telL.innerText = `${L_mH.toFixed(2)} mH`;
+            telFlux.innerText = `${(flux_Wb * 1e6).toFixed(1)} µWb`;
+            telEnergy.innerText = `${energy_mJ.toFixed(2)} mJ`;
+        }
+
+        // =========================================================
+        // FULL-SCREEN STREAMLINES
+        // =========================================================
+        function drawStreamlines() {
+            if (!chkLines.checked) return;
+            const sys = systemSelect.value;
+            let seedPoints = [];
+
+            if (sys === "solenoid" && Math.abs(effectiveVoltage) > 0.1) {
+                for (let y = 15; y < canvas.height - 15; y += 28) {
+                    if (Math.abs(y - cY) > 10) seedPoints.push({ x: cX, y: y });
+                }
+            } else if (sys === "bar_magnet") {
+                barMagnets.forEach(mag => {
+                    const nx = mag.x + mag.L * Math.cos(mag.angle), ny = mag.y + mag.L * Math.sin(mag.angle);
+                    for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+                        seedPoints.push({ x: nx + 14 * Math.cos(a), y: ny + 14 * Math.sin(a) });
+                    }
+                });
+                for (let y = 30; y < canvas.height - 30; y += 70) {
+                    seedPoints.push({ x: cX - 200, y: y }); seedPoints.push({ x: cX + 200, y: y });
+                }
+            }
+
+            ctx.strokeStyle = "rgba(0, 240, 255, 0.6)";
+            ctx.lineWidth = 1.8;
+            seedPoints.forEach(seed => {
+                const forward = traceDirection(seed.x, seed.y, 1);
+                const backward = traceDirection(seed.x, seed.y, -1);
+                backward.reverse(); backward.pop(); 
+                const fullPath = backward.concat(forward);
+
+                if (fullPath.length > 4) {
+                    ctx.beginPath(); ctx.moveTo(fullPath[0].x, fullPath[0].y);
+                    for (let i = 1; i < fullPath.length; i++) ctx.lineTo(fullPath[i].x, fullPath[i].y);
+                    ctx.stroke();
+
+                    for (let i = 25; i < fullPath.length - 15; i += 50) {
+                        const p1 = fullPath[i], p2 = fullPath[i + 1];
+                        drawVectorArrowHead(p1.x, p1.y, Math.atan2(p2.y - p1.y, p2.x - p1.x), "#00f0ff");
+                    }
+                }
+            });
+        }
+
+        function traceDirection(startX, startY, sign) {
+            const maxSteps = 100, stepSize = 12;
+            let path = [{ x: startX, y: startY }], curr = { x: startX, y: startY };
+
+            for (let i = 0; i < maxSteps; i++) {
+                const f1 = getMagneticField(curr.x, curr.y);
+                if (f1.bMag < 0.005) break;
+                const halfX = curr.x + 0.5 * stepSize * sign * Math.cos(f1.angle);
+                const halfY = curr.y + 0.5 * stepSize * sign * Math.sin(f1.angle);
+                const f2 = getMagneticField(halfX, halfY);
+                if (f2.bMag < 0.005) break;
+
+                curr = {
+                    x: curr.x + stepSize * sign * Math.cos(f2.angle),
+                    y: curr.y + stepSize * sign * Math.sin(f2.angle)
+                };
+                if (!isFinite(curr.x) || !isFinite(curr.y)) break;
+                path.push(curr);
+                if (isInsideAnyPole(curr.x, curr.y) || (curr.x < -80 || curr.x > canvas.width + 80 || curr.y < -80 || curr.y > canvas.height + 80)) break;
+            }
+            return path;
+        }
+
+        function isInsideAnyPole(x, y) {
+            if (systemSelect.value === "bar_magnet") {
+                for (let mag of barMagnets) {
+                    const sx = mag.x - mag.L * Math.cos(mag.angle), sy = mag.y - mag.L * Math.sin(mag.angle);
+                    if (Math.hypot(x - sx, y - sy) < 15) return true;
+                }
+            }
+            return false;
+        }
+
+        function drawScene() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#050811";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawWatermark();
+            if (chkField.checked) drawBackgroundNeedleGrid();
+            drawStreamlines();
+
+            const sys = systemSelect.value;
+            if (sys === "solenoid") drawSolenoidSystem();
+            else if (sys === "toroid") drawToroidSystem();
+            else if (sys === "bar_magnet") drawBarMagnetsSystem();
+
+            if (chkMeter.checked) drawProbeSensorCrosshair(probeSensorPos.x, probeSensorPos.y);
+            if (chkCompass.checked) drawRealisticCompass(compassPos.x, compassPos.y);
+        }
+
+        function drawWatermark() {
+            ctx.save();
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate(-14 * (Math.PI / 180));
+            ctx.font = "bold 44px 'Orbitron', sans-serif";
+            ctx.fillStyle = "rgba(0, 240, 255, 0.04)";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("MAGNETIC EFFECTS LABORATORY", 0, 0);
+            ctx.font = "bold 18px 'Rajdhani', sans-serif";
+            ctx.fillStyle = "rgba(0, 240, 255, 0.03)";
+            ctx.fillText("MAGNETIC EFFECTS LABORATORY", 0, 32);
+            ctx.restore();
+        }
+
+        function drawBackgroundNeedleGrid() {
+            const spacing = 42; 
+            const numCols = Math.ceil(canvas.width / spacing), numRows = Math.ceil(canvas.height / spacing);
+
+            for (let c = 0; c <= numCols; c++) {
+                for (let r = 0; r <= numRows; r++) {
+                    const x = c * spacing + 20, y = r * spacing + 20;
+                    const field = getMagneticField(x, y);
+                    const alpha = Math.min(1.0, 0.18 + field.bMag * 0.05);
+
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.rotate(field.angle);
+                    ctx.globalAlpha = alpha;
+
+                    ctx.fillStyle = "#ff0055";
+                    ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(0, -3.5); ctx.lineTo(0, 3.5);
+                    ctx.closePath(); ctx.fill();
+
+                    ctx.fillStyle = "#00f0ff";
+                    ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(0, -3.5); ctx.lineTo(0, 3.5);
+                    ctx.closePath(); ctx.fill();
+                    ctx.restore();
+                }
+            }
+        }
+
+        function drawConnectingWires(targetLeftX, targetLeftY, targetRightX, targetRightY) {
+            const batLeftX = 300, batLeftY = 80, batRightX = 300, batRightY = 180;
+            ctx.save(); ctx.lineWidth = 4; ctx.lineCap = "round";
+            ctx.strokeStyle = "#475569";
+            ctx.beginPath(); ctx.moveTo(batLeftX, batLeftY);
+            ctx.bezierCurveTo(batLeftX, batLeftY + 80, targetLeftX - 40, targetLeftY - 80, targetLeftX, targetLeftY);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#f97316";
+            ctx.beginPath(); ctx.moveTo(batRightX, batRightY);
+            ctx.bezierCurveTo(batRightX, batRightY + 80, targetRightX + 40, targetRightY - 80, targetRightX, targetRightY);
+            ctx.stroke(); ctx.restore();
+        }
+
+        function getSolenoidWirePoint(u) {
+            const coilWidth = loops * 28, startX = cX - coilWidth / 2, coilRadius = 52;
+            const batLeftX = 260, batLeftY = 50, batRightX = 260, batRightY = 100;
+
+            if (u < 0.15) {
+                const t = u / 0.15;
+                return { x: batLeftX + t * (startX - 10 - batLeftX), y: batLeftY + t * ((cY - coilRadius) - batLeftY), z: 0 };
+            } else if (u <= 0.85) {
+                const t = (u - 0.15) / 0.70;
+                const phi = t * loops * Math.PI * 2;
+                return { x: startX + t * (loops - 1) * 28, y: cY + coilRadius * Math.sin(phi), z: -Math.cos(phi) };
+            } else {
+                const t = (u - 0.85) / 0.15, endX = startX + (loops - 1) * 28 + 10;
+                return { x: endX + t * (batRightX - endX), y: (cY - coilRadius) + t * (batRightY - (cY - coilRadius)), z: 0 };
+            }
+        }
+
+        function drawSolenoidSystem() {
+            const coilWidth = loops * 28, startX = cX - coilWidth / 2, coilRadius = 52;
+            ctx.save(); ctx.lineWidth = 4; ctx.lineCap = "round";
+            ctx.strokeStyle = "#475569"; ctx.beginPath(); ctx.moveTo(260, 50); ctx.lineTo(startX - 10, cY - coilRadius); ctx.stroke();
+            ctx.strokeStyle = "#f97316"; ctx.beginPath(); ctx.moveTo(260, 100); ctx.lineTo(startX + (loops - 1) * 28 + 10, cY - coilRadius); ctx.stroke();
+            ctx.restore();
+
+            ctx.strokeStyle = "#92400e"; ctx.lineWidth = 14;
+            for (let i = 0; i < loops; i++) {
+                ctx.beginPath(); ctx.ellipse(startX + i * 28, cY, 15, coilRadius, 0, Math.PI, Math.PI * 2); ctx.stroke();
+            }
+            drawSolenoidCarriers(false);
+
+            const copperGrad = ctx.createLinearGradient(0, cY - coilRadius, 0, cY + coilRadius);
+            copperGrad.addColorStop(0, "#d97706"); copperGrad.addColorStop(0.5, "#fbbf24"); copperGrad.addColorStop(1, "#b45309");
+            ctx.strokeStyle = copperGrad; ctx.lineWidth = 14;
+            for (let i = 0; i < loops; i++) {
+                ctx.beginPath(); ctx.ellipse(startX + i * 28, cY, 15, coilRadius, 0, 0, Math.PI); ctx.stroke();
+            }
+            drawSolenoidCarriers(true);
+        }
+
+        function drawSolenoidCarriers(drawFrontHalf) {
+            if (!chkElectrons.checked || Math.abs(effectiveVoltage) < 0.1) return;
+            const mode = document.querySelector('input[name="currentMode"]:checked').value;
+            const directionSign = (mode === "electrons") ? -1 : 1;
+            const speed = (effectiveVoltage / 10) * 0.12 * directionSign;
+            const totalCarriers = loops * 8 + 10;
+
+            for (let i = 0; i < totalCarriers; i++) {
+                const u = ((time * speed + (i / totalCarriers)) % 1 + 1) % 1;
+                const pt = getSolenoidWirePoint(u), nextPt = getSolenoidWirePoint((u + 0.005) % 1);
+                if ((pt.z >= 0) !== drawFrontHalf) continue;
+                drawChargeCarrier(pt.x, pt.y, Math.atan2(nextPt.y - pt.y, nextPt.x - pt.x), mode);
+            }
+        }
+
+        function drawToroidSystem() {
+            const R_mean = 105, r_tube = 26;
+            drawConnectingWires(cX - 20, cY - R_mean, cX + 20, cY - R_mean);
+
+            if (chkLines.checked && Math.abs(effectiveVoltage) > 0.1) {
+                const isCCW = (Math.sign(effectiveVoltage) > 0);
+                [R_mean - 12, R_mean, R_mean + 12].forEach(r => {
+                    ctx.strokeStyle = "rgba(0, 240, 255, 0.85)";
+                    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cX, cY, r, 0, Math.PI * 2); ctx.stroke();
+                    [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2].forEach(ang => {
+                        drawVectorArrowHead(cX + r * Math.cos(ang), cY + r * Math.sin(ang), ang + (isCCW ? Math.PI / 2 : -Math.PI / 2), "#00f0ff");
+                    });
+                });
+            }
+
+            const numCoils = Math.max(16, loops * 10);
+            ctx.strokeStyle = "#d97706"; ctx.lineWidth = 5; ctx.beginPath();
+            for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.02) {
+                const phi = a * numCoils, rCur = R_mean + r_tube * Math.cos(phi);
+                const x = cX + rCur * Math.cos(a), y = cY + rCur * Math.sin(a) + r_tube * Math.sin(phi) * 0.45;
+                if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            if (chkElectrons.checked && Math.abs(effectiveVoltage) > 0.1) {
+                const mode = document.querySelector('input[name="currentMode"]:checked').value;
+                const speed = (effectiveVoltage / 10) * 0.4 * ((mode === "electrons") ? -1 : 1);
+                for (let i = 0; i < 24; i++) {
+                    const a = ((time * speed + (i / 24)) * Math.PI * 2) % (Math.PI * 2);
+                    const rCur = R_mean + r_tube * Math.cos(a * numCoils);
+                    drawChargeCarrier(cX + rCur * Math.cos(a), cY + rCur * Math.sin(a) + r_tube * Math.sin(a * numCoils) * 0.45, a + Math.PI / 2, mode);
+                }
+            }
+        }
+
+        function drawBarMagnetsSystem() {
+            barMagnets.forEach(mag => {
+                ctx.save(); ctx.translate(mag.x, mag.y); ctx.rotate(mag.angle);
+                ctx.fillStyle = "#1e293b"; ctx.fillRect(-mag.L, -mag.W / 2, mag.L, mag.W);
+                ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 2; ctx.strokeRect(-mag.L, -mag.W / 2, mag.L, mag.W);
+
+                ctx.fillStyle = "#ff0055"; ctx.fillRect(0, -mag.W / 2, mag.L, mag.W);
+                ctx.strokeStyle = "#ff0055"; ctx.strokeRect(0, -mag.W / 2, mag.L, mag.W);
+
+                ctx.fillStyle = "#00f0ff"; ctx.font = "bold 16px 'Orbitron'";
+                ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText("S", -mag.L / 2, 0);
+                ctx.fillStyle = "#ffffff"; ctx.fillText("N", mag.L / 2, 0);
+
+                ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(mag.L, 0, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = "#000"; ctx.stroke(); ctx.restore();
+            });
+        }
+
+        function updateVoltageAndWave() {
+            if (powerSource === "DC") {
+                effectiveVoltage = (voltagePercent / 100) * 10;
+                voltDispText.innerText = `${voltagePercent}%`;
+            } else {
+                const vPeak = (voltagePercent / 100) * 10;
+                const freq = (freqPercent / 100) * 1.8 + 0.2;
+                effectiveVoltage = vPeak * Math.sin(2 * Math.PI * freq * time);
+                voltDispText.innerText = `${voltagePercent}%`;
+                freqDispText.innerText = `${freqPercent}%`;
+            }
+            updateAudioPitch(effectiveVoltage, freqPercent);
+            updateTelemetry();
+        }
+
+        function drawOscilloscopeWaveform() {
+            oscCtx.clearRect(0, 0, oscCanvas.width, oscCanvas.height);
+            oscCtx.strokeStyle = "rgba(0, 240, 255, 0.2)";
+            oscCtx.lineWidth = 1; ctx.beginPath();
+            oscCtx.moveTo(0, 35); oscCtx.lineTo(228, 35);
+            oscCtx.moveTo(114, 0); oscCtx.lineTo(114, 70);
+            oscCtx.stroke();
+
+            if (powerSource === "AC") {
+                const vPeak = (voltagePercent / 100) * 10, freq = (freqPercent / 100) * 1.8 + 0.2;
+                oscCtx.strokeStyle = "#00ff66"; oscCtx.lineWidth = 2.5; oscCtx.beginPath();
+                for (let x = 0; x < 228; x++) {
+                    const t_point = time - ((228 - x) / 228) * (2 / freq);
+                    const y = 35 - ((vPeak * Math.sin(2 * Math.PI * freq * t_point)) / 10) * 28;
+                    if (x === 0) oscCtx.moveTo(x, y); else oscCtx.lineTo(x, y);
+                }
+                oscCtx.stroke();
+            } else {
+                const y = 35 - (effectiveVoltage / 10) * 28;
+                oscCtx.strokeStyle = "#00ff66"; oscCtx.lineWidth = 2.5;
+                oscCtx.beginPath(); oscCtx.moveTo(0, y); oscCtx.lineTo(228, y); oscCtx.stroke();
+            }
+        }
+
+        function drawVectorArrowHead(x, y, angle, color) {
+            ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+            ctx.fillStyle = color; ctx.beginPath();
+            ctx.moveTo(9, 0); ctx.lineTo(-7, -5.5); ctx.lineTo(-7, 5.5);
+            ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+
+        function drawChargeCarrier(x, y, angle, mode) {
+            ctx.save();
+            if (mode === "electrons") {
+                ctx.fillStyle = "#38bdf8"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(x - 3.5, y); ctx.lineTo(x + 3.5, y); ctx.stroke();
+            } else {
+                ctx.translate(x, y); ctx.rotate(angle);
+                ctx.fillStyle = "#f97316"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-6, -6); ctx.lineTo(-6, 6);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawProbeSensorCrosshair(x, y) {
+            ctx.save(); ctx.translate(x, y);
+            ctx.fillStyle = "rgba(0, 240, 255, 0.25)";
+            ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-16, 0); ctx.lineTo(-6, 0); ctx.moveTo(6, 0); ctx.lineTo(16, 0);
+            ctx.moveTo(0, -16); ctx.lineTo(0, -6); ctx.moveTo(0, 6); ctx.lineTo(0, 16);
+            ctx.stroke();
+            ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+
+        function drawRealisticCompass(x, y) {
+            const field = getMagneticField(x, y), r = 34;
+            ctx.save(); ctx.translate(x, y);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.75)"; ctx.beginPath(); ctx.arc(3, 5, r, 0, Math.PI * 2); ctx.fill();
+
+            const bezelGrad = ctx.createLinearGradient(-r, -r, r, r);
+            bezelGrad.addColorStop(0, "#94a3b8"); bezelGrad.addColorStop(0.5, "#475569"); bezelGrad.addColorStop(1, "#1e293b");
+            ctx.fillStyle = bezelGrad; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#050811"; ctx.beginPath(); ctx.arc(0, 0, r - 5, 0, Math.PI * 2); ctx.fill();
+
+            ctx.rotate(field.bMag > 0.01 ? field.angle : 0);
+            ctx.fillStyle = "#ff0055"; ctx.beginPath();
+            ctx.moveTo(r - 10, 0); ctx.lineTo(0, -6); ctx.lineTo(0, 6); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "#00f0ff"; ctx.beginPath();
+            ctx.moveTo(-(r - 10), 0); ctx.lineTo(0, -6); ctx.lineTo(0, 6); ctx.closePath(); ctx.fill();
+
+            ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+
+        function animate() {
+            if (!isPaused) time += 1 / 60;
+            updateVoltageAndWave();
+            updateMeterReadout();
+            drawOscilloscopeWaveform();
+            drawScene();
+            requestAnimationFrame(animate);
+        }
+
+        resizeCanvas();
+        updateUI();
+        animate();
+    </script>
+<script data-cfasync="false" id="plab-labcard">
+(function () {
+    var DATA = ["XII \u00b7 Moving Charges \u2014 Magnetic Force", "A moving charge feels F = qv \u00d7 B \u2014 no motion (or v parallel to B), no magnetic force.", [["Why do charges move in circles in a magnetic field?", "F is always \u22a5 to v \u2014 it bends the path without changing speed: uniform circular motion."], ["What happens to the radius if speed doubles?", "r = mv/qB doubles \u2014 faster charges are harder to bend."], ["When is the magnetic force zero despite B \u2260 0?", "When v is parallel (or antiparallel) to B \u2014 the cross product vanishes."]], "Reverse the current in the wire \u2014 predict which way the compass/force flips, then run it."];
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var ov = document.getElementById('plabHelpOv');
+        var card = ov ? ov.querySelector('.plabHelpCard') : null;
+        if (!card) return;
+        var st = document.createElement('style');
+        st.textContent = '.plabLc{border-top:1px solid rgba(6,182,212,0.3);margin-top:14px;padding-top:12px;text-align:left}' +
+            '.plabLcTag{font-size:0.58rem;font-weight:800;letter-spacing:1.4px;color:#06B6D4;text-transform:uppercase;margin-bottom:6px}' +
+            '.plabLcCon{font-size:0.8rem;line-height:1.5;color:#F1F5F9;margin-bottom:10px}' +
+            '.plabLcViva{font-size:0.55rem;font-weight:800;letter-spacing:1.2px;color:#22D3EE;text-transform:uppercase;margin-bottom:5px}' +
+            '.plabLcQ{font-size:0.78rem;color:#CBD5E1;padding:6px 8px;border-radius:8px;cursor:pointer;list-style:none}' +
+            '.plabLcQ:hover{background:rgba(34,211,238,0.08)}' +
+            '.plabLcA{display:none;font-size:0.74rem;color:#7DD3FC;padding:2px 8px 8px 20px;line-height:1.5}' +
+            '.plabLcA.open{display:block}' +
+            '.plabLcQuest{font-size:0.74rem;line-height:1.5;color:#67E8F9;background:rgba(6,182,212,0.08);border:1px dashed rgba(6,182,212,0.4);border-radius:10px;padding:8px 10px;margin-top:10px}';
+        card.appendChild(st);
+        function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+        var box = el('div', 'plabLc');
+        box.appendChild(el('div', 'plabLcTag', '🎓 Lab Card — ' + DATA[0]));
+        box.appendChild(el('div', 'plabLcCon', DATA[1]));
+        box.appendChild(el('div', 'plabLcViva', 'Tap a question → the answer'));
+        DATA[2].forEach(function (qa) {
+            var q = el('div', 'plabLcQ', 'Q. ' + qa[0]);
+            var a = el('div', 'plabLcA', qa[1]);
+            q.addEventListener('click', function () { a.classList.toggle('open'); });
+            box.appendChild(q); box.appendChild(a);
+        });
+        var quest = el('div', 'plabLcQuest');
+        quest.appendChild(document.createTextNode('🎯 Try this: '));
+        quest.appendChild(document.createTextNode(DATA[3]));
+        box.appendChild(quest);
+        card.appendChild(box);
+    });
+})();
+</script>
+<script data-cfasync="false">
+(function () {
+    function ready(f) { if (document.readyState !== 'loading') f(); else document.addEventListener('DOMContentLoaded', f); }
+    ready(function () {
+        var bar = document.querySelector('.plabTopBar');
+        if (!bar || document.getElementById('plabSnapBtn')) return;
+        var b = document.createElement('button');
+        b.className = 'plabHome';
+        b.id = 'plabSnapBtn';
+        b.style.background = 'rgba(15,23,42,0.92)';
+        b.style.color = '#7DD3FC';
+        b.style.border = '1px solid rgba(56,189,248,0.5)';
+        b.style.boxShadow = 'none';
+        b.textContent = '📷 PNG';
+        b.addEventListener('click', function () {
+            try {
+                var cs = document.querySelectorAll('canvas'), best = null;
+                for (var i = 0; i < cs.length; i++) { if (!best || cs[i].width * cs[i].height > best.width * best.height) best = cs[i]; }
+                if (!best) return;
+                var a = document.createElement('a');
+                a.download = 'physicslab-' + location.pathname.split('/').pop().replace(/\.html$/, '') + '.png';
+                a.href = best.toDataURL('image/png');
+                a.click();
+            } catch (e) {}
+        });
+        bar.appendChild(b);
+    });
+})();
+</script>
+<script data-cfasync="false" src="../plab-redesign.js?v=304"></script>
+<script data-cfasync="false" src="../simulation-lab.js?v=304"></script>
+<script data-cfasync="false" src="../vendor/supabase.js?v=350"></script>
+<script data-cfasync="false" src="../access.js?v=800"></script>
+<script data-cfasync="false" src="../suba-intelligence.js?v=800"></script>
+<script src="../learning-progress.js?v=403"></script>
+<script src="lab-clean.js?v=414"></script>
+</body>
+</html>

@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="physicslab-build" content="v470">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ray Optics Laboratory | PhysicsLab</title>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        
+        body { 
+            background: #050811; 
+            width: 100vw; 
+            height: 100vh; 
+            overflow: hidden; 
+            display: flex; 
+            flex-direction: column; 
+            font-family: 'Rajdhani', sans-serif;
+            color: #f8fafc;
+        }
+
+        .app-container { position: relative; width: 100%; height: 100%; }
+        canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: default; }
+
+        /* --- FUTURISTIC GLASSMORPHIC HUD CARDS --- */
+        .hud-card {
+            position: absolute;
+            background: rgba(9, 14, 28, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            border-radius: 12px;
+            padding: 10px 14px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75), 0 0 15px rgba(0, 240, 255, 0.08);
+            z-index: 25; display: flex; flex-direction: column; gap: 8px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .hud-card:hover {
+            border-color: rgba(0, 240, 255, 0.65);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85), 0 0 20px rgba(0, 240, 255, 0.15);
+        }
+
+        .hud-header {
+            display: flex; justify-content: space-between; align-items: center;
+            font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700;
+            color: #00f0ff; text-transform: uppercase; letter-spacing: 1px; cursor: move;
+        }
+        .hud-header .icons { display: flex; gap: 10px; align-items: center; }
+        .hud-header i { color: #facc15; font-size: 13px; cursor: pointer; }
+        .hud-header i:hover { color: #ffffff; }
+
+        /* HUD Positions */
+        #hudSelect { top: 15px; left: 15px; width: 330px; }
+        #hudFormulas { top: 385px; left: 15px; width: 330px; }
+        #hudTelemetry { top: 15px; right: 15px; width: 335px; }
+        #hudRays { top: 220px; right: 15px; width: 335px; }
+        #hudGraph { top: 400px; right: 15px; width: 335px; display: none; }
+
+        .hud-body { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(0, 240, 255, 0.2); }
+        .hud-body.collapsed { display: none; }
+
+        .param-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: #cbd5e1; }
+        .param-row span.val { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #00f0ff; font-size: 13px; }
+        
+        select, input[type="range"] { 
+            width: 100%; cursor: pointer; accent-color: #00f0ff; margin: 2px 0; 
+            background: rgba(15, 23, 42, 0.9); color: #ffffff;
+            border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 6px; padding: 5px;
+            font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 700; outline: none;
+        }
+
+        .checkbox-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; cursor: pointer; padding: 2px 0; color: #e2e8f0; }
+        .checkbox-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #00f0ff; cursor: pointer; }
+
+        .source-btns { display: flex; gap: 6px; width: 100%; margin-bottom: 2px;}
+        .btn-source {
+            flex: 1; border: 1px solid rgba(0, 240, 255, 0.3); background: rgba(15, 23, 42, 0.8); border-radius: 6px;
+            padding: 5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+            font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700; color: #cbd5e1; transition: 0.15s;
+        }
+        .btn-source.active {
+            border-color: #00f0ff; background: rgba(0, 240, 255, 0.2);
+            color: #00f0ff; box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+        }
+
+        .btn-action {
+            flex: 1; border: 1px solid rgba(250, 204, 21, 0.5); background: rgba(250, 204, 21, 0.12); border-radius: 6px;
+            padding: 5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;
+            font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700; color: #facc15; transition: 0.15s;
+        }
+        .btn-action:hover { background: #facc15; color: #050811; box-shadow: 0 0 12px rgba(250, 204, 21, 0.4); }
+
+        .tir-badge {
+            font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; color: #ff0055; text-align: center; 
+            padding: 6px 8px; border-radius: 6px; background: rgba(255, 0, 85, 0.12); border: 1px solid rgba(255, 0, 85, 0.5);
+            margin-top: 4px; display: none;
+        }
+        .tir-badge.show { display: block; animation: pulse 1.2s infinite; }
+        .tir-badge.grazing { color: #facc15; background: rgba(250, 204, 21, 0.15); border-color: rgba(250, 204, 21, 0.6); }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 5px rgba(255, 0, 85, 0.3); } 50% { box-shadow: 0 0 18px rgba(255, 0, 85, 0.8); } }
+
+        .formula-box {
+            background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 6px; padding: 6px 8px;
+            font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #e2e8f0; display: flex; flex-direction: column; gap: 5px;
+        }
+        .formula-row { display: flex; justify-content: space-between; }
+        .formula-row .math { color: #00f0ff; font-weight: 700; }
+
+        /* --- BOTTOM PLAYBACK BAR --- */
+        .playback-bar {
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+            background: rgba(9, 14, 28, 0.92); border: 1px solid #00f0ff; border-radius: 40px; padding: 8px 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 25px rgba(0,240,255,0.25); z-index: 30;
+        }
+        .btn-play {
+            width: 44px; height: 44px; border-radius: 50%; background: #00f0ff; border: none; color: #050811; font-size: 18px; 
+            cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: 0.15s;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+        }
+        .btn-play:hover { background: #7dd3fc; transform: scale(1.05); }
+        .btn-step {
+            width: 34px; height: 34px; border-radius: 50%; background: #1e293b; border: 1px solid #475569; color: #ffffff;
+            font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.15s;
+        }
+        .btn-step:hover { border-color: #00f0ff; background: #334155; }
+        .btn-audio {
+            background: rgba(15, 23, 42, 0.9); border: 1px solid #00ff66; color: #00ff66; border-radius: 20px; padding: 6px 14px;
+            font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.2s;
+        }
+        .btn-audio.active { background: #00ff66; color: #050811; box-shadow: 0 0 15px rgba(0, 255, 102, 0.5); }
+        .btn-master {
+            background: rgba(15, 23, 42, 0.9); border: 1px solid #facc15; color: #facc15; border-radius: 20px; padding: 6px 14px;
+            font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.2s;
+        }
+        .btn-master:hover { background: #facc15; color: #050811; }
+    </style>
+<style id="plab-sim-skin">
+#plabSimBar { position:fixed; top:0; left:0; right:0; height:4px; z-index:2147483000; pointer-events:none; background:linear-gradient(90deg,#7C3AED 0 33.4%,#06B6D4 33.4% 66.7%,#F59E0B 66.7% 100%); box-shadow:0 1px 6px rgba(0,0,0,0.35); }
+#plabSimToast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:2147483000; background:rgba(2,6,23,0.88); color:#F8FAFC; border:1px solid rgba(0,229,255,0.4); font:700 12px/1 Inter,system-ui,sans-serif; padding:9px 16px; border-radius:99px; pointer-events:none; opacity:0; transition:opacity .5s; box-shadow:0 8px 24px rgba(0,0,0,0.4); max-width:86vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#plabSimToast.on { opacity:1; }
+#plabSimFs { position:fixed; right:12px; bottom:12px; z-index:2147483000; width:40px; height:40px; border-radius:50%; border:1px solid rgba(0,229,255,0.45); background:rgba(2,6,23,0.85); color:#00E5FF; font-size:16px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimFs:hover { transform:scale(1.1); }
+::-webkit-scrollbar { width:9px; height:9px; }
+::-webkit-scrollbar-thumb { background:rgba(0,229,255,0.35); border-radius:99px; }
+:focus-visible { outline:2px solid #00E5FF; outline-offset:2px; }
+</style>
+<script data-cfasync="false" id="plab-sim-skin-2">
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var b = document.createElement('div'); b.id = 'plabSimBar'; document.body.appendChild(b);
+        var tt = String(document.title || 'PhysicsLab Simulation');
+        if (tt.length > 48) tt = tt.slice(0, 46) + '…';
+        var t = document.createElement('div'); t.id = 'plabSimToast'; t.textContent = '⚡ ' + tt + ' · PhysicsLab Simulations'; document.body.appendChild(t);
+        requestAnimationFrame(function () { t.classList.add('on'); });
+        setTimeout(function () { t.classList.remove('on'); }, 3800);
+        var f = document.createElement('button'); f.id = 'plabSimFs'; f.type = 'button'; f.title = 'Fullscreen'; f.innerHTML = '\u26F6';
+        f.addEventListener('click', function () {
+            var el = document.documentElement;
+            if (document.fullscreenElement) { document.exitFullscreen(); return; }
+            if (el.requestFullscreen) el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        });
+        document.body.appendChild(f);
+    });
+})();
+</script>
+<style id="plab-sim-kit">
+#plabSimHome { position:fixed; left:12px; bottom:12px; z-index:2147483000; display:inline-flex; align-items:center; gap:7px; padding:9px 14px; border-radius:99px; border:1px solid rgba(0,229,255,0.45); background:rgba(2,6,23,0.85); color:#00E5FF; font:800 12px/1 Inter,system-ui,sans-serif; text-decoration:none; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimHome:hover { transform:scale(1.06); }
+#plabSimHelp { position:fixed; right:12px; bottom:60px; z-index:2147483000; width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,193,7,0.55); background:rgba(2,6,23,0.85); color:#FFC107; font-size:17px; font-weight:900; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimHelp:hover { transform:scale(1.1); }
+#plabHelpOv { position:fixed; inset:0; z-index:2147483600; display:none; align-items:center; justify-content:center; background:rgba(2,6,23,0.78); backdrop-filter:blur(6px); }
+#plabHelpOv.on { display:flex; }
+.plabHelpCard { width:min(430px, 90vw); background:linear-gradient(160deg,#0F172A,#0B1226); border:1px solid rgba(0,229,255,0.35); border-radius:18px; padding:22px 22px 18px; color:#F8FAFC; font-family:Inter,system-ui,sans-serif; box-shadow:0 30px 80px rgba(0,0,0,0.6); }
+.plabHelpCard h3 { margin:0 0 4px; font-size:1.02rem; }
+.plabHelpCard .ph-tag { font-size:0.6rem; font-weight:800; letter-spacing:1.4px; color:#06B6D4; text-transform:uppercase; }
+.plabHelpCard ul { margin:12px 0 18px; padding-left:2px; list-style:none; }
+.plabHelpCard li { font-size:0.84rem; line-height:1.55; color:#CBD5E1; margin-bottom:9px; padding-left:24px; position:relative; }
+.plabHelpCard li::before { content:'\2192'; position:absolute; left:2px; color:#22D3EE; font-weight:900; }
+.plabHelpCard button { width:100%; border:none; border-radius:11px; padding:12px; background:linear-gradient(135deg,#06B6D4,#7C3AED); color:#fff; font:800 0.88rem Inter,system-ui,sans-serif; cursor:pointer; }
+input[type="range"] { accent-color:#00E5FF; }
+input[type="checkbox"] { accent-color:#00E5FF; }
+select { cursor:pointer; }
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%87%AE%F0%9F%87%B3%3C/text%3E%3C/svg%3E">
+<script data-cfasync="false" id="plab-sim-kit-2">
+(function () {
+    var TITLE = 'Ray Optics Laboratory', HELP = ['Pick an optical element and drag the sliders to move objects and change focal lengths.','Follow every traced ray — parallels, focal, and centre rays never lie.','Switch between mirror and lens types to see the sign conventions come alive.'];
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var home = document.createElement('a');
+        home.id = 'plabSimHome'; home.href = '../index.html#student-home';
+        home.innerHTML = '\u2190 PhysicsLab';
+        document.body.appendChild(home);
+        var hb = document.createElement('button');
+        hb.id = 'plabSimHelp'; hb.type = 'button'; hb.title = 'How to use this lab'; hb.textContent = '?';
+        document.body.appendChild(hb);
+        var ov = document.createElement('div'); ov.id = 'plabHelpOv';
+        var lis = '';
+        for (var i = 0; i < HELP.length; i++) lis += '\u003Cli\u003E' + HELP[i] + '\u003C/li\u003E';
+        ov.innerHTML = '\u003Cdiv class="plabHelpCard"\u003E\u003Cdiv class="ph-tag"\u003EPhysicsLab Simulation\u003C/div\u003E\u003Ch3\u003E' + TITLE + '\u003C/h3\u003E\u003Cul\u003E' + lis + '\u003C/ul\u003E\u003Cbutton id="plabHelpOk" type="button"\u003EGot it \u2014 let me experiment\u003C/button\u003E\u003C/div\u003E';
+        document.body.appendChild(ov);
+        var key = 'plab-help-seen';
+        var seen = true;
+        try { seen = localStorage.getItem(key) === '1'; } catch (e) { seen = true; }
+        function show() { ov.classList.add('on'); setTimeout(function () { ov.classList.remove('on'); }, 15000); }
+        function hide() { ov.classList.remove('on'); try { localStorage.setItem(key, '1'); } catch (e2) {} }
+        if (!seen) setTimeout(show, 900);
+        ov.addEventListener('click', function (e) { if (e.target === ov) hide(); });
+        hb.addEventListener('click', show);
+        ov.addEventListener('click', function (e) { if (e.target === ov) hide(); });
+        document.getElementById('plabHelpOk').addEventListener('click', hide);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    });
+})();
+</script>
+<style id="plab-sim-kit-mq">
+@media (max-width:760px) {
+    #plabSimHome { padding:8px 11px; font-size:11px; opacity:0.55; }
+    #plabSimHelp, #plabSimFs { width:34px; height:34px; font-size:14px; opacity:0.55; }
+    #plabSimHome:hover, #plabSimHelp:hover, #plabSimFs:hover,
+    #plabSimHome:active, #plabSimHelp:active, #plabSimFs:active { opacity:1; transform:none; }
+}
+</style>
+<style id="plab-sim-kit2">
+#plabSimHome { left:auto !important; right:12px !important; bottom:108px !important; opacity:0.5; }
+#plabSimHelp { opacity:0.5; }
+#plabSimFs { opacity:0.5; }
+#plabSimHome.plab-dim, #plabSimHelp.plab-dim, #plabSimFs.plab-dim { opacity:0.22; }
+#plabSimHome:hover, #plabSimHelp:hover, #plabSimFs:hover,
+#plabSimHome:active, #plabSimHelp:active, #plabSimFs:active { opacity:1 !important; }
+@media (max-width:760px) { #plabSimHome { bottom:98px !important; } }
+</style>
+<script data-cfasync="false" id="plab-sim-kit2-2">
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var els = [document.getElementById('plabSimHome'), document.getElementById('plabSimHelp'), document.getElementById('plabSimFs')].filter(Boolean);
+        if (!els.length) return;
+        var t = null;
+        function dim() { els.forEach(function (e) { e.classList.add('plab-dim'); }); }
+        function wake() {
+            els.forEach(function (e) { e.classList.remove('plab-dim'); });
+            if (t) clearTimeout(t);
+            t = setTimeout(dim, 6000);
+        }
+        wake();
+        ['mousemove', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) { window.addEventListener(ev, wake, { passive: true }); });
+    });
+})();
+</script>
+<style id="plab-sim-theme">/* v9.26 unified theme: matches main page (tricolour + Inter) */
+html { scrollbar-color: #334155 #0B1226; scrollbar-width: thin; }
+body { font-family: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif !important; }
+h1, h2, h3 { font-family: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif !important; letter-spacing: 0.4px; }
+body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 2147483647; background: linear-gradient(90deg, #7C3AED 0 33%, #06B6D4 33% 66%, #F59E0B 66% 100%); pointer-events: none; }
+input[type="range"] { accent-color: #06B6D4; }
+input[type="checkbox"] { accent-color: #7C3AED; }
+::selection { background: rgba(255, 153, 51, 0.35); }
+#plabSimHome, #plabSimHelp { border-color: rgba(255, 153, 51, 0.45) !important; color: #67E8F9 !important; }
+</style>
+<style id="plab-canvas-beauty">/* v9.30 canvas + control glow */
+canvas { border-radius: 10px; box-shadow: 0 16px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(148,163,184,0.10); }
+input[type="range"]::-webkit-slider-thumb { box-shadow: 0 0 10px rgba(6,182,212,0.55); }
+input[type="range"]::-moz-range-thumb { box-shadow: 0 0 10px rgba(6,182,212,0.55); }
+</style>
+<style id="plab-labprem">
+    .plabTopBar { width:min(1020px,96vw); margin:10px auto 0; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .plabHome { font:700 0.72rem Inter,system-ui,sans-serif; color:#0B1226; background:linear-gradient(135deg,#06B6D4,#F8FAFC,#7C3AED); padding:6px 14px; border-radius:999px; text-decoration:none; box-shadow:0 2px 10px rgba(6,182,212,0.25); }
+    .plabHome:hover { filter:brightness(1.08); }
+    .plabChapter { font:600 0.68rem 'Space Mono',monospace; color:#7DD3FC; border:1px solid rgba(56,189,248,0.4); background:rgba(34,211,238,0.08); padding:5px 12px; border-radius:999px; letter-spacing:1px; text-align:right; }
+    .plabFormulas { width:min(1020px,96vw); margin:16px auto 0; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+    .plabFormulas .pf-t { color:#7DD3FC; letter-spacing:2.5px; font:700 0.62rem Inter,system-ui,sans-serif; width:100%; text-align:center; margin-bottom:2px; }
+    .plabFormulas .pf-chip { font:600 0.72rem 'Space Mono',monospace; color:#67E8F9; background:rgba(15,23,42,0.78); border:1px solid rgba(6,182,212,0.35); border-radius:999px; padding:6px 13px; }
+    .plabFoot { width:min(1020px,96vw); margin:20px auto 24px; border-top:3px solid; border-image:linear-gradient(90deg,#7C3AED,#06B6D4,#F59E0B) 1; padding-top:12px; text-align:center; font:600 0.75rem/1.8 Inter,system-ui,sans-serif; color:#94A3B8; }
+    .plabFoot a { color:#4ADE80; text-decoration:none; font-weight:700; }
+    .plabFoot b { color:#E2E8F0; }
+    @media (max-width:760px) { .plabChapter { font-size:0.58rem; padding:4px 9px; } .plabFormulas .pf-chip { font-size:0.64rem; padding:5px 10px; } }
+</style>
+<style id="plab-mobile">
+/* v9.60 - mobile comfort + smoothness: no sideways scroll, no iOS zoom, scrollable tables,
+   canvases scale to the screen, lighter shadows on phones */
+html, body { max-width: 100%; overflow-x: hidden; }
+canvas { max-width: 100%; height: auto; }
+img, svg { max-width: 100%; height: auto; }
+@media (max-width: 760px) {
+    input[type="text"], input[type="number"], input[type="range"], select, textarea, button { font-size: 16px; max-width: 100%; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.3rem; }
+    table { display: block; max-width: 100%; overflow-x: auto; }
+    pre { max-width: 100%; overflow-x: auto; }
+    .plabFormulas { flex-wrap: wrap; gap: 6px; }
+    .plabFormulas .pf-chip { font-size: 0.64rem; padding: 5px 10px; }
+    .plabHelpCard { width: min(92vw, 340px); max-height: 78vh; overflow-y: auto; }
+    .card, .panel { box-shadow: 0 6px 16px rgba(2, 6, 23, 0.12) !important; }
+    * { scrollbar-width: thin; }
+}
+</style>
+<link rel="stylesheet" href="../plab-redesign.css?v=304">
+<link rel="stylesheet" href="../simulation-lab.css?v=304">
+<link rel="stylesheet" href="lab-clean.css?v=414">
+<link rel="stylesheet" href="../assets/ray-optics-clean.css?v=470">
+</head>
+<body>
+<div class="plabTopBar"><a class="plabHome" href="../index.html#student-home">⌂ All Labs</a><span class="plabChapter">XII · RAY OPTICS</span></div>
+
+    <div class="app-container">
+        <aside class="optics-side optics-left" aria-label="Optical controls and formulas">
+        <!-- 1. OPTICAL SYSTEM SELECTOR -->
+        <div class="hud-card" id="hudSelect">
+            <div class="hud-header">
+                <span>▤ Optical System Selection</span>
+                <div class="icons"><button class="btn-collapse" type="button" aria-label="Collapse panel">−</button></div>
+            </div>
+            <div class="hud-body">
+                <select id="sysSelect">
+                    <option value="prism">1. Advanced Prism (VIBGYOR Dispersion)</option>
+                    <option value="slab">2. Rectangular Glass Slab (Lateral Shift)</option>
+                    <option value="interface">3. Two Media Interface (Refraction & TIR)</option>
+                    <option value="mirror">4. Plane Mirror (Rotation & Image)</option>
+                    <option value="twoMirrors" selected>5. Two Inclined Mirrors (Kaleidoscope)</option>
+                    <option value="multiSlab">6. Compound Slab (Multiple Media)</option>
+                    <option value="fiber">7. Optical Fiber (Curved S-Bend TIR)</option>
+                </select>
+
+                <!-- PRISM CONTROLS -->
+                <div id="controlsPrism" style="display: none; flex-direction: column; gap: 6px;">
+                    <div class="source-btns">
+                        <button class="btn-source active" id="btnPrismMono">◉ MONO</button>
+                        <button class="btn-source" id="btnPrismWhite">🌈 VIBGYOR</button>
+                    </div>
+                    <div class="param-row"><span>Incidence (i):</span><span class="val" id="prismIDisp">48°</span></div>
+                    <input type="range" id="sliderPrismI" min="5" max="85" step="1" value="48">
+                    <div style="display: flex; gap: 6px;">
+                        <button class="btn-action" id="btnSnapMinDev">Symmetric Min Dev</button>
+                        <button class="btn-action" id="btnSnapGrazingPrism">Grazing Limit</button>
+                    </div>
+                    <div class="param-row" id="prismColorRow"><span>Wavelength:</span><span class="val" id="prismColorDisp" style="color: #00ff66;">Green</span></div>
+                    <input type="range" id="sliderPrismColor" min="0" max="6" step="1" value="3">
+                    <div class="param-row"><span>Prism Angle (A):</span><span class="val" id="prismADisp">60°</span></div>
+                    <input type="range" id="sliderPrismA" min="30" max="75" step="1" value="60">
+                    <div class="param-row"><span>Refractive Index:</span><span class="val" id="prismNDisp">1.52</span></div>
+                    <input type="range" id="sliderPrismN" min="1.20" max="1.80" step="0.01" value="1.52">
+                </div>
+
+                <!-- SLAB CONTROLS -->
+                <div id="controlsSlab" style="display: none; flex-direction: column; gap: 6px;">
+                    <div class="source-btns">
+                        <button class="btn-source active" id="btnSlabMono">◉ MONO</button>
+                        <button class="btn-source" id="btnSlabWhite">🌈 WHITE LIGHT</button>
+                    </div>
+                    <div class="param-row"><span>Slab Thickness (t):</span><span class="val" id="slabTDisp">30.0 cm</span></div>
+                    <input type="range" id="sliderSlabT" min="15" max="50" step="1" value="30">
+                    <div class="param-row"><span>Refractive Index (n):</span><span class="val" id="slabNDisp">1.50</span></div>
+                    <input type="range" id="sliderSlabN" min="1.10" max="2.00" step="0.02" value="1.50">
+                    <div class="param-row"><span>Incidence Angle (i):</span><span class="val" id="slabIDisp">45.0°</span></div>
+                    <input type="range" id="sliderSlabI" min="5" max="80" step="0.1" value="45">
+                </div>
+
+                <!-- INTERFACE CONTROLS -->
+                <div id="controlsInterface" style="display: none; flex-direction: column; gap: 6px;">
+                    <div class="param-row"><span>Medium 1 (n₁):</span><span class="val" id="n1Disp">1.50</span></div>
+                    <input type="range" id="sliderN1" min="1.00" max="2.00" step="0.05" value="1.50">
+                    <div class="param-row"><span>Medium 2 (n₂):</span><span class="val" id="n2Disp">1.00</span></div>
+                    <input type="range" id="sliderN2" min="1.00" max="2.00" step="0.05" value="1.00">
+                    <div class="param-row"><span>Incidence (i):</span><span class="val" id="intIDisp">35.0°</span></div>
+                    <input type="range" id="sliderIntI" min="5" max="85" step="0.1" value="35">
+                    <div style="display: flex; gap: 4px; margin-top:4px;">
+                        <button class="btn-action" id="btnSnapCrit">i = θ_c</button>
+                        <button class="btn-action" id="btnSnapBrewster">i = θ_B</button>
+                        <button class="btn-action" id="btnSnapTIR">TIR Case</button>
+                    </div>
+                </div>
+
+                <!-- MIRROR CONTROLS -->
+                <div id="controlsMirror" style="display: none; flex-direction: column; gap: 6px;">
+                    <div class="param-row"><span>Object Dist (u):</span><span class="val" id="mirUDisp">-40.0 cm</span></div>
+                    <input type="range" id="sliderMirU" min="-80" max="-15" step="1" value="-40">
+                    <div class="param-row"><span>Object Height:</span><span class="val" id="mirHDisp">20.0 cm</span></div>
+                    <input type="range" id="sliderMirH" min="10" max="35" step="1" value="20">
+                    <div class="param-row"><span>Mirror Rot (θ):</span><span class="val" id="mirRotDisp">0°</span></div>
+                    <input type="range" id="sliderMirRot" min="-30" max="30" step="1" value="0">
+                </div>
+
+                <!-- TWO INCLINED MIRRORS CONTROLS -->
+                <div id="controlsTwoMirrors" style="display: flex; flex-direction: column; gap: 6px;">
+                    <div class="param-row"><span>Angle Between Mirrors (θ):</span><span class="val" id="twoMirThetaDisp">60°</span></div>
+                    <input type="range" id="sliderTwoMirTheta" min="15" max="180" step="1" value="60">
+                    <div class="param-row"><span>Object Placement:</span><span class="val" id="twoMirSymDisp">Symmetric</span></div>
+                    <input type="range" id="sliderTwoMirPos" min="10" max="90" step="1" value="50">
+                    <span style="font-size: 11px; color: #00ff66; text-align: center;">⚡ True raytracing traces beams back to exact images!</span>
+                </div>
+
+                <!-- MULTI SLAB CONTROLS -->
+                <div id="controlsMultiSlab" style="display: none; flex-direction: column; gap: 6px;">
+                    <div class="source-btns">
+                        <button class="btn-source active" id="btnMultiMono">◉ MONO</button>
+                        <button class="btn-source" id="btnMultiWhite">🌈 WHITE LIGHT</button>
+                    </div>
+                    <div class="param-row"><span>Incidence from Air (i):</span><span class="val" id="multiIDisp">45.0°</span></div>
+                    <input type="range" id="sliderMultiI" min="5" max="80" step="0.1" value="45">
+                    <div class="param-row"><span>Layer 1 Index (n₁):</span><span class="val" id="multiN1Disp">1.33</span></div>
+                    <input type="range" id="sliderMultiN1" min="1.10" max="2.00" step="0.01" value="1.33">
+                    <div class="param-row"><span>Layer 2 Index (n₂):</span><span class="val" id="multiN2Disp">1.50</span></div>
+                    <input type="range" id="sliderMultiN2" min="1.10" max="2.00" step="0.01" value="1.50">
+                    <div class="param-row"><span>Layer 3 Index (n₃):</span><span class="val" id="multiN3Disp">1.65</span></div>
+                    <input type="range" id="sliderMultiN3" min="1.10" max="2.00" step="0.01" value="1.65">
+                </div>
+
+                <!-- FIBER CONTROLS -->
+                <div id="controlsFiber" style="display: none; flex-direction: column; gap: 6px;">
+                    <div class="param-row"><span>Launch Angle (i):</span><span class="val" id="fiberIDisp">20.0°</span></div>
+                    <input type="range" id="sliderFiberI" min="-45" max="45" step="0.1" value="0">
+                    <div class="param-row"><span>Core Index (n_core):</span><span class="val" id="fiberN1Disp">1.50</span></div>
+                    <input type="range" id="sliderFiberNCore" min="1.30" max="2.00" step="0.02" value="1.50">
+                    <div class="param-row"><span>Cladding Index (n_clad):</span><span class="val" id="fiberN2Disp">1.35</span></div>
+                    <input type="range" id="sliderFiberNClad" min="1.00" max="1.98" step="0.02" value="1.35">
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. LIVE FORMULAS -->
+        <div class="hud-card" id="hudFormulas">
+            <div class="hud-header">
+                <span>🎓 Live Analytical Formula Board</span>
+                <div class="icons"><button class="btn-collapse" type="button" aria-label="Collapse panel">−</button></div>
+            </div>
+            <div class="hud-body formula-box">
+                <div id="formPrismBlock" style="display: none; flex-direction: column; gap: 5px;">
+                    <div class="formula-row"><span>1. Angle Sum:</span><span class="math">r₁ + r₂ = <span id="fRSum">--</span> = A</span></div>
+                    <div class="formula-row"><span>2. Net Deviation:</span><span class="math">δ = i + e - A = <span id="fDev">--</span></span></div>
+                    <div class="formula-row"><span>3. Prism Formula:</span><span class="math">n = sin((A+δₘ)/2)/sin(A/2)</span></div>
+                </div>
+                <div id="formOtherBlock" style="display: flex; flex-direction: column; gap: 5px;">
+                    <div class="formula-row"><span>1. Governing Law:</span><span class="math" id="formLaw">...</span></div>
+                    <div class="formula-row"><span>2. Primary Eq:</span><span class="math" id="formEq1">...</span></div>
+                    <div class="formula-row"><span>3. Core Output:</span><span class="math" id="formEq2">...</span></div>
+                    <div class="formula-row" style="border-top: 1px solid rgba(0,240,255,0.2); padding-top: 3px;">
+                        <span>4. End State:</span><span class="math" id="formEq3">...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        </aside>
+
+        <aside class="optics-side optics-right" aria-label="Optical telemetry and display controls">
+        <!-- 3. OPTICAL TELEMETRY -->
+        <div class="hud-card" id="hudTelemetry">
+            <div class="hud-header">
+                <span>√ System Telemetry</span>
+                <div class="icons"><button class="btn-collapse" type="button" aria-label="Collapse panel">−</button></div>
+            </div>
+            <div class="hud-body">
+                <div id="telPrismBlock" style="display: none; flex-direction: column; gap: 4px;">
+                    <div class="param-row"><span>Critical Angle (θ_c):</span><span class="val" id="prismCritDisp" style="color: #facc15;">--</span></div>
+                    <div class="param-row"><span>Min Deviation (δ_min):</span><span class="val" id="prismMinDevDisp" style="color: #00ff66;">--</span></div>
+                    <hr style="border: none; border-top: 1px solid rgba(0,240,255,0.2); margin: 2px 0;">
+                    <div class="param-row"><span>Incidence Angle (i):</span><span class="val" id="telPrismI">--</span></div>
+                    <div class="param-row"><span>1st Refraction (r₁):</span><span class="val" id="telPrismR1">--</span></div>
+                    <div class="param-row"><span>2nd Incidence (r₂):</span><span class="val" id="telPrismR2">--</span></div>
+                    <div class="param-row"><span>Emergence Angle (e):</span><span class="val" id="telPrismE">--</span></div>
+                    <div class="param-row" style="margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(0,240,255,0.2);">
+                        <span style="color: #facc15;">Net Deviation (δ):</span><span class="val" id="telPrismDev" style="color: #facc15; font-size: 15px;">--</span>
+                    </div>
+                    <div class="tir-badge" id="prismTirBadge">⚠ TOTAL INTERNAL REFLECTION (r₂ > θ_c)</div>
+                </div>
+
+                <div id="telOtherBlock" style="display: flex; flex-direction: column; gap: 4px;">
+                    <div class="param-row"><span>Angle of Incidence (i):</span><span class="val" id="telI">45.0°</span></div>
+                    <div class="param-row"><span>Refraction / Action (r):</span><span class="val" id="telR">28.1°</span></div>
+                    <div class="param-row"><span>Emergent State:</span><span class="val" id="telE">45.0°</span></div>
+                    <div class="param-row"><span>Auxiliary Metric:</span><span class="val" id="telBrewster" style="color: #00ff66;">33.7°</span></div>
+                    <div class="param-row" id="rowNeetHighYield">
+                        <span id="telNeetLabel" style="color: #38bdf8;">Time Delay (Δt):</span><span class="val" id="telNeetVal" style="color: #38bdf8;">+341 ps</span>
+                    </div>
+                    <div class="param-row" style="margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(0,240,255,0.2);">
+                        <span style="color: #facc15;" id="telShiftLabel">Primary Output:</span><span class="val" id="telShiftVal" style="color: #facc15; font-size: 15px;">--</span>
+                    </div>
+                    <div class="tir-badge" id="otherTirBadge">⚠ EVENT NOTIFICATION</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. VISUALIZATION TOGGLES -->
+        <div class="hud-card" id="hudRays">
+            <div class="hud-header">
+                <span>⚙ Display Toggles</span>
+                <div class="icons"><button class="btn-collapse" type="button" aria-label="Collapse panel">−</button></div>
+            </div>
+            <div class="hud-body">
+                <div class="checkbox-row"><label style="color: #00ff66;"><input type="checkbox" id="chkRayArrows" checked> Show Bouncing Physical Rays / Directional Arrows</label></div>
+                <div class="checkbox-row"><label style="color: #00f0ff;"><input type="checkbox" id="chkAngles" checked> Show Angular Arcs (i, r, e)</label></div>
+                <div class="checkbox-row"><label style="color: #facc15;"><input type="checkbox" id="chkShiftBar" checked> Show Geometric Image Lineage Chords</label></div>
+                <div class="checkbox-row"><label style="color: #38bdf8;"><input type="checkbox" id="chkSecondary" checked> Show Extended Virtual Mirror Spaces</label></div>
+                <div class="checkbox-row"><label><input type="checkbox" id="chkProtractor"> Show Normal Protractor Grid</label></div>
+                <div class="checkbox-row"><label><input type="checkbox" id="chkGrid" checked> Show Optical Coordinate Grid</label></div>
+            </div>
+        </div>
+
+        <!-- 5. GRAPH HUD (PRISM ONLY) -->
+        <div class="hud-card" id="hudGraph">
+            <div class="hud-header">
+                <span>📈 Deviation Curve (δ vs. i)</span>
+                <div class="icons"><button class="btn-collapse" type="button" aria-label="Collapse panel">−</button></div>
+            </div>
+            <div class="hud-body"><canvas id="graphCanvas" width="280" height="120" style="background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(0,240,255,0.3); border-radius: 6px;"></canvas></div>
+        </div>
+        </aside>
+
+        <button class="optics-rail-toggle left" id="toggleOpticsLeft" type="button" aria-label="Hide controls" aria-pressed="false">◀</button>
+        <button class="optics-rail-toggle right" id="toggleOpticsRight" type="button" aria-label="Hide analysis" aria-pressed="false">▶</button>
+
+        <!-- BOTTOM PLAYBACK BAR -->
+        <div class="playback-bar">
+            <button class="btn-master" id="btnToggleAllHuds" title="Show/Hide All Panels">▤ Toggle All Panels</button>
+            <button class="btn-play" id="btnPlayPause" title="Animate Light Photon Pulses">▶</button>
+            <button class="btn-step" id="btnResetAll" title="Reset Simulation">⟲</button>
+            <button class="btn-audio" id="btnAudioToggle" title="Toggle Optical Hum">🔊 Optical Synth</button>
+        </div>
+
+        <canvas id="simCanvas"></canvas>
+    </div>
+
+    
+<div class="plabFormulas"><span class="pf-t">KEY FORMULAS</span>
+        <span class="pf-chip">1/v − 1/u = 1/f (lens)</span>
+        <span class="pf-chip">1/v + 1/u = 1/f (mirror)</span>
+        <span class="pf-chip">m = v/u</span>
+        <span class="pf-chip">P = 1/f (D)</span>
+    </div>
+
+
+<script data-cfasync="false" id="ray-optics-layout-controls">
+(function(){
+    var app=document.querySelector('.app-container'),left=document.getElementById('toggleOpticsLeft'),right=document.getElementById('toggleOpticsRight');
+    if(!app||!left||!right)return;
+    function apply(){
+        var l=app.classList.contains('left-collapsed'),r=app.classList.contains('right-collapsed');
+        left.textContent=l?'▶':'◀';right.textContent=r?'◀':'▶';
+        left.setAttribute('aria-pressed',l?'true':'false');right.setAttribute('aria-pressed',r?'true':'false');
+        left.setAttribute('aria-label',l?'Show controls':'Hide controls');right.setAttribute('aria-label',r?'Show analysis':'Hide analysis');
+        try{localStorage.setItem('plab-ray-optics-layout',JSON.stringify({left:l,right:r}))}catch(e){}
+        setTimeout(function(){window.dispatchEvent(new Event('resize'))},260);
+    }
+    try{var saved=JSON.parse(localStorage.getItem('plab-ray-optics-layout')||'{}');if(saved.left)app.classList.add('left-collapsed');if(saved.right)app.classList.add('right-collapsed')}catch(e){}
+    left.addEventListener('click',function(){app.classList.toggle('left-collapsed');apply()});
+    right.addEventListener('click',function(){app.classList.toggle('right-collapsed');apply()});
+    apply();
+})();
+</script>
+<script data-cfasync="false">
+        const canvas = document.getElementById("simCanvas");
+        const ctx = canvas.getContext("2d");
+        const graphCanvas = document.getElementById("graphCanvas");
+        const graphCtx = graphCanvas.getContext("2d");
+
+        // --- HUD Dragging Architecture ---
+        function makeHudDraggable(hudId) {
+            const hud = document.getElementById(hudId);
+            const header = hud.querySelector(".hud-header");
+            const btnCollapse = header.querySelector(".btn-collapse");
+            let isDragging = false, offsetX = 0, offsetY = 0;
+
+            header.addEventListener("mousedown", (e) => {
+                if (hud.closest('.optics-side')) return;
+                if (e.target === btnCollapse || e.target.tagName === "INPUT" || e.target.tagName === "BUTTON" || e.target.tagName === "SELECT") return;
+                isDragging = true;
+                const rect = hud.getBoundingClientRect();
+                hud.style.bottom = "auto"; hud.style.right = "auto";
+                hud.style.top = `${rect.top}px`; hud.style.left = `${rect.left}px`;
+                offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top;
+            });
+            window.addEventListener("mousemove", (e) => {
+                if (isDragging) {
+                    let newLeft = Math.max(10, Math.min(window.innerWidth - hud.offsetWidth - 10, e.clientX - offsetX));
+                    let newTop = Math.max(10, Math.min(window.innerHeight - hud.offsetHeight - 10, e.clientY - offsetY));
+                    hud.style.left = `${newLeft}px`; hud.style.top = `${newTop}px`;
+                }
+            });
+            window.addEventListener("mouseup", () => { isDragging = false; });
+            if (btnCollapse) {
+                btnCollapse.addEventListener("click", () => {
+                    const body = hud.querySelector(".hud-body");
+                    if (body) {
+                        const isHidden = body.classList.contains("collapsed");
+                        if(isHidden) body.classList.remove("collapsed"); else body.classList.add("collapsed");
+                        btnCollapse.textContent = isHidden ? '−' : '＋';
+                    }
+                });
+            }
+        }
+        ["hudSelect", "hudFormulas", "hudTelemetry", "hudRays", "hudGraph"].forEach(makeHudDraggable);
+
+        let allExpanded = true;
+        document.getElementById("btnToggleAllHuds").addEventListener("click", () => {
+            allExpanded = !allExpanded;
+            ["hudSelect", "hudFormulas", "hudTelemetry", "hudRays", "hudGraph"].forEach(id => {
+                const hud = document.getElementById(id), body = hud.querySelector(".hud-body"), icon = hud.querySelector(".btn-collapse");
+                if (allExpanded) { body.classList.remove("collapsed"); icon.textContent = '−'; }
+                else { body.classList.add("collapsed"); icon.textContent = '＋'; }
+            });
+        });
+
+        // --- Audio Engine ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let isAudioActive = false, humOsc = null, humGain = null;
+        function toggleAudio() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (!isAudioActive) {
+                humOsc = audioCtx.createOscillator(); humGain = audioCtx.createGain();
+                humOsc.type = 'triangle'; humOsc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                humGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                humOsc.connect(humGain); humGain.connect(audioCtx.destination); humOsc.start();
+                isAudioActive = true; document.getElementById("btnAudioToggle").classList.add("active");
+            } else {
+                if (humOsc) { humOsc.stop(); humOsc.disconnect(); }
+                isAudioActive = false; document.getElementById("btnAudioToggle").classList.remove("active");
+            }
+        }
+        document.getElementById("btnAudioToggle").addEventListener("click", toggleAudio);
+        function updateAudioPitch(val, isTIR = false, isGrazing = false) {
+            if (!isAudioActive || !humOsc || !humGain) return;
+            const now = audioCtx.currentTime;
+            if (isGrazing) { humOsc.frequency.setTargetAtTime(520, now, 0.05); humGain.gain.setTargetAtTime(0.07, now, 0.05); }
+            else if (isTIR) { humOsc.frequency.setTargetAtTime(160, now, 0.05); humGain.gain.setTargetAtTime(0.08, now, 0.05); }
+            else { const targetFreq = Math.min(800, Math.max(180, 280 + val * 5)); humOsc.frequency.setTargetAtTime(targetFreq, now, 0.05); humGain.gain.setTargetAtTime(0.04, now, 0.05); }
+        }
+
+        // --- DOM Elements ---
+        const sysSelect = document.getElementById("sysSelect");
+        
+        let prismMode = "mono"; let slabMode = "mono"; let multiMode = "mono";
+
+        const setMode = (system, mode, btnMono, btnWhite, rowHide) => {
+            if(system === 'prism') prismMode = mode;
+            if(system === 'slab') slabMode = mode;
+            if(system === 'multi') multiMode = mode;
+            
+            if(mode === 'mono') {
+                document.getElementById(btnMono).classList.add("active"); document.getElementById(btnWhite).classList.remove("active");
+                if(rowHide) document.getElementById(rowHide).style.display = "flex";
+            } else {
+                document.getElementById(btnWhite).classList.add("active"); document.getElementById(btnMono).classList.remove("active");
+                if(rowHide) document.getElementById(rowHide).style.display = "none";
+            }
+            updatePhysics();
+        };
+
+        document.getElementById("btnPrismMono").addEventListener("click", () => setMode('prism', 'mono', 'btnPrismMono', 'btnPrismWhite', 'prismColorRow'));
+        document.getElementById("btnPrismWhite").addEventListener("click", () => setMode('prism', 'white', 'btnPrismMono', 'btnPrismWhite', 'prismColorRow'));
+        document.getElementById("btnSlabMono").addEventListener("click", () => setMode('slab', 'mono', 'btnSlabMono', 'btnSlabWhite', null));
+        document.getElementById("btnSlabWhite").addEventListener("click", () => setMode('slab', 'white', 'btnSlabMono', 'btnSlabWhite', null));
+        document.getElementById("btnMultiMono").addEventListener("click", () => setMode('multi', 'mono', 'btnMultiMono', 'btnMultiWhite', null));
+        document.getElementById("btnMultiWhite").addEventListener("click", () => setMode('multi', 'white', 'btnMultiMono', 'btnMultiWhite', null));
+
+        const formLaw = document.getElementById("formLaw"), formEq1 = document.getElementById("formEq1"), formEq2 = document.getElementById("formEq2"), formEq3 = document.getElementById("formEq3");
+        const telI = document.getElementById("telI"), telR = document.getElementById("telR"), telE = document.getElementById("telE"), telShiftLabel = document.getElementById("telShiftLabel"), telShiftVal = document.getElementById("telShiftVal"), telBrewster = document.getElementById("telBrewster"), telNeetLabel = document.getElementById("telNeetLabel"), telNeetVal = document.getElementById("telNeetVal");
+        const otherTirBadge = document.getElementById("otherTirBadge");
+
+        const chkRayArrows = document.getElementById("chkRayArrows"), chkAngles = document.getElementById("chkAngles"), chkShiftBar = document.getElementById("chkShiftBar"), chkSecondary = document.getElementById("chkSecondary"), chkProtractor = document.getElementById("chkProtractor"), chkGrid = document.getElementById("chkGrid");
+
+        // --- Global States ---
+        let isAnimatePulse = false, pulseTime = 0, isDraggingObject = false, isDraggingLaser = false;
+        let objectTipPos = { x: 0, y: 0 }, laserEmitterPos = { x: 0, y: 0 }, laserPivotPos = { x: 0, y: 0 }, laserNormalAngle = 0;
+        let entryPointP1 = { x: 0, y: 0 }, normal1AngleRad = 0;
+        const scale = 3.6; // px per cm
+        let optState = {};
+
+        const vibgyorColors = [
+            { name: "Red", hex: "#ff0055", nOffset: -0.022 }, { name: "Orange", hex: "#f97316", nOffset: -0.015 },
+            { name: "Yellow", hex: "#facc15", nOffset: -0.008 }, { name: "Green", hex: "#00ff66", nOffset: 0.000 },
+            { name: "Blue", hex: "#3b82f6", nOffset: 0.010 }, { name: "Indigo", hex: "#6366f1", nOffset: 0.020 },
+            { name: "Violet", hex: "#a855f7", nOffset: 0.030 }
+        ];
+
+        // --- Listeners ---
+        const allSliders = [
+            sysSelect, document.getElementById("sliderPrismI"), document.getElementById("sliderPrismA"), document.getElementById("sliderPrismN"), document.getElementById("sliderPrismColor"),
+            document.getElementById("sliderSlabT"), document.getElementById("sliderSlabN"), document.getElementById("sliderSlabI"),
+            document.getElementById("sliderN1"), document.getElementById("sliderN2"), document.getElementById("sliderIntI"),
+            document.getElementById("sliderMirU"), document.getElementById("sliderMirH"), document.getElementById("sliderMirRot"),
+            document.getElementById("sliderTwoMirTheta"), document.getElementById("sliderTwoMirPos"), document.getElementById("sliderMultiI"), document.getElementById("sliderMultiN1"), document.getElementById("sliderMultiN2"), document.getElementById("sliderMultiN3"), document.getElementById("sliderFiberI"), document.getElementById("sliderFiberNCore"), document.getElementById("sliderFiberNClad"),
+            chkRayArrows, chkAngles, chkShiftBar, chkSecondary, chkGrid, chkProtractor
+        ];
+        allSliders.forEach(el => el.addEventListener("input", updatePhysics));
+
+        document.getElementById("btnSnapMinDev").addEventListener("click", () => {
+            const A = parseFloat(document.getElementById("sliderPrismA").value), n_base = parseFloat(document.getElementById("sliderPrismN").value), cObj = vibgyorColors[parseInt(document.getElementById("sliderPrismColor").value)];
+            const n_eff = (prismMode === "mono") ? (n_base + cObj.nOffset) : n_base;
+            const sin_i = n_eff * Math.sin((A * Math.PI / 180) / 2);
+            if (sin_i <= 1.0) { document.getElementById("sliderPrismI").value = Math.round(Math.asin(sin_i) * (180 / Math.PI)); updatePhysics(); }
+        });
+        document.getElementById("btnSnapGrazingPrism").addEventListener("click", () => {
+            const A = parseFloat(document.getElementById("sliderPrismA").value), n_base = parseFloat(document.getElementById("sliderPrismN").value), cObj = vibgyorColors[parseInt(document.getElementById("sliderPrismColor").value)];
+            const n_eff = (prismMode === "mono") ? (n_base + cObj.nOffset) : n_base;
+            const crit_rad = Math.asin(1.0 / n_eff), r1_target = (A * Math.PI / 180) - crit_rad, sin_i = n_eff * Math.sin(r1_target);
+            if (sin_i >= -1.0 && sin_i <= 1.0) { document.getElementById("sliderPrismI").value = Math.max(5, Math.min(85, Math.round(Math.asin(sin_i) * (180 / Math.PI)))); updatePhysics(); }
+        });
+        document.getElementById("btnSnapCrit").addEventListener("click", () => {
+            const n1 = parseFloat(document.getElementById("sliderN1").value), n2 = parseFloat(document.getElementById("sliderN2").value);
+            if (n1 > n2) { document.getElementById("sliderIntI").value = (Math.asin(n2 / n1) * (180 / Math.PI)).toFixed(1); updatePhysics(); }
+        });
+        document.getElementById("btnSnapBrewster").addEventListener("click", () => {
+            const n1 = parseFloat(document.getElementById("sliderN1").value), n2 = parseFloat(document.getElementById("sliderN2").value);
+            document.getElementById("sliderIntI").value = (Math.atan(n2 / n1) * (180 / Math.PI)).toFixed(1); updatePhysics();
+        });
+        document.getElementById("btnSnapTIR").addEventListener("click", () => {
+            const n1 = parseFloat(document.getElementById("sliderN1").value), n2 = parseFloat(document.getElementById("sliderN2").value);
+            if (n1 > n2) { document.getElementById("sliderIntI").value = Math.min(85, Math.round(Math.asin(n2 / n1) * (180 / Math.PI) + 6)).toFixed(1); updatePhysics(); }
+        });
+
+        document.getElementById("btnPlayPause").addEventListener("click", () => {
+            isAnimatePulse = !isAnimatePulse;
+            document.getElementById("btnPlayPause").innerHTML = isAnimatePulse ? `❚❚` : `▶`;
+        });
+        document.getElementById("btnResetAll").addEventListener("click", () => {
+            sysSelect.value = "twoMirrors"; document.getElementById("sliderTwoMirTheta").value=60; document.getElementById("sliderTwoMirPos").value=50; updatePhysics();
+        });
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(640, Math.round(rect.width));
+            canvas.height = Math.max(520, Math.round(rect.height));
+            drawScene();
+        }
+        window.addEventListener("resize", resizeCanvas);
+
+        // --- Interaction Dragging ---
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect(); let cX_val = e.clientX, cY_val = e.clientY;
+            if (e.touches && e.touches.length > 0) { cX_val = e.touches[0].clientX; cY_val = e.touches[0].clientY; }
+            return { x: cX_val - rect.left, y: cY_val - rect.top };
+        }
+        function handlePointerDown(e) {
+            if (e.target !== canvas) return;
+            const pos = getPointerPos(e), sys = sysSelect.value;
+            if (sys === "mirror" && Math.hypot(pos.x - objectTipPos.x, pos.y - objectTipPos.y) <= 50) {
+                isDraggingObject = true; canvas.style.cursor = "grabbing";
+            } else if (sys === "prism" && Math.hypot(pos.x - laserEmitterPos.x, pos.y - laserEmitterPos.y) <= 55) {
+                isDraggingLaser = true; canvas.style.cursor = "grabbing";
+            } else if (["slab", "interface", "multiSlab"].includes(sys) && Math.hypot(pos.x - laserEmitterPos.x, pos.y - laserEmitterPos.y) <= 55) {
+                isDraggingLaser = true; canvas.style.cursor = "grabbing";
+            } else if (sys === "fiber" && Math.hypot(pos.x - laserEmitterPos.x, pos.y - laserEmitterPos.y) <= 55) {
+                isDraggingLaser = true; canvas.style.cursor = "grabbing";
+            }
+        }
+        function handlePointerMove(e) {
+            const pos = getPointerPos(e), sys = sysSelect.value;
+            const cX = canvas.width * 0.5, cY = canvas.height * 0.55;
+
+            if (isDraggingObject && sys === "mirror") {
+                e.preventDefault();
+                document.getElementById("sliderMirU").value = Math.max(-80, Math.min(-15, Math.round((pos.x - cX) / scale)));
+                document.getElementById("sliderMirH").value = Math.max(10, Math.min(35, Math.round((cY - pos.y) / scale)));
+                updatePhysics();
+            } else if (isDraggingLaser && sys === "prism") {
+                e.preventDefault();
+                const mouseAngle = Math.atan2(pos.y - entryPointP1.y, pos.x - entryPointP1.x);
+                let diffRad = normal1AngleRad - mouseAngle; diffRad = Math.atan2(Math.sin(diffRad), Math.cos(diffRad));
+                document.getElementById("sliderPrismI").value = Math.max(5, Math.min(85, Math.round(diffRad * (180 / Math.PI))));
+                updatePhysics();
+            } else if (isDraggingLaser && ["slab", "interface", "multiSlab"].includes(sys)) {
+                e.preventDefault();
+                const mouseAngle = Math.atan2(pos.y - laserPivotPos.y, pos.x - laserPivotPos.x);
+                let diffRad = laserNormalAngle - mouseAngle; diffRad = Math.atan2(Math.sin(diffRad), Math.cos(diffRad));
+                let newI = Math.max(0, Math.min(80, Math.round(diffRad * (180 / Math.PI) * 10) / 10));
+                
+                if (sys === "interface") {
+                    const n1 = parseFloat(document.getElementById("sliderN1").value), n2 = parseFloat(document.getElementById("sliderN2").value);
+                    if (n1 > n2) { const crit = Math.asin(n2 / n1) * (180 / Math.PI); if (Math.abs(newI - crit) <= 0.6) newI = Math.round(crit * 10) / 10; }
+                    document.getElementById("sliderIntI").value = newI;
+                } else if (sys === "slab") { document.getElementById("sliderSlabI").value = newI; }
+                else if (sys === "multiSlab") { document.getElementById("sliderMultiI").value = newI; }
+                updatePhysics();
+            } else if (isDraggingLaser && sys === "fiber") {
+                e.preventDefault();
+                const mouseAngle = Math.atan2(pos.y - laserPivotPos.y, pos.x - laserPivotPos.x);
+                
+                // FIX: Fiber entrance is explicitly facing left (Math.PI). Calculate difference relative to Math.PI.
+                let diffRad = Math.PI - mouseAngle; 
+                diffRad = Math.atan2(Math.sin(diffRad), Math.cos(diffRad)); // Normalize to -π to +π
+                
+                let newI = Math.max(-45, Math.min(45, Math.round(diffRad * (180 / Math.PI) * 10) / 10));
+                document.getElementById("sliderFiberI").value = newI;
+                updatePhysics();
+            } else {
+                if (sys === "mirror" && Math.hypot(pos.x - objectTipPos.x, pos.y - objectTipPos.y) <= 50) canvas.style.cursor = "grab";
+                else if (Math.hypot(pos.x - laserEmitterPos.x, pos.y - laserEmitterPos.y) <= 55) canvas.style.cursor = "grab";
+                else canvas.style.cursor = "default";
+            }
+        }
+        function handlePointerUp() { isDraggingObject = false; isDraggingLaser = false; canvas.style.cursor = "default"; }
+        canvas.addEventListener("mousedown", handlePointerDown); window.addEventListener("mousemove", handlePointerMove); window.addEventListener("mouseup", handlePointerUp);
+        canvas.addEventListener("touchstart", handlePointerDown, { passive: false }); window.addEventListener("touchmove", handlePointerMove, { passive: false }); window.addEventListener("touchend", handlePointerUp);
+
+        // --- Mathematics: Prism Solver ---
+        function solvePrismRayPath(i_deg, A_deg, n_val) {
+            const i_rad = i_deg * (Math.PI / 180), A_rad = A_deg * (Math.PI / 180), crit_rad = Math.asin(1.0 / n_val);
+            const sin_r1 = Math.sin(i_rad) / n_val, r1_rad = Math.asin(Math.max(-1, Math.min(1, sin_r1))), r2_rad = A_rad - r1_rad;
+            let isTIR = false, e_rad = 0, dev_deg = 0;
+            if (r2_rad > crit_rad + 1e-9 || r2_rad < 0) { isTIR = true; dev_deg = 180; } 
+            else {
+                const sin_e = n_val * Math.sin(r2_rad); e_rad = Math.asin(Math.max(-1, Math.min(1, sin_e))); dev_deg = ((i_rad + e_rad) - A_rad) * (180 / Math.PI);
+            }
+            return { i: i_deg, r1: r1_rad * (180 / Math.PI), r2: r2_rad * (180 / Math.PI), e: e_rad * (180 / Math.PI), dev: dev_deg, isTIR, crit: crit_rad * (180 / Math.PI) };
+        }
+
+        // --- Physics Logic Update ---
+        function updatePhysics() {
+            const sys = sysSelect.value || "twoMirrors";
+            document.getElementById("controlsPrism").style.display = (sys === "prism") ? "flex" : "none";
+            document.getElementById("controlsSlab").style.display = (sys === "slab") ? "flex" : "none";
+            document.getElementById("controlsInterface").style.display = (sys === "interface") ? "flex" : "none";
+            document.getElementById("controlsMirror").style.display = (sys === "mirror") ? "flex" : "none";
+            document.getElementById("controlsTwoMirrors").style.display = (sys === "twoMirrors") ? "flex" : "none";
+            document.getElementById("controlsMultiSlab").style.display = (sys === "multiSlab") ? "flex" : "none";
+            document.getElementById("controlsFiber").style.display = (sys === "fiber") ? "flex" : "none";
+
+            document.getElementById("formPrismBlock").style.display = (sys === "prism") ? "flex" : "none";
+            document.getElementById("formOtherBlock").style.display = (sys !== "prism") ? "flex" : "none";
+            document.getElementById("telPrismBlock").style.display = (sys === "prism") ? "flex" : "none";
+            document.getElementById("telOtherBlock").style.display = (sys !== "prism") ? "flex" : "none";
+            document.getElementById("hudGraph").style.display = (sys === "prism") ? "flex" : "none";
+
+            let i_deg = 0, r_deg = 0, e_deg = 0, shift_val = 0, isTIR = false, isGrazing = false, crit_deg = 0, brewster_deg = 0;
+
+            if (sys === "twoMirrors") {
+                const theta = parseFloat(document.getElementById("sliderTwoMirTheta").value), posPercent = parseFloat(document.getElementById("sliderTwoMirPos").value) / 100;
+                const alpha = theta * posPercent;
+                document.getElementById("twoMirThetaDisp").innerText = `${theta}°`; document.getElementById("twoMirSymDisp").innerText = (posPercent === 0.5) ? "Symmetric" : "Asymmetric";
+                
+                const m = 360 / theta; let numImages = 0;
+                if (m % 2 === 0) { numImages = m - 1; } else if (m % 1 === 0) { numImages = (posPercent === 0.5) ? m - 1 : m; } else { numImages = Math.floor(m); }
+
+                formLaw.innerText = `1. Ratio (m): 360° / θ = ${(360/theta).toFixed(2)}`;
+                formEq1.innerText = `2. Symmetry: ${posPercent === 0.5 ? 'On Angle Bisector' : 'Off Bisector'}`;
+                formEq2.innerText = `3. Rule: ${(m%2===0) ? 'm - 1 (Even)' : ((m%1===0 && posPercent===0.5) ? 'm - 1 (Odd)' : '⌊m⌋ (Asym)')}`;
+                formEq3.innerText = `4. Images Formed (n): ${numImages}`;
+
+                telI.innerText = `N/A`; telR.innerText = `N/A`; telE.innerText = `N/A`;
+                telShiftLabel.innerText = "Total Images Formed:"; telShiftVal.innerText = `${numImages}`;
+                telBrewster.innerText = "N/A"; telNeetLabel.innerText = "Circular Locus:"; telNeetVal.innerText = "True";
+                otherTirBadge.classList.remove("show", "grazing");
+
+                optState = { sys, theta, alpha, numImages, radius: 170 }; updateAudioPitch(numImages * 10);
+            } 
+            else if (sys === "prism") {
+                const i = parseFloat(document.getElementById("sliderPrismI").value), A = parseFloat(document.getElementById("sliderPrismA").value), n_base = parseFloat(document.getElementById("sliderPrismN").value);
+                const colorIdx = parseInt(document.getElementById("sliderPrismColor").value);
+                document.getElementById("prismIDisp").innerText = `${i}°`; document.getElementById("prismADisp").innerText = `${A}°`; document.getElementById("prismNDisp").innerText = n_base.toFixed(2);
+                
+                const cObj = vibgyorColors[colorIdx]; 
+                document.getElementById("prismColorDisp").innerText = cObj.name; document.getElementById("prismColorDisp").style.color = cObj.hex;
+
+                const n_eff = (prismMode === "mono") ? (n_base + cObj.nOffset) : n_base;
+                const res = solvePrismRayPath(i, A, n_eff);
+                const sin_min = n_eff * Math.sin((A * Math.PI / 180) / 2); let minDev_deg = 0;
+                if (sin_min <= 1.0) { minDev_deg = (2 * (Math.asin(sin_min) * (180 / Math.PI))) - A; }
+
+                document.getElementById("prismCritDisp").innerText = `${res.crit.toFixed(2)}°`; document.getElementById("prismMinDevDisp").innerText = `${minDev_deg.toFixed(2)}°`;
+                document.getElementById("telPrismI").innerText = `${res.i.toFixed(2)}°`; document.getElementById("telPrismR1").innerText = `${res.r1.toFixed(2)}°`; document.getElementById("telPrismR2").innerText = `${res.r2.toFixed(2)}°`;
+                document.getElementById("telPrismE").innerText = res.isTIR ? "NONE (TIR)" : `${res.e.toFixed(2)}°`; document.getElementById("telPrismDev").innerText = res.isTIR ? "N/A" : `${res.dev.toFixed(2)}°`;
+                document.getElementById("fRSum").innerText = `${(res.r1 + res.r2).toFixed(1)}°`; document.getElementById("fDev").innerText = res.isTIR ? "TIR" : `${res.dev.toFixed(1)}°`;
+                
+                if (res.isTIR) document.getElementById("prismTirBadge").classList.add("show"); else document.getElementById("prismTirBadge").classList.remove("show");
+
+                optState = { sys, A, n: n_base, res, minDev: minDev_deg }; updateAudioPitch(res.dev, res.isTIR); drawDeviationGraph(A, n_eff, i, minDev_deg);
+            } 
+            else if (sys === "multiSlab") {
+                i_deg = parseFloat(document.getElementById("sliderMultiI").value);
+                const n1 = parseFloat(document.getElementById("sliderMultiN1").value), n2 = parseFloat(document.getElementById("sliderMultiN2").value), n3 = parseFloat(document.getElementById("sliderMultiN3").value);
+                document.getElementById("multiIDisp").innerText = `${i_deg.toFixed(1)}°`; document.getElementById("multiN1Disp").innerText = n1.toFixed(2); document.getElementById("multiN2Disp").innerText = n2.toFixed(2); document.getElementById("multiN3Disp").innerText = n3.toFixed(2);
+
+                const i_rad = i_deg * (Math.PI / 180);
+                const r1_rad = Math.asin(Math.sin(i_rad) / n1), r2_rad = Math.asin(Math.sin(i_rad) / n2), r3_rad = Math.asin(Math.sin(i_rad) / n3);
+                r_deg = r1_rad * (180 / Math.PI); e_deg = i_deg;
+                const t1 = 15, t2 = 15, t3 = 15;
+                shift_val = (t1 * Math.sin(i_rad - r1_rad) / Math.cos(r1_rad)) + (t2 * Math.sin(i_rad - r2_rad) / Math.cos(r2_rad)) + (t3 * Math.sin(i_rad - r3_rad) / Math.cos(r3_rad));
+                const appDepth = (t1/n1) + (t2/n2) + (t3/n3);
+
+                formLaw.innerText = `1. Snell's: sin(i) = n₁sin(r₁) = n₂sin(r₂)...`; formEq1.innerText = `2. Total Depth: t₁/n₁ + t₂/n₂ + t₃/n₃`;
+                formEq2.innerText = `3. D_app = ${appDepth.toFixed(1)} cm`; formEq3.innerText = `4. Lateral Shift = ${shift_val.toFixed(2)} cm`;
+
+                telShiftLabel.innerText = "Total Lateral Shift (x):"; telShiftVal.innerText = `${shift_val.toFixed(2)} cm`;
+                telBrewster.innerText = "N/A"; telNeetLabel.innerText = "Apparent Depth:"; telNeetVal.innerText = `${appDepth.toFixed(1)} cm`;
+                otherTirBadge.classList.remove("show", "grazing");
+
+                optState = { sys, i: i_deg, n1, n2, n3, r1_rad, r2_rad, r3_rad, shift: shift_val, e: e_deg, r: r_deg, isWhite: multiMode === 'white' };
+                updateAudioPitch(shift_val);
+            }
+            else if (sys === "fiber") {
+                i_deg = parseFloat(document.getElementById("sliderFiberI").value);
+                const nCore = parseFloat(document.getElementById("sliderFiberNCore").value), nClad = parseFloat(document.getElementById("sliderFiberNClad").value);
+                document.getElementById("fiberIDisp").innerText = `${i_deg.toFixed(1)}°`; document.getElementById("fiberN1Disp").innerText = nCore.toFixed(2); document.getElementById("fiberN2Disp").innerText = nClad.toFixed(2);
+
+                const i_rad = i_deg * (Math.PI / 180);
+                const sin_r_in = Math.sin(i_rad) / nCore; 
+                const r_in_rad = Math.asin(Math.max(-1, Math.min(1, sin_r_in)));
+                r_deg = r_in_rad * (180 / Math.PI);
+                const boundary_i_rad = (Math.PI / 2) - Math.abs(r_in_rad);
+                const boundary_i_deg = boundary_i_rad * (180 / Math.PI);
+
+                if (nClad < nCore) {
+                    crit_deg = Math.asin(nClad / nCore) * (180 / Math.PI);
+                    const NA = Math.sqrt(nCore*nCore - nClad*nClad);
+                    brewster_deg = Math.asin(Math.min(1, NA)) * (180 / Math.PI);
+                } else { crit_deg = 90; brewster_deg = 0; }
+
+                isTIR = boundary_i_deg > crit_deg;
+
+                formLaw.innerText = `1. NA = √(n_core² - n_clad²)`; formEq1.innerText = `2. Acc. Angle = asin(NA) = ${brewster_deg.toFixed(1)}°`;
+                formEq2.innerText = `3. Bound. Angle: ${boundary_i_deg.toFixed(1)}° (θ_c = ${crit_deg.toFixed(1)}°)`;
+                formEq3.innerText = isTIR ? `4. Condition: θ > θ_c (TIR Achieved)` : `4. Condition: θ < θ_c (Light Escapes)`;
+
+                telShiftLabel.innerText = "Internal Bounces:"; telShiftVal.innerText = isTIR ? "Continuous" : "None";
+                telBrewster.innerText = "N/A"; telNeetLabel.innerText = "Acceptance Angle:"; telNeetVal.innerText = `${brewster_deg.toFixed(1)}°`;
+                
+                if (isTIR) { otherTirBadge.className = "tir-badge show"; otherTirBadge.innerText = "⚡ CONTINUOUS TIR (SIGNAL PROPAGATING BEND)"; } 
+                else { otherTirBadge.className = "tir-badge show grazing"; otherTirBadge.innerText = "⚠ SIGNAL LOSS (θ < θ_c)"; }
+
+                optState = { sys, i: i_deg, r: r_deg, nCore, nClad, isTIR, boundary_i_rad, r_in_rad };
+                updateAudioPitch(isTIR ? 100 : 20, isTIR, !isTIR);
+            }
+            else if (sys === "slab") {
+                const t = parseFloat(document.getElementById("sliderSlabT").value), n = parseFloat(document.getElementById("sliderSlabN").value); i_deg = parseFloat(document.getElementById("sliderSlabI").value);
+                document.getElementById("slabTDisp").innerText = `${t.toFixed(1)} cm`; document.getElementById("slabNDisp").innerText = n.toFixed(2); document.getElementById("slabIDisp").innerText = `${i_deg.toFixed(1)}°`;
+
+                const i_rad = i_deg * (Math.PI / 180), r_rad = Math.asin(Math.sin(i_rad) / n); r_deg = r_rad * (180 / Math.PI); e_deg = i_deg;
+                shift_val = (t * Math.sin(i_rad - r_rad)) / Math.cos(r_rad); brewster_deg = Math.atan(n) * (180 / Math.PI);
+
+                formLaw.innerText = `1.00·sin(i) = n·sin(r)`; formEq1.innerText = `r = asin(sin(${i_deg.toFixed(1)}°)/${n.toFixed(2)}) = ${r_deg.toFixed(1)}°`;
+                formEq2.innerText = `x = ${t.toFixed(1)}·sin(${i_deg.toFixed(1)}°-${r_deg.toFixed(1)}°)/cos(${r_deg.toFixed(1)}°) = ${shift_val.toFixed(2)} cm`;
+                formEq3.innerText = `e = i = ${e_deg.toFixed(1)}° (Parallel Emergence)`;
+
+                telShiftLabel.innerText = "Lateral Displacement (x):"; telShiftVal.innerText = `${shift_val.toFixed(2)} cm`;
+                telBrewster.innerText = `${brewster_deg.toFixed(1)}°`; telNeetLabel.innerText = "Time Delay (Δt):"; telNeetVal.innerText = `+${Math.round(((n - 1) * t) / (0.02998 * Math.cos(r_rad)))} ps`;
+                
+                otherTirBadge.classList.remove("show", "grazing");
+                optState = { sys, t, n, i: i_deg, r: r_deg, e: e_deg, shift: shift_val, isWhite: slabMode === 'white' };
+                updateAudioPitch(shift_val);
+            }
+            else if (sys === "interface") {
+                const n1 = parseFloat(document.getElementById("sliderN1").value), n2 = parseFloat(document.getElementById("sliderN2").value); i_deg = parseFloat(document.getElementById("sliderIntI").value);
+                document.getElementById("n1Disp").innerText = `${n1.toFixed(2)} ${n1 > 1.4 ? "(Glass/Dense)" : "(Rarer)"}`; document.getElementById("n2Disp").innerText = `${n2.toFixed(2)} ${n2 === 1.0 ? "(Air)" : ""}`; document.getElementById("intIDisp").innerText = `${i_deg.toFixed(1)}°`;
+
+                const i_rad = i_deg * (Math.PI / 180), sin_r = (n1 / n2) * Math.sin(i_rad); brewster_deg = Math.atan(n2 / n1) * (180 / Math.PI);
+                if (n1 > n2) crit_deg = Math.asin(n2 / n1) * (180 / Math.PI);
+
+                if (n1 > n2 && Math.abs(i_deg - crit_deg) <= 0.25) {
+                    isGrazing = true; isTIR = false; r_deg = 90.0; e_deg = 90.0; shift_val = 0;
+                    otherTirBadge.className = "tir-badge show grazing"; otherTirBadge.innerText = "🎯 CRITICAL GRAZING STATE (r = 90.0°): SNELL'S LIMIT";
+                    formLaw.innerText = `n₁·sin(θ_c) = n₂·sin(90°) = n₂`; formEq1.innerText = `θ_c = asin(${n2.toFixed(2)}/${n1.toFixed(2)}) = ${crit_deg.toFixed(1)}°`;
+                    formEq2.innerText = `r = 90.0° ⇒ Grazing along Boundary`; formEq3.innerText = `sin(r) = 1.000 (Maximum Refraction)`;
+                } else if (n1 > n2 && i_deg > crit_deg + 0.25) {
+                    isTIR = true; isGrazing = false; r_deg = i_deg; e_deg = i_deg; shift_val = 0;
+                    otherTirBadge.className = "tir-badge show"; otherTirBadge.innerText = "⚠ 100% TOTAL INTERNAL REFLECTION (i > θ_c)";
+                    formLaw.innerText = `n₁·sin(i) > n₂ (100% TIR Occurs)`; formEq1.innerText = `θ_c = asin(${n2.toFixed(2)}/${n1.toFixed(2)}) = ${crit_deg.toFixed(1)}°`;
+                    formEq2.innerText = `i = ${i_deg.toFixed(1)}° > θ_c ⇒ 100% Reflection`; formEq3.innerText = `r_refl = i = ${i_deg.toFixed(1)}° (Symmetric Bounce)`;
+                } else {
+                    isTIR = false; isGrazing = false; r_deg = Math.asin(sin_r) * (180 / Math.PI); e_deg = r_deg;
+                    otherTirBadge.classList.remove("show", "grazing"); shift_val = 40 - (40 * (n2 / n1));
+                    formLaw.innerText = `n₁·sin(i) = n₂·sin(r)`; formEq1.innerText = `r = asin((${n1.toFixed(2)}/${n2.toFixed(2)})·sin(${i_deg.toFixed(1)}°)) = ${r_deg.toFixed(1)}°`;
+                    formEq2.innerText = `Apparent Depth = D·(n₂/n₁) = ${(40 * (n2/n1)).toFixed(1)} cm`; formEq3.innerText = `Normal Shift Δd = ${shift_val.toFixed(1)} cm`;
+                }
+
+                telShiftLabel.innerText = isTIR ? "Critical Angle (θ_c):" : (isGrazing ? "Grazing Angle (r):" : "Normal Shift (Δd):"); telShiftVal.innerText = isTIR ? `${crit_deg.toFixed(1)}°` : (isGrazing ? "90.0° (Horizontal)" : `${shift_val.toFixed(2)} cm`);
+                telBrewster.innerText = `${brewster_deg.toFixed(1)}°`; telNeetLabel.innerText = "Snell's Window Radius (R):"; telNeetVal.innerText = ((n1 / n2) > 1.0) ? `${(40.0 / Math.sqrt((n1/n2)*(n1/n2) - 1)).toFixed(1)} cm` : "N/A (n₁ < n₂)";
+                
+                optState = { sys, n1, n2, i: i_deg, r: r_deg, e: e_deg, isTIR, isGrazing, crit: crit_deg }; updateAudioPitch(i_deg, isTIR, isGrazing);
+            }
+            else if (sys === "mirror") {
+                const u = parseFloat(document.getElementById("sliderMirU").value), h_o = parseFloat(document.getElementById("sliderMirH").value), rot_deg = parseFloat(document.getElementById("sliderMirRot").value);
+                document.getElementById("mirUDisp").innerText = `${u.toFixed(1)} cm`; document.getElementById("mirHDisp").innerText = `${h_o.toFixed(1)} cm`; document.getElementById("mirRotDisp").innerText = `${rot_deg > 0 ? "+" : ""}${rot_deg}° (Refl turns ${2*rot_deg}°)`;
+                
+                const v = -u; i_deg = 30.0 + rot_deg; r_deg = 30.0 + rot_deg; e_deg = 30.0 + rot_deg;
+
+                formLaw.innerText = `1. Law of Refl: ∠i = ∠r`; formEq1.innerText = `2. Mirror Tilt: θ = ${rot_deg}°`;
+                formEq2.innerText = `3. Ray Rotation: Δθ = 2θ = ${2*rot_deg}°`; formEq3.innerText = `4. Image Dist: v = -u = +${v.toFixed(1)} cm`;
+
+                telShiftLabel.innerText = "Virtual Image Dist (v):"; telShiftVal.innerText = `+${v.toFixed(1)} cm`;
+                telBrewster.innerText = "N/A (Mirror)"; telNeetLabel.innerText = "Relative Velocity (v_i/m):"; telNeetVal.innerText = "-1.0 × v_object";
+                otherTirBadge.classList.remove("show", "grazing");
+
+                optState = { sys, u, h_o, v, m: +1.0, h_i: h_o, rot: rot_deg }; updateAudioPitch(20);
+            }
+
+            if(sys !== "prism" && sys !== "twoMirrors") { 
+                telI.innerText = `${i_deg.toFixed(1)}°`; telR.innerText = `${r_deg.toFixed(1)}°`; telE.innerText = (sys==="fiber")?"N/A":`${e_deg.toFixed(1)}°`; 
+            }
+            drawScene();
+        }
+
+        function drawDeviationGraph(A, n_val, currentI, minDev) {
+            const w = graphCanvas.width, h = graphCanvas.height, padX = 25, padY = 15, plotW = w - padX * 2, plotH = h - padY * 2;
+            graphCtx.clearRect(0, 0, w, h); graphCtx.strokeStyle = "rgba(0, 240, 255, 0.18)"; graphCtx.lineWidth = 1;
+            graphCtx.beginPath(); graphCtx.moveTo(padX, padY); graphCtx.lineTo(padX, h - padY); graphCtx.lineTo(w - padX, h - padY); graphCtx.stroke();
+            graphCtx.strokeStyle = "#00f0ff"; graphCtx.lineWidth = 2; graphCtx.beginPath();
+            let first = true;
+            for (let testI = 10; testI <= 85; testI += 1) {
+                const sol = solvePrismRayPath(testI, A, n_val);
+                if (!sol.isTIR && sol.dev < 80) {
+                    const gx = padX + ((testI - 10) / 75) * plotW, gy = (h - padY) - ((sol.dev - 25) / 55) * plotH;
+                    if (first) { graphCtx.moveTo(gx, gy); first = false; } else graphCtx.lineTo(gx, gy);
+                }
+            }
+            graphCtx.stroke();
+            const gxMin = padX + (((minDev + A)/2 - 10) / 75) * plotW, gyMin = (h - padY) - ((minDev - 25) / 55) * plotH;
+            graphCtx.fillStyle = "#facc15"; graphCtx.beginPath(); graphCtx.arc(gxMin, gyMin, 4, 0, Math.PI*2); graphCtx.fill();
+            if (!prismData.res || (!prismData.res.isTIR && prismData.res.dev < 80)) {
+                const gxCur = padX + ((currentI - 10) / 75) * plotW;
+                const devCur = prismData.res ? prismData.res.dev : solvePrismRayPath(currentI, A, n_val).dev;
+                const gyCur = (h - padY) - ((devCur - 25) / 55) * plotH;
+                graphCtx.fillStyle = "#ff0055"; graphCtx.beginPath(); graphCtx.arc(gxCur, gyCur, 5, 0, Math.PI*2); graphCtx.fill();
+                graphCtx.strokeStyle = "#fff"; graphCtx.lineWidth = 1.5; graphCtx.stroke();
+            }
+        }
+
+        function drawScene() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = "#050811"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const cX = canvas.width * 0.5, cY = canvas.height * 0.55;
+            
+            if (chkGrid.checked) {
+                ctx.save(); ctx.strokeStyle = "rgba(0, 240, 255, 0.1)"; ctx.lineWidth = 1;
+                for (let x = cX % (20 * scale); x < canvas.width; x += 20 * scale) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+                for (let y = cY % (20 * scale); y < canvas.height; y += 20 * scale) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+                ctx.restore();
+            }
+
+            if (optState.sys === "prism") drawPrismSystem(cX, cY, optState);
+            else if (optState.sys === "slab") drawSlabSystem(cX, cY, optState);
+            else if (optState.sys === "interface") drawInterfaceSystem(cX, cY, optState);
+            else if (optState.sys === "mirror") drawPlaneMirrorSystem(cX, cY, optState);
+            else if (optState.sys === "twoMirrors") drawTwoMirrorsSystem(cX, cY, optState);
+            else if (optState.sys === "multiSlab") drawMultiSlabSystem(cX, cY, optState);
+            else if (optState.sys === "fiber") drawFiberSystem(cX, cY, optState);
+        }
+
+        // --- DRAW TWO MIRRORS: FULL PEDAGOGICAL RAYTRACER ---
+        function drawTwoMirrorsSystem(cX, cY, d) {
+            ctx.save(); ctx.translate(cX, cY + 40);
+
+            if (chkSecondary.checked || chkShiftBar.checked) {
+                ctx.strokeStyle = "rgba(0, 240, 255, 0.15)"; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+                ctx.beginPath(); ctx.arc(0, 0, d.radius, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+            }
+
+            const toCanvasRad = (deg) => -deg * Math.PI / 180;
+            const thetaRad = toCanvasRad(d.theta), alphaRad = toCanvasRad(d.alpha), mirrorLen = d.radius + 60;
+
+            const drawThickMirror = (x1, y1, x2, y2, flipNorm) => {
+                ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+                let nx = dy/len, ny = -dx/len;
+                if(flipNorm) { nx = -nx; ny = -ny; }
+                ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.5;
+                for(let k = 5; k < len; k += 15) {
+                    const px = x1 + (dx/len)*k, py = y1 + (dy/len)*k;
+                    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + nx*10 + (dx/len)*5, py + ny*10 + (dy/len)*5); ctx.stroke();
+                }
+            };
+            
+            if (chkSecondary.checked) {
+                ctx.strokeStyle = "rgba(250, 204, 21, 0.3)"; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-mirrorLen, 0); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-mirrorLen * Math.cos(thetaRad), -mirrorLen * Math.sin(thetaRad)); ctx.stroke(); ctx.setLineDash([]);
+            }
+
+            drawThickMirror(0, 0, mirrorLen, 0, true);
+            drawThickMirror(0, 0, mirrorLen * Math.cos(thetaRad), mirrorLen * Math.sin(thetaRad), false);
+
+            const objX = d.radius * Math.cos(alphaRad), objY = d.radius * Math.sin(alphaRad);
+            
+            // Render Geometric Bisectors (Proves image creation)
+            if (chkShiftBar.checked && d.numImages > 0) {
+                const P1x = objX, P1y = 0; const I1x = objX, I1y = -objY;
+                ctx.strokeStyle = "rgba(0, 240, 255, 0.6)"; ctx.lineWidth = 1.5; ctx.setLineDash([4,4]);
+                ctx.beginPath(); ctx.moveTo(objX, objY); ctx.lineTo(I1x, I1y); ctx.stroke(); ctx.setLineDash([]);
+                ctx.strokeRect(P1x, P1y - (objY>0 ? 8 : 0), 8, 8); 
+
+                if (d.numImages > 1) {
+                    const n2x = Math.sin(-thetaRad), n2y = -Math.cos(-thetaRad); 
+                    const dist = objX * n2x + objY * n2y;
+                    const P2x = objX - dist * n2x, P2y = objY - dist * n2y;
+                    const I2x = objX - 2 * dist * n2x, I2y = objY - 2 * dist * n2y;
+                    
+                    ctx.strokeStyle = "rgba(250, 204, 21, 0.6)"; ctx.lineWidth = 1.5; ctx.setLineDash([4,4]);
+                    ctx.beginPath(); ctx.moveTo(objX, objY); ctx.lineTo(I2x, I2y); ctx.stroke(); ctx.setLineDash([]);
+                    ctx.save(); ctx.translate(P2x, P2y); ctx.rotate(thetaRad); ctx.strokeRect(0, 0, 8, 8); ctx.restore();
+
+                    if (d.numImages > 2) {
+                        const dist12 = I1x * n2x + I1y * n2y;
+                        const P12x = I1x - dist12 * n2x, P12y = I1y - dist12 * n2y;
+                        const I12x = I1x - 2 * dist12 * n2x, I12y = I1y - 2 * dist12 * n2y;
+                        ctx.strokeStyle = "rgba(0, 240, 255, 0.6)"; ctx.beginPath(); ctx.moveTo(I1x, I1y); ctx.lineTo(I12x, I12y); ctx.stroke();
+                    }
+                }
+            }
+
+            const sub = (n) => n.toString().split('').map(digit => '₀₁₂₃₄₅₆₇₈₉'[parseInt(digit)]).join('');
+            const generatePath = (startAng, firstMirror, prefix) => {
+                let path = [], curr = startAng, nextM = firstMirror, step = 1;
+                while (true) {
+                    if (nextM === 1) { 
+                        let norm = (curr % 360 + 360) % 360;
+                        if (norm > 0.01 && norm < 179.99) { curr = -curr; path.push({ang: curr, label: prefix + sub(step)}); nextM = 2; } else break;
+                    } else { 
+                        let norm = ((curr - d.theta) % 360 + 360) % 360;
+                        if (norm > 180.01 && norm < 359.99) { curr = 2 * d.theta - curr; path.push({ang: curr, label: prefix + sub(step)}); nextM = 1; } else break;
+                    }
+                    step++; if (step > 50) break;
+                } return path;
+            };
+
+            let path1 = generatePath(d.alpha, 1, 'I₁_'); let path2 = generatePath(d.alpha, 2, 'I₂_');
+
+            if (path1.length > 0 && path2.length > 0) {
+                let last1 = (path1[path1.length-1].ang % 360 + 360) % 360, last2 = (path2[path2.length-1].ang % 360 + 360) % 360;
+                if (Math.abs(last1 - last2) < 0.1 || Math.abs(last1 - last2) > 359.9) {
+                    path1[path1.length-1].isOverlap = true; path2[path2.length-1].isOverlap = true;
+                }
+            }
+
+            // Raytracing Engine
+            if (chkRayArrows.checked) {
+                const getHit = (rx, ry, rdx, rdy) => {
+                    let bestT = Infinity, hitNormal = null, hitM = 0;
+                    if (Math.abs(rdy) > 1e-6) {
+                        let t1 = -ry / rdy;
+                        if (t1 > 1e-4 && t1 < bestT) {
+                            let hx = rx + t1 * rdx;
+                            if (hx >= 0 && hx <= mirrorLen) { bestT = t1; hitNormal = {x: 0, y: 1}; hitM = 1; } 
+                        }
+                    }
+                    const C = Math.cos(thetaRad), S = Math.sin(thetaRad), denom = -rdx * S + rdy * C;
+                    if (Math.abs(denom) > 1e-6) {
+                        let t2 = (rx * S - ry * C) / denom;
+                        if (t2 > 1e-4 && t2 < bestT) {
+                            let hx = rx + t2 * rdx, hy = ry + t2 * rdy;
+                            let dot = hx * C + hy * S;
+                            if (dot >= 0 && Math.hypot(hx, hy) <= mirrorLen) { bestT = t2; hitNormal = {x: -S, y: C}; hitM = 2; }
+                        }
+                    }
+                    if (bestT < Infinity) return { t: bestT, x: rx + bestT * rdx, y: ry + bestT * rdy, nx: hitNormal.x, ny: hitNormal.y, m: hitM };
+                    return null;
+                };
+
+                const tracePedagogicalRay = (startX, startY, tgtX, tgtY, color, pathLineage, firstM) => {
+                    let cx = startX, cy = startY;
+                    let dx = tgtX - cx, dy = tgtY - cy;
+                    let len = Math.hypot(dx, dy);
+                    let cdx = dx/len, cdy = dy/len;
+                    let currentPathIdx = 0, expectedM = firstM;
+
+                    for(let i=0; i<15; i++) {
+                        let hit = getHit(cx, cy, cdx, cdy);
+                        let nextX = hit ? hit.x : cx + cdx*500, nextY = hit ? hit.y : cy + cdy*500;
+                        
+                        drawBeamSegment({x:cx, y:cy}, {x:nextX, y:nextY}, color, 1.8);
+
+                        if (hit) {
+                            if (currentPathIdx < pathLineage.length && hit.m === expectedM) {
+                                let img = pathLineage[currentPathIdx];
+                                let imgX = d.radius * Math.cos(toCanvasRad(img.ang)), imgY = d.radius * Math.sin(toCanvasRad(img.ang));
+                                
+                                ctx.strokeStyle = color; ctx.lineWidth = 1.0; ctx.setLineDash([4, 4]);
+                                ctx.beginPath(); ctx.moveTo(imgX, imgY); ctx.lineTo(hit.x, hit.y); ctx.stroke(); ctx.setLineDash([]);
+                                
+                                let outDX = hit.x - imgX, outDY = hit.y - imgY, outLen = Math.hypot(outDX, outDY);
+                                cdx = outDX / outLen; cdy = outDY / outLen;
+                                currentPathIdx++; expectedM = expectedM === 1 ? 2 : 1;
+                            } else {
+                                let dot = cdx * hit.nx + cdy * hit.ny;
+                                cdx = cdx - 2 * dot * hit.nx; cdy = cdy - 2 * dot * hit.ny;
+                            }
+                            cx = hit.x; cy = hit.y;
+                        } else break;
+                    }
+                };
+
+                [0.25, 0.45, 0.65].forEach(frac => {
+                    tracePedagogicalRay(objX, objY, mirrorLen * frac, 0, "rgba(0, 240, 255, 0.8)", path1, 1);
+                });
+                [0.25, 0.45, 0.65].forEach(frac => {
+                    tracePedagogicalRay(objX, objY, mirrorLen * frac * Math.cos(thetaRad), mirrorLen * frac * Math.sin(thetaRad), "rgba(250, 204, 21, 0.8)", path2, 2);
+                });
+            }
+
+            const drawDots = (path, color, offset) => {
+                path.forEach((p, i) => {
+                    const x = d.radius * Math.cos(toCanvasRad(p.ang)), y = d.radius * Math.sin(toCanvasRad(p.ang));
+                    ctx.fillStyle = p.isOverlap ? "#ff0055" : color; 
+                    ctx.beginPath(); ctx.arc(x, y, p.isOverlap ? 8 : 6, 0, Math.PI * 2); ctx.fill();
+                    if(p.isOverlap) { ctx.shadowColor = "#ff0055"; ctx.shadowBlur = 15; ctx.fill(); ctx.shadowBlur = 0; }
+                    ctx.font = "bold 11px 'Orbitron', sans-serif";
+                    ctx.fillText(p.isOverlap ? "I_overlap" : p.label.replace('_', ''), x + 10, y + (p.isOverlap ? -14 : offset));
+                });
+            };
+            drawDots(path1, "#00f0ff", -10); drawDots(path2, "#facc15", 16); 
+
+            ctx.fillStyle = "#00ff66"; ctx.beginPath(); ctx.arc(objX, objY, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowColor = "#00ff66"; ctx.shadowBlur = 15; ctx.font = "bold 14px 'Orbitron', sans-serif"; ctx.fillText("O", objX + 16, objY - 12);
+
+            ctx.restore();
+        }
+
+        // --- DRAW PRISM SYSTEM ---
+        function drawPrismSystem(cX, cY, d) {
+            const side = 260, A_rad = (d.A || 60) * (Math.PI / 180);
+            const V0 = { x: cX, y: cY - 130 }, V1 = { x: cX - side * Math.sin(A_rad / 2), y: V0.y + side * Math.cos(A_rad / 2) }, V2 = { x: cX + side * Math.sin(A_rad / 2), y: V0.y + side * Math.cos(A_rad / 2) };
+            ctx.save(); ctx.beginPath(); ctx.moveTo(V0.x, V0.y); ctx.lineTo(V1.x, V1.y); ctx.lineTo(V2.x, V2.y); ctx.closePath();
+            const glassGrad = ctx.createLinearGradient(V0.x, V0.y, V2.x, V2.y);
+            glassGrad.addColorStop(0, "rgba(240, 255, 255, 0.15)"); glassGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.08)"); glassGrad.addColorStop(1, "rgba(240, 255, 255, 0.15)");
+            ctx.fillStyle = glassGrad; ctx.fill(); ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 2.5; ctx.shadowColor = "#00f0ff"; ctx.shadowBlur = 15; ctx.stroke(); ctx.restore();
+
+            const P1 = { x: (V0.x + V1.x) / 2, y: (V0.y + V1.y) / 2 }; entryPointP1 = P1;
+            const normal1Angle = Math.atan2(V1.y - V0.y, V1.x - V0.x) + Math.PI / 2; normal1AngleRad = normal1Angle;
+            drawDashedNormal(P1.x, P1.y, normal1Angle); if (chkProtractor.checked) drawNormalProtractor(P1, normal1Angle);
+
+            const i_rad = parseFloat(document.getElementById("sliderPrismI").value) * (Math.PI / 180), emitterAngle = normal1Angle - i_rad, laserLen = 220;
+            const Emitter = { x: P1.x + laserLen * Math.cos(emitterAngle), y: P1.y + laserLen * Math.sin(emitterAngle) }; laserEmitterPos = Emitter;
+
+            drawLaserDevice(Emitter.x, Emitter.y, emitterAngle + Math.PI);
+            if (prismMode === "mono") {
+                const cObj = vibgyorColors[parseInt(document.getElementById("sliderPrismColor").value)], n_val = d.n + cObj.nOffset, res = solvePrismRayPath(parseFloat(document.getElementById("sliderPrismI").value), d.A, n_val);
+                tracePrismBeam(Emitter, P1, normal1Angle, V0, V1, V2, res, cObj.hex, true, true, n_val);
+            } else {
+                vibgyorColors.forEach((cObj, idx) => {
+                    const n_val = d.n + cObj.nOffset, res = solvePrismRayPath(parseFloat(document.getElementById("sliderPrismI").value), d.A, n_val);
+                    tracePrismBeam(Emitter, P1, normal1Angle, V0, V1, V2, res, cObj.hex, false, (idx === 3), n_val);
+                });
+                drawBeamSegment(Emitter, P1, "#ffffff", 4);
+            }
+        }
+        
+        function tracePrismBeam(Emitter, P1, normal1Ang, V0, V1, V2, res, colorHex, isMono, showAngles, n_val) {
+            if (isMono) drawBeamSegment(Emitter, P1, colorHex, 3.5);
+            const inwardNormal = normal1Ang + Math.PI, r1_rad = res.r1 * (Math.PI / 180), internalRayAng = inwardNormal - r1_rad;
+            const P2 = getLineIntersection(P1.x, P1.y, P1.x + 600 * Math.cos(internalRayAng), P1.y + 600 * Math.sin(internalRayAng), V0.x, V0.y, V2.x, V2.y);
+            if (!P2) return;
+            drawBeamSegment(P1, P2, colorHex, 3);
+            const face2Angle = Math.atan2(V2.y - V0.y, V2.x - V0.x), normal2Angle = face2Angle - Math.PI / 2;
+            drawDashedNormal(P2.x, P2.y, normal2Angle); if (chkProtractor.checked && showAngles) drawNormalProtractor(P2, normal2Angle);
+
+            if (res.isTIR) {
+                const r2_rad = res.r2 * (Math.PI / 180), reflAngle = normal2Angle + Math.PI - r2_rad;
+                const P3 = getLineIntersection(P2.x, P2.y, P2.x + 600 * Math.cos(reflAngle), P2.y + 600 * Math.sin(reflAngle), V1.x, V1.y, V2.x, V2.y);
+                if (P3) {
+                    drawBeamSegment(P2, P3, colorHex, 3.2);
+                    const face3Angle = Math.atan2(V2.y - V1.y, V2.x - V1.x), normal3Angle = face3Angle + Math.PI / 2;
+                    drawDashedNormal(P3.x, P3.y, normal3Angle);
+                    const r3_rad = Math.abs(reflAngle - normal3Angle), sin_e3 = n_val * Math.sin(r3_rad);
+                    if (sin_e3 <= 1.0) {
+                        const emerBottomAngle = normal3Angle + Math.asin(sin_e3);
+                        drawBeamSegment(P3, { x: P3.x + 320 * Math.cos(emerBottomAngle), y: P3.y + 320 * Math.sin(emerBottomAngle) }, colorHex, 3.5);
+                    } else {
+                        const refl3Angle = normal3Angle + Math.PI - r3_rad;
+                        drawBeamSegment(P3, { x: P3.x + 250 * Math.cos(refl3Angle), y: P3.y + 250 * Math.sin(refl3Angle) }, colorHex, 3.0);
+                    }
+                }
+            } else {
+                const emerAngle = normal2Angle + (res.e * (Math.PI / 180));
+                drawBeamSegment(P2, { x: P2.x + 360 * Math.cos(emerAngle), y: P2.y + 360 * Math.sin(emerAngle) }, colorHex, 3.5);
+            }
+            if (chkAngles.checked && showAngles) {
+                drawAngleBadge(P1, normal1Ang, normal1Ang - (res.i * Math.PI / 180), `i=${res.i.toFixed(1)}°`, "#facc15", 42);
+                drawAngleBadge(P1, inwardNormal, internalRayAng, `r₁=${res.r1.toFixed(1)}°`, "#00f0ff", 35);
+                // r₂ is measured between the inward normal and the incident ray traced back toward P₁.
+                drawAngleBadge(P2, normal2Angle + Math.PI, normal2Angle + Math.PI + (res.r2 * Math.PI / 180), `r₂=${res.r2.toFixed(1)}°`, "#f97316", 35);
+                if (!res.isTIR) drawAngleBadge(P2, normal2Angle, normal2Angle + (res.e * Math.PI / 180), `e=${res.e.toFixed(1)}°`, "#00ff66", 45);
+            }
+        }
+        function drawNormalProtractor(origin, normalAng) {
+            ctx.save(); ctx.strokeStyle = "rgba(0, 240, 255, 0.35)"; ctx.lineWidth = 1;
+            for (let deg = -90; deg <= 90; deg += 15) {
+                const ang = normalAng + (deg * Math.PI / 180);
+                ctx.beginPath(); ctx.moveTo(origin.x + 49 * Math.cos(ang), origin.y + 49 * Math.sin(ang)); ctx.lineTo(origin.x + 55 * Math.cos(ang), origin.y + 55 * Math.sin(ang)); ctx.stroke();
+            }
+            ctx.beginPath(); ctx.arc(origin.x, origin.y, 55, normalAng - Math.PI/2, normalAng + Math.PI/2); ctx.stroke(); ctx.restore();
+        }
+
+        // --- DRAW SLAB SYSTEM ---
+        function drawSlabSystem(cX, cY, d) {
+            const tPx = d.t * scale, wPx = 380, topY = cY - tPx / 2, botY = cY + tPx / 2;
+            ctx.save();
+            const slabGrad = ctx.createLinearGradient(0, topY, 0, botY);
+            slabGrad.addColorStop(0, "rgba(240, 255, 255, 0.15)"); slabGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.08)"); slabGrad.addColorStop(1, "rgba(240, 255, 255, 0.15)");
+            ctx.fillStyle = slabGrad; ctx.fillRect(cX - wPx / 2, topY, wPx, tPx);
+            ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 2.5; ctx.shadowColor = "#00f0ff"; ctx.shadowBlur = 15; ctx.strokeRect(cX - wPx / 2, topY, wPx, tPx); ctx.restore();
+
+            const P1 = { x: cX - 40, y: topY }; laserPivotPos = P1; const normalTopAng = -Math.PI / 2; laserNormalAngle = normalTopAng;
+            drawDashedNormal(P1.x, P1.y, normalTopAng);
+
+            const i_rad = d.i * (Math.PI / 180), incAngle = normalTopAng - i_rad, laserLen = 180;
+            const Emitter = { x: P1.x + laserLen * Math.cos(incAngle), y: P1.y + laserLen * Math.sin(incAngle) }; laserEmitterPos = Emitter;
+
+            drawLaserDevice(Emitter.x, Emitter.y, incAngle + Math.PI); 
+
+            if (!d.isWhite) {
+                drawBeamSegment(Emitter, P1, "#00ff66", 3.5);
+                const r_rad = Math.asin(Math.sin(i_rad) / d.n);
+                const refrAngle = (normalTopAng + Math.PI) - r_rad, P2 = { x: P1.x + tPx * Math.tan(r_rad), y: botY };
+                drawBeamSegment(P1, P2, "#00ff66", 3.0); drawDashedNormal(P2.x, P2.y, Math.PI / 2);
+                const emerAngle = (Math.PI / 2) - i_rad, P3 = { x: P2.x + 240 * Math.cos(emerAngle), y: P2.y + 240 * Math.sin(emerAngle) };
+                drawBeamSegment(P2, P3, "#00ff66", 3.5);
+
+                if (chkSecondary.checked) {
+                    const P_intTop = { x: P2.x + tPx * Math.tan(r_rad), y: topY }; drawBeamSegment(P2, P_intTop, "rgba(0, 255, 102, 0.45)", 1.8);
+                    const P_intBot = { x: P_intTop.x + tPx * Math.tan(r_rad), y: botY }; drawBeamSegment(P_intTop, P_intBot, "rgba(0, 255, 102, 0.45)", 1.8);
+                    drawBeamSegment(P_intBot, { x: P_intBot.x + 180 * Math.cos(emerAngle), y: P_intBot.y + 180 * Math.sin(emerAngle) }, "rgba(0, 255, 102, 0.45)", 2.0);
+                }
+                drawBeamSegment(P1, { x: P1.x + (tPx + 150) * Math.cos((Math.PI / 2) - i_rad), y: P1.y + (tPx + 150) * Math.sin((Math.PI / 2) - i_rad) }, "rgba(0, 255, 102, 0.45)", 1.5, true);
+
+                if (chkShiftBar.checked) {
+                    const P_emer_ref = { x: P2.x + 100 * Math.cos(emerAngle), y: P2.y + 100 * Math.sin(emerAngle) }, perpDir = emerAngle - (Math.PI / 2);
+                    drawDimensionBar(P_emer_ref.x, P_emer_ref.y, P_emer_ref.x + (d.shift * scale) * Math.cos(perpDir), P_emer_ref.y + (d.shift * scale) * Math.sin(perpDir), `x = ${d.shift.toFixed(2)} cm`, "#facc15");
+                }
+                if (chkAngles.checked) {
+                    drawAngleBadge(P1, normalTopAng, incAngle, `i=${d.i.toFixed(0)}°`, "#facc15", 38); drawAngleBadge(P1, normalTopAng + Math.PI, refrAngle, `r=${(r_rad*180/Math.PI).toFixed(0)}°`, "#00f0ff", 32); drawAngleBadge(P2, Math.PI / 2, emerAngle, `e=${d.e.toFixed(0)}°`, "#00ff66", 38);
+                }
+            } else {
+                drawBeamSegment(Emitter, P1, "#ffffff", 4.0);
+                vibgyorColors.forEach((cObj, idx) => {
+                    const n_val = d.n + cObj.nOffset;
+                    const r_rad = Math.asin(Math.sin(i_rad) / n_val);
+                    const refrAngle = (normalTopAng + Math.PI) - r_rad, P2 = { x: P1.x + tPx * Math.tan(r_rad), y: botY };
+                    drawBeamSegment(P1, P2, cObj.hex, 2.5); 
+                    if (idx===3) drawDashedNormal(P2.x, P2.y, Math.PI / 2);
+                    const emerAngle = (Math.PI / 2) - i_rad, P3 = { x: P2.x + 240 * Math.cos(emerAngle), y: P2.y + 240 * Math.sin(emerAngle) };
+                    drawBeamSegment(P2, P3, cObj.hex, 2.5);
+                });
+            }
+        }
+
+        // --- DRAW INTERFACE SYSTEM ---
+        function drawInterfaceSystem(cX, cY, d) {
+            ctx.save(); ctx.fillStyle = "rgba(240, 255, 255, 0.15)"; ctx.fillRect(0, 0, canvas.width, cY); ctx.fillStyle = "rgba(255, 255, 255, 0.05)"; ctx.fillRect(0, cY, canvas.width, canvas.height - cY);
+            ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 3; ctx.shadowColor = "#00f0ff"; ctx.shadowBlur = 12; ctx.beginPath(); ctx.moveTo(0, cY); ctx.lineTo(canvas.width, cY); ctx.stroke(); ctx.restore();
+
+            const P1 = { x: cX, y: cY }; laserPivotPos = P1; const normalTopAng = -Math.PI / 2; laserNormalAngle = normalTopAng;
+            drawDashedNormal(P1.x, P1.y, normalTopAng);
+
+            const i_rad = d.i * (Math.PI / 180), incAngle = normalTopAng - i_rad, laserLen = 200;
+            const Emitter = { x: P1.x + laserLen * Math.cos(incAngle), y: P1.y + laserLen * Math.sin(incAngle) }; laserEmitterPos = Emitter;
+
+            drawLaserDevice(Emitter.x, Emitter.y, incAngle + Math.PI); drawBeamSegment(Emitter, P1, "#ff0055", 3.5);
+
+            const reflAngle = normalTopAng + i_rad, P2_refl = { x: P1.x + 280 * Math.cos(reflAngle), y: P1.y + 280 * Math.sin(reflAngle) };
+            if (d.isGrazing) {
+                drawBeamSegment(P1, { x: canvas.width, y: cY }, "#facc15", 4.0); drawBeamSegment(P1, P2_refl, "#ff0055", 3.2);
+                if (chkAngles.checked) {
+                    drawAngleBadge(P1, normalTopAng, incAngle, `i=θ_c=${d.i.toFixed(1)}°`, "#ff0055", 48); drawAngleBadge(P1, normalTopAng + Math.PI, 0, `r=90.0° (Grazing)`, "#facc15", 58);
+                    ctx.save(); ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P1.x, P1.y + 18); ctx.lineTo(P1.x + 18, P1.y + 18); ctx.lineTo(P1.x + 18, P1.y); ctx.stroke(); ctx.restore();
+                }
+            } else if (d.isTIR) {
+                drawBeamSegment(P1, P2_refl, "#ff0055", 4.0);
+                if (chkAngles.checked) { drawAngleBadge(P1, normalTopAng, incAngle, `i=${d.i.toFixed(0)}°`, "#facc15", 42); drawAngleBadge(P1, normalTopAng, reflAngle, `r=${d.r.toFixed(0)}°`, "#ff0055", 52); }
+            } else {
+                const refrAngle = (normalTopAng + Math.PI) - (d.r * (Math.PI / 180)), P2 = { x: P1.x + 320 * Math.cos(refrAngle), y: P1.y + 320 * Math.sin(refrAngle) };
+                drawBeamSegment(P1, P2, "#00ff66", 3.5);
+                if (chkSecondary.checked) drawBeamSegment(P1, P2_refl, "rgba(0, 240, 255, 0.45)", 2.0);
+                drawBeamSegment(P1, { x: P1.x + 220 * Math.cos(incAngle + Math.PI), y: P1.y + 220 * Math.sin(incAngle + Math.PI) }, "rgba(255, 0, 85, 0.4)", 1.5, true);
+                if (chkAngles.checked) { drawAngleBadge(P1, normalTopAng, incAngle, `i=${d.i.toFixed(0)}°`, "#facc15", 42); drawAngleBadge(P1, normalTopAng + Math.PI, refrAngle, `r=${d.r.toFixed(0)}°`, "#00ff66", 42); }
+            }
+        }
+
+        // --- DRAW PLANE MIRROR SYSTEM ---
+        function drawPlaneMirrorSystem(cX, cY, d) {
+            ctx.save();
+            const mirH = 340, rotRad = (d.rot || 0) * (Math.PI / 180);
+            ctx.translate(cX, cY); ctx.rotate(rotRad);
+            ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -mirH/2); ctx.lineTo(0, mirH/2); ctx.stroke();
+            ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.5;
+            for (let y = -mirH/2 + 10; y <= mirH/2 - 10; y += 18) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(12, y + 8); ctx.stroke(); }
+            ctx.restore();
+
+            const objX = cX + d.u * scale, objY = cY - d.h_o * scale; objectTipPos = { x: objX, y: objY };
+            drawArrow(objX, cY, objY, "#00ff66", "O", true); 
+
+            const nx = -Math.cos(rotRad), ny = -Math.sin(rotRad), distTip = (objX - cX) * nx + (objY - cY) * ny;
+            const imgX = objX - 2 * distTip * nx, imgY = objY - 2 * distTip * ny;
+            const distBase = (objX - cX) * nx, imgBaseX = objX - 2 * distBase * nx, imgBaseY = cY - 2 * distBase * ny;
+
+            drawRotatedArrow(imgBaseX, imgBaseY, imgX, imgY, "#facc15", "I", false, true);
+
+            const hitX = cX - (objY - cY) * Math.tan(rotRad), hitY = objY;
+            drawBeamSegment({ x: objX, y: objY }, { x: hitX, y: hitY }, "#00f0ff", 2.5);
+            const refl1Ang = Math.atan2(hitY - imgY, hitX - imgX);
+            drawBeamSegment({ x: hitX, y: hitY }, { x: hitX + 300 * Math.cos(refl1Ang), y: hitY + 300 * Math.sin(refl1Ang) }, "#00f0ff", 2.5);
+            if (chkSecondary.checked) drawBeamSegment({ x: hitX, y: hitY }, { x: imgX, y: imgY }, "rgba(0, 240, 255, 0.4)", 1.8, true);
+
+            drawBeamSegment({ x: objX, y: objY }, { x: cX, y: cY }, "#00ff66", 2.5);
+            const refl2Ang = Math.atan2(cY - imgY, cX - imgX);
+            drawBeamSegment({ x: cX, y: cY }, { x: cX + 300 * Math.cos(refl2Ang), y: cY + 300 * Math.sin(refl2Ang) }, "#00ff66", 2.5);
+            if (chkSecondary.checked) drawBeamSegment({ x: cX, y: cY }, { x: imgX, y: imgY }, "rgba(0, 255, 102, 0.4)", 1.8, true);
+
+            if (chkShiftBar.checked) {
+                drawDimensionBar(objX, cY + 50, cX, cY + 50, `|u| = ${Math.abs(d.u).toFixed(1)} cm`, "#00ff66");
+                drawDimensionBar(cX, cY + 50, imgBaseX, cY + 50, `v = ${d.v.toFixed(1)} cm`, "#facc15");
+            }
+        }
+
+        // --- DRAW MULTI SLAB ---
+        function drawMultiSlabSystem(cX, cY, d) {
+            const tPx = 15 * scale, wPx = 420;
+            const y0 = cY - (tPx * 1.5), y1 = y0 + tPx, y2 = y1 + tPx, y3 = y2 + tPx;
+            
+            ctx.save();
+            ctx.fillStyle = `rgba(240, 255, 255, ${0.1 + (d.n1-1)*0.1})`; ctx.fillRect(cX - wPx/2, y0, wPx, tPx);
+            ctx.fillStyle = `rgba(240, 255, 255, ${0.1 + (d.n2-1)*0.1})`; ctx.fillRect(cX - wPx/2, y1, wPx, tPx);
+            ctx.fillStyle = `rgba(240, 255, 255, ${0.1 + (d.n3-1)*0.1})`; ctx.fillRect(cX - wPx/2, y2, wPx, tPx);
+            
+            ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 1.5;
+            ctx.strokeRect(cX - wPx/2, y0, wPx, tPx * 3);
+            ctx.beginPath(); ctx.moveTo(cX - wPx/2, y1); ctx.lineTo(cX + wPx/2, y1); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cX - wPx/2, y2); ctx.lineTo(cX + wPx/2, y2); ctx.stroke();
+            ctx.restore();
+
+            const P0 = { x: cX - 60, y: y0 }; laserPivotPos = P0; laserNormalAngle = -Math.PI / 2; drawDashedNormal(P0.x, P0.y, -Math.PI / 2);
+            const i_rad = d.i * (Math.PI / 180), incAngle = -Math.PI / 2 - i_rad;
+            const Emitter = { x: P0.x + 180 * Math.cos(incAngle), y: P0.y + 180 * Math.sin(incAngle) }; laserEmitterPos = Emitter;
+            drawLaserDevice(Emitter.x, Emitter.y, incAngle + Math.PI);
+
+            if (!d.isWhite) {
+                drawBeamSegment(Emitter, P0, "#00ff66", 3.5);
+                const P1 = { x: P0.x + tPx * Math.tan(d.r1_rad), y: y1 }; drawBeamSegment(P0, P1, "#00ff66", 3.0);
+                const P2 = { x: P1.x + tPx * Math.tan(d.r2_rad), y: y2 }; drawBeamSegment(P1, P2, "#00ff66", 3.0);
+                const P3 = { x: P2.x + tPx * Math.tan(d.r3_rad), y: y3 }; drawBeamSegment(P2, P3, "#00ff66", 3.0);
+
+                const emerAngle = (Math.PI / 2) - i_rad;
+                const P4 = { x: P3.x + 200 * Math.cos(emerAngle), y: P3.y + 200 * Math.sin(emerAngle) }; drawBeamSegment(P3, P4, "#00ff66", 3.5);
+                drawBeamSegment(P0, { x: P0.x + (tPx*3 + 150) * Math.cos((Math.PI / 2) - i_rad), y: P0.y + (tPx*3 + 150) * Math.sin((Math.PI / 2) - i_rad) }, "rgba(0, 255, 102, 0.45)", 1.5, true);
+            } else {
+                drawBeamSegment(Emitter, P0, "#ffffff", 4.0);
+                vibgyorColors.forEach((cObj) => {
+                    const r1 = Math.asin(Math.sin(i_rad) / (d.n1 + cObj.nOffset));
+                    const r2 = Math.asin(Math.sin(i_rad) / (d.n2 + cObj.nOffset));
+                    const r3 = Math.asin(Math.sin(i_rad) / (d.n3 + cObj.nOffset));
+                    const P1 = { x: P0.x + tPx * Math.tan(r1), y: y1 }; drawBeamSegment(P0, P1, cObj.hex, 2.5);
+                    const P2 = { x: P1.x + tPx * Math.tan(r2), y: y2 }; drawBeamSegment(P1, P2, cObj.hex, 2.5);
+                    const P3 = { x: P2.x + tPx * Math.tan(r3), y: y3 }; drawBeamSegment(P2, P3, cObj.hex, 2.5);
+                    const emerAngle = (Math.PI / 2) - i_rad;
+                    const P4 = { x: P3.x + 200 * Math.cos(emerAngle), y: P3.y + 200 * Math.sin(emerAngle) }; drawBeamSegment(P3, P4, cObj.hex, 2.5);
+                });
+            }
+        }
+
+        // --- DRAW OPTICAL FIBER: WAVY SINE CURVE RAYCASTER ---
+        function drawFiberSystem(cX, cY, d) {
+            const startX = cX - 350, endX = cX + 350;
+            const coreR = 30, cladR = 50, amplitude = 70, frequency = Math.PI * 2 / (endX - startX); 
+            let coreU = [], coreL = [], cladU = [], cladL = [];
+
+            for (let x = startX; x <= endX; x += 4) {
+                let y = cY + amplitude * Math.sin((x - startX) * frequency);
+                let dy_dx = amplitude * frequency * Math.cos((x - startX) * frequency);
+                let theta = Math.atan(dy_dx), nx = -Math.sin(theta), ny = Math.cos(theta);
+                coreU.push({x: x + coreR * nx, y: y + coreR * ny, normX: nx, normY: ny});
+                coreL.push({x: x - coreR * nx, y: y - coreR * ny, normX: -nx, normY: -ny});
+                cladU.push({x: x + cladR * nx, y: y + cladR * ny});
+                cladL.push({x: x - cladR * nx, y: y - cladR * ny});
+            }
+
+            ctx.save();
+            ctx.fillStyle = "rgba(240, 255, 255, 0.15)"; ctx.beginPath(); ctx.moveTo(cladU[0].x, cladU[0].y);
+            cladU.forEach(p => ctx.lineTo(p.x, p.y)); for(let i = cladL.length - 1; i >= 0; i--) ctx.lineTo(cladL[i].x, cladL[i].y);
+            ctx.closePath(); ctx.fill();
+
+            ctx.fillStyle = "rgba(0, 240, 255, 0.15)"; ctx.beginPath(); ctx.moveTo(coreU[0].x, coreU[0].y);
+            coreU.forEach(p => ctx.lineTo(p.x, p.y)); for(let i = coreL.length - 1; i >= 0; i--) ctx.lineTo(coreL[i].x, coreL[i].y);
+            ctx.closePath(); ctx.fill();
+
+            ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(cladU[0].x, cladU[0].y); cladU.forEach(p => ctx.lineTo(p.x, p.y)); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cladL[0].x, cladL[0].y); cladL.forEach(p => ctx.lineTo(p.x, p.y)); ctx.stroke();
+            ctx.setLineDash([5,5]); ctx.strokeStyle = "rgba(255,255,255,0.6)";
+            ctx.beginPath(); ctx.moveTo(coreU[0].x, coreU[0].y); coreU.forEach(p => ctx.lineTo(p.x, p.y)); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(coreL[0].x, coreL[0].y); coreL.forEach(p => ctx.lineTo(p.x, p.y)); ctx.stroke();
+            ctx.setLineDash([]); ctx.restore();
+
+            const entryY = cY; laserPivotPos = {x: startX, y: entryY}; laserNormalAngle = 0;
+            drawDashedNormal(startX, entryY, 0);
+
+            const i_rad = d.i * (Math.PI/180), incAngle = Math.PI - i_rad;
+            const Emitter = { x: startX + 150 * Math.cos(incAngle), y: entryY + 150 * Math.sin(incAngle) }; laserEmitterPos = Emitter;
+            drawLaserDevice(Emitter.x, Emitter.y, incAngle + Math.PI);
+            drawBeamSegment(Emitter, laserPivotPos, "#ff0055", 3.5);
+
+            let rayX = startX, rayY = entryY, rdx = Math.cos(d.r_in_rad), rdy = -Math.sin(d.r_in_rad);
+
+            const intersectSegment = (px, py, dx, dy, ax, ay, bx, by) => {
+                const s1_x = bx - ax, s1_y = by - ay, denom = -dy * s1_x + dx * s1_y;
+                if (Math.abs(denom) < 1e-6) return null;
+                const s = (-s1_y * (px - ax) + s1_x * (py - ay)) / denom, t = ( dx * (py - ay) - dy * (px - ax)) / denom;
+                if (s >= 1e-4 && t >= 0 && t <= 1) {
+                    let nx = -s1_y, ny = s1_x, len = Math.hypot(nx, ny); nx /= len; ny /= len;
+                    if (dx * nx + dy * ny > 0) { nx = -nx; ny = -ny; }
+                    return { s: s, x: px + s*dx, y: py + s*dy, nx, ny };
+                }
+                return null;
+            };
+
+            for(let bounce=0; bounce<50; bounce++) {
+                let hit = null, minDist = Infinity;
+                const checkBoundary = (arr) => {
+                    for(let i=0; i<arr.length-1; i++) {
+                        let h = intersectSegment(rayX, rayY, rdx, rdy, arr[i].x, arr[i].y, arr[i+1].x, arr[i+1].y);
+                        if (h && h.s < minDist) { minDist = h.s; hit = h; }
+                    }
+                };
+                checkBoundary(coreU); checkBoundary(coreL);
+                
+                let hExit = intersectSegment(rayX, rayY, rdx, rdy, coreU[coreU.length-1].x, coreU[coreU.length-1].y, coreL[coreL.length-1].x, coreL[coreL.length-1].y);
+                if (hExit && hExit.s < minDist) { minDist = hExit.s; hit = hExit; hit.isExit = true; hit.nx = -1; hit.ny = 0; }
+
+                if (!hit) break;
+                drawBeamSegment({x: rayX, y: rayY}, {x: hit.x, y: hit.y}, "#ff0055", 3);
+                
+                if (hit.isExit) {
+                    let angIn = Math.atan2(rdy, rdx), exitNorm = 0, i_exit = angIn - exitNorm;
+                    let sin_out = d.nCore * Math.sin(i_exit);
+                    if (Math.abs(sin_out) <= 1.0) {
+                        let out_ang = Math.asin(sin_out);
+                        drawBeamSegment({x: hit.x, y: hit.y}, {x: hit.x + 200*Math.cos(out_ang), y: hit.y + 200*Math.sin(out_ang)}, "#ff0055", 3.5);
+                    }
+                    break;
+                }
+                
+                let dot = rdx * hit.nx + rdy * hit.ny, cos_i = Math.abs(dot), sin_i = Math.sqrt(1 - cos_i*cos_i);
+                if (sin_i > d.nClad / d.nCore) {
+                    rdx = rdx + 2 * cos_i * hit.nx; rdy = rdy + 2 * cos_i * hit.ny; rayX = hit.x; rayY = hit.y;
+                } else {
+                    let sin_r = (d.nCore / d.nClad) * sin_i, cos_r = Math.sqrt(1 - sin_r*sin_r);
+                    let vX = rdx + cos_i * hit.nx, vY = rdy + cos_i * hit.ny, lenV = Math.hypot(vX, vY); vX /= lenV; vY /= lenV;
+                    let refDX = vX * sin_r - hit.nx * cos_r, refDY = vY * sin_r - hit.ny * cos_r;
+                    drawBeamSegment({x: hit.x, y: hit.y}, {x: hit.x + 100*refDX, y: hit.y + 100*refDY}, "rgba(255,0,85,0.4)", 2);
+                    break;
+                }
+            }
+        }
+
+        // --- HELPER DRAW FUNCTIONS ---
+        function getLineIntersection(p0_x, p0_y, p1_x, p1_y, p2_x, p2_y, p3_x, p3_y) {
+            const s1_x = p1_x - p0_x, s1_y = p1_y - p0_y, s2_x = p3_x - p2_x, s2_y = p3_y - p2_y;
+            const denom = (-s2_x * s1_y + s1_x * s2_y); if (Math.abs(denom) < 1e-6) return null;
+            const s = (-s1_y * (p0_x - p2_x) + s1_x * (p0_y - p2_y)) / denom, t = ( s2_x * (p0_y - p2_y) - s2_y * (p0_x - p2_x)) / denom;
+            if (s >= 0 && s <= 1 && t >= 0 && t <= 1) return { x: p0_x + (t * s1_x), y: p0_y + (t * s1_y) }; return null;
+        }
+        function drawDashedNormal(x, y, ang) {
+            ctx.save(); ctx.strokeStyle = "rgba(203, 213, 225, 0.45)"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
+            ctx.beginPath(); ctx.moveTo(x - 90 * Math.cos(ang), y - 90 * Math.sin(ang)); ctx.lineTo(x + 90 * Math.cos(ang), y + 90 * Math.sin(ang)); ctx.stroke(); ctx.restore();
+        }
+        function drawBeamSegment(pA, pB, color, width, isDashed = false) {
+            ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.shadowColor = color; ctx.shadowBlur = 14;
+            if (isDashed) ctx.setLineDash([6, 6]);
+            ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+            if (chkRayArrows && chkRayArrows.checked && !isDashed) {
+                ctx.translate((pA.x + pB.x)/2, (pA.y + pB.y)/2); ctx.rotate(Math.atan2(pB.y - pA.y, pB.x - pA.x));
+                ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-6, -5); ctx.lineTo(-4, 0); ctx.lineTo(-6, 5); ctx.fill();
+            }
+            if (isAnimatePulse && !isDashed) {
+                const px = pA.x + (pB.x - pA.x) * (pulseTime % 1), py = pA.y + (pB.y - pA.y) * (pulseTime % 1);
+                ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+        }
+        function drawLaserDevice(x, y, angle) {
+            ctx.save(); ctx.translate(x, y); ctx.strokeStyle = "rgba(0, 240, 255, 0.6)"; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke(); ctx.rotate(angle);
+            ctx.fillStyle = "#1e293b"; ctx.fillRect(-35, -13, 35, 26); ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 2; ctx.strokeRect(-35, -13, 35, 26);
+            ctx.fillStyle = "#facc15"; ctx.fillRect(-6, -7, 6, 14); ctx.rotate(-angle);
+            ctx.fillStyle = "rgba(0, 240, 255, 0.9)"; ctx.font = "bold 10px 'Orbitron', sans-serif"; ctx.textAlign = "center"; ctx.fillText("↔ DRAG", 0, -32); ctx.restore();
+        }
+        function drawArrow(x, baseY, tipY, color, label, isDraggable, isDashed = false) {
+            ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3.5; ctx.shadowColor = color; ctx.shadowBlur = 12;
+            if (isDashed) ctx.setLineDash([6, 6]);
+            ctx.beginPath(); ctx.moveTo(x, baseY); ctx.lineTo(x, tipY); ctx.stroke(); ctx.setLineDash([]);
+            const shaftLen = Math.abs(tipY - baseY), headH = Math.min(12, shaftLen * 0.6), headW = Math.min(7, shaftLen * 0.35), dir = (tipY < baseY) ? -1 : 1;
+            ctx.beginPath(); ctx.moveTo(x, tipY); ctx.lineTo(x - headW, tipY - dir * headH); ctx.lineTo(x + headW, tipY - dir * headH); ctx.closePath(); ctx.fill();
+            ctx.font = "bold 13px 'Orbitron', sans-serif"; ctx.textAlign = "center"; ctx.fillText(label, x, tipY - dir * (headH + 8));
+            if (isDraggable) { ctx.strokeStyle = "rgba(0, 255, 102, 0.6)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, tipY, 18, 0, Math.PI * 2); ctx.stroke(); }
+            ctx.restore();
+        }
+        function drawRotatedArrow(baseX, baseY, tipX, tipY, color, label, isDraggable, isDashed = false) {
+            ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3.5; ctx.shadowColor = color; ctx.shadowBlur = 12;
+            if (isDashed) ctx.setLineDash([6, 6]);
+            ctx.beginPath(); ctx.moveTo(baseX, baseY); ctx.lineTo(tipX, tipY); ctx.stroke(); ctx.setLineDash([]);
+            const angle = Math.atan2(tipY - baseY, tipX - baseX), shaftLen = Math.hypot(tipX - baseX, tipY - baseY), headH = Math.min(12, shaftLen * 0.6), headW = Math.min(7, shaftLen * 0.35);
+            ctx.translate(tipX, tipY); ctx.rotate(angle);
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-headH, -headW); ctx.lineTo(-headH, headW); ctx.closePath(); ctx.fill();
+            ctx.rotate(-angle); ctx.font = "bold 13px 'Orbitron', sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(label, Math.cos(angle)*(headH + 12), Math.sin(angle)*(headH + 12) + 5); ctx.restore();
+        }
+        function drawDimensionBar(x1, y1, x2, y2, label, color) {
+            ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x1, y1 - 6); ctx.lineTo(x1, y1 + 6); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x2, y2 - 6); ctx.lineTo(x2, y2 + 6); ctx.stroke();
+            ctx.font = "bold 11px 'JetBrains Mono', monospace"; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(label, (x1 + x2) / 2, y1 - 6); ctx.restore();
+        }
+        function drawAngleBadge(origin, ang1, ang2, label, color, rad) {
+            ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(origin.x, origin.y, rad, Math.min(ang1, ang2), Math.max(ang1, ang2)); ctx.stroke();
+            const mid = (ang1 + ang2) / 2, lx = origin.x + (rad + 18) * Math.cos(mid), ly = origin.y + (rad + 18) * Math.sin(mid);
+            ctx.fillStyle = "rgba(9, 14, 28, 0.92)"; ctx.fillRect(lx - 22, ly - 10, 44, 20);
+            ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.strokeRect(lx - 22, ly - 10, 44, 20);
+            ctx.fillStyle = color; ctx.font = "bold 11px 'JetBrains Mono', monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, lx, ly); ctx.restore();
+        }
+        function drawWatermark() {
+            ctx.save(); ctx.translate(canvas.width / 2, canvas.height / 2); ctx.rotate(-14 * (Math.PI / 180));
+            ctx.font = "bold 44px 'Orbitron', sans-serif"; ctx.fillStyle = "rgba(0, 240, 255, 0.04)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("RAY OPTICS LABORATORY", 0, 0); ctx.font = "bold 18px 'Rajdhani', sans-serif"; ctx.fillStyle = "rgba(0, 240, 255, 0.03)";
+            ctx.fillText("RAY OPTICS LABORATORY", 0, 32); ctx.restore();
+        }
+
+        function animate() { if (isAnimatePulse) pulseTime += 0.012; drawScene(); requestAnimationFrame(animate); }
+        sysSelect.value = "twoMirrors"; resizeCanvas(); updatePhysics(); animate();
+    </script>
+<script data-cfasync="false" id="plab-labcard">
+(function () {
+    var DATA = ["XII \u00b7 Ray Optics \u2014 Lenses & Mirrors", "Sign conventions turn geometry into algebra: measure everything from the pole, along the incident light.", [["Why does a pencil look bent in water?", "Rays refract at the surface because light changes speed between media \u2014 the brain traces them straight."], ["When does a convex lens behave as a diverger?", "When placed in a medium optically denser than the glass (n_medium > n_lens) \u2014 the bends reverse."], ["What image forms when an object sits at 2f of a lens?", "Same size, real and inverted, at 2f on the other side \u2014 symmetric point of the lens."]], "Place the object at exactly 2f and measure the image distance. Why must it also be 2f?"];
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var ov = document.getElementById('plabHelpOv');
+        var card = ov ? ov.querySelector('.plabHelpCard') : null;
+        if (!card) return;
+        var st = document.createElement('style');
+        st.textContent = '.plabLc{border-top:1px solid rgba(6,182,212,0.3);margin-top:14px;padding-top:12px;text-align:left}' +
+            '.plabLcTag{font-size:0.58rem;font-weight:800;letter-spacing:1.4px;color:#06B6D4;text-transform:uppercase;margin-bottom:6px}' +
+            '.plabLcCon{font-size:0.8rem;line-height:1.5;color:#F1F5F9;margin-bottom:10px}' +
+            '.plabLcViva{font-size:0.55rem;font-weight:800;letter-spacing:1.2px;color:#22D3EE;text-transform:uppercase;margin-bottom:5px}' +
+            '.plabLcQ{font-size:0.78rem;color:#CBD5E1;padding:6px 8px;border-radius:8px;cursor:pointer;list-style:none}' +
+            '.plabLcQ:hover{background:rgba(34,211,238,0.08)}' +
+            '.plabLcA{display:none;font-size:0.74rem;color:#7DD3FC;padding:2px 8px 8px 20px;line-height:1.5}' +
+            '.plabLcA.open{display:block}' +
+            '.plabLcQuest{font-size:0.74rem;line-height:1.5;color:#67E8F9;background:rgba(6,182,212,0.08);border:1px dashed rgba(6,182,212,0.4);border-radius:10px;padding:8px 10px;margin-top:10px}';
+        card.appendChild(st);
+        function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+        var box = el('div', 'plabLc');
+        box.appendChild(el('div', 'plabLcTag', '🎓 Lab Card — ' + DATA[0]));
+        box.appendChild(el('div', 'plabLcCon', DATA[1]));
+        box.appendChild(el('div', 'plabLcViva', 'Tap a question → the answer'));
+        DATA[2].forEach(function (qa) {
+            var q = el('div', 'plabLcQ', 'Q. ' + qa[0]);
+            var a = el('div', 'plabLcA', qa[1]);
+            q.addEventListener('click', function () { a.classList.toggle('open'); });
+            box.appendChild(q); box.appendChild(a);
+        });
+        var quest = el('div', 'plabLcQuest');
+        quest.appendChild(document.createTextNode('🎯 Try this: '));
+        quest.appendChild(document.createTextNode(DATA[3]));
+        box.appendChild(quest);
+        card.appendChild(box);
+    });
+})();
+</script>
+<script data-cfasync="false">
+(function () {
+    function ready(f) { if (document.readyState !== 'loading') f(); else document.addEventListener('DOMContentLoaded', f); }
+    ready(function () {
+        var bar = document.querySelector('.plabTopBar');
+        if (!bar || document.getElementById('plabSnapBtn')) return;
+        var b = document.createElement('button');
+        b.className = 'plabHome';
+        b.id = 'plabSnapBtn';
+        b.style.background = 'rgba(15,23,42,0.92)';
+        b.style.color = '#7DD3FC';
+        b.style.border = '1px solid rgba(56,189,248,0.5)';
+        b.style.boxShadow = 'none';
+        b.textContent = '📷 PNG';
+        b.addEventListener('click', function () {
+            try {
+                var cs = document.querySelectorAll('canvas'), best = null;
+                for (var i = 0; i < cs.length; i++) { if (!best || cs[i].width * cs[i].height > best.width * best.height) best = cs[i]; }
+                if (!best) return;
+                var a = document.createElement('a');
+                a.download = 'physicslab-' + location.pathname.split('/').pop().replace(/\.html$/, '') + '.png';
+                a.href = best.toDataURL('image/png');
+                a.click();
+            } catch (e) {}
+        });
+        bar.appendChild(b);
+    });
+})();
+</script>
+<script data-cfasync="false" src="../plab-redesign.js?v=304"></script>
+<script data-cfasync="false" src="../simulation-lab.js?v=304"></script>
+<script data-cfasync="false" src="../vendor/supabase.js?v=350"></script>
+<script data-cfasync="false" src="../access.js?v=800"></script>
+<script data-cfasync="false" src="../suba-intelligence.js?v=800"></script>
+<script src="../learning-progress.js?v=403"></script>
+<script src="lab-clean.js?v=414"></script>
+</body>
+</html>

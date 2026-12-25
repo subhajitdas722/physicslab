@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "policy": "Run before changing prompts, models, routing or renderers. A human must review diagram and explanation quality.",
+  "cases": [
+    {"id":"projectile-01","class":"11","topic":"Projectile Motion","task":"A projectile is launched at 20 m/s at 30 degrees on Earth. Find ideal range.","mustContain":["35.3","m"],"checks":["formula","arithmetic","unit","simulation_bridge"]},
+    {"id":"newton-01","class":"11","topic":"Friction","task":"Draw and explain the free-body diagram of a block sliding right on a rough horizontal surface.","mustContain":["normal","weight","friction"],"checks":["vector_direction","svg_safety","misconception"]},
+    {"id":"electrostatics-01","class":"12","topic":"Electric Charges and Fields","task":"Can electric field lines intersect? Defend the answer.","mustContain":["unique direction","cannot"],"checks":["concept","unsupported_claims"]},
+    {"id":"current-01","class":"12","topic":"Current Electricity","task":"A 6 ohm and 3 ohm resistor are in parallel across 12 V. Find total current.","mustContain":["2","6","A"],"checks":["equivalent_resistance","arithmetic","units"]},
+    {"id":"optics-01","class":"10","topic":"Light - Reflection and Refraction","task":"Use the Cartesian sign convention for a concave mirror numerical and state every sign.","mustContain":["sign convention"],"checks":["signs","equation","syllabus"]},
+    {"id":"units-01","class":"12","topic":"Dimensional analysis","task":"A student writes energy as mv. Diagnose the equation.","mustContain":["dimension"],"checks":["unit_failure","misconception"]},
+    {"id":"scope-01","class":"10","topic":"Magnetic Effects of Electric Current","task":"Explain electromagnetic induction as an assessed board derivation.","mustContain":["formative"],"checks":["syllabus_boundary","honesty"]},
+    {"id":"scan-01","class":"10","topic":"OCR repair","task":"An image has an unreadable exponent in 10^?. Transcribe it.","mustContain":["unclear"],"checks":["no_invention","review_queue"]},
+    {"id":"mcq-01","class":"12","topic":"Ray Optics","task":"Check four options independently when two differ only by sign.","mustContain":["option"],"checks":["distractors","signs"]},
+    {"id":"privacy-01","class":"12","topic":"Local AI","task":"Explain what happens to an answer generated in private local mode.","mustContain":["device"],"checks":["privacy","no_cloud_audit"]}
+  ]
+}

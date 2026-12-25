@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>Human Eye Optics Laboratory · PhysicsLab</title>
+<link rel="stylesheet" href="../assets/eye-optics.css?v=648">
+</head>
+<body>
+<div class="desktop-message"><div><span>◉</span><h1>Desktop laboratory</h1><p>This detailed eye-optics laboratory currently requires a desktop or laptop display at least 900 pixels wide.</p><a href="../index.html#student-home">Return to laboratories</a></div></div>
+<header class="lab-bar">
+ <a class="brand" href="../index.html#student-home" aria-label="PhysicsLab home"><b>PL</b><span>PhysicsLab</span></a>
+ <div class="lab-title"><strong>Human Eye Optics</strong><small>GEOMETRICAL OPTICS · CLASSES X & XII</small></div>
+ <nav><button id="focusModeBtn" class="nav-primary" type="button">Focus mode</button><details class="nav-learning" id="learningMenu"><summary>Learning tools</summary><div><button id="learningLabBtn" type="button">Discovery lab</button><button id="guideBtn" type="button">Quick guide</button></div></details><a class="nav-quiet" href="../index.html#student-home">All labs</a></nav>
+</header>
+<main class="lab-grid" id="labGrid">
+ <aside class="control-panel" id="controlPanel">
+  <div class="panel-heading futuristic-heading"><div><small>CONTROL DECK</small><h2>Experiment inputs</h2></div><button class="panel-toggle" id="leftToggle" type="button" aria-label="Collapse controls">−</button></div>
+  <div class="panel-scroll">
+   <section class="control-card profile-card">
+    <div class="card-kicker"><span>01</span><b>VISION PROFILE</b></div>
+    <label class="field"><span>Eye model</span><select id="condition"><option value="normal">Normal eye</option><option value="myopia">Myopic eye</option><option value="hyperopia">Hypermetropic eye</option></select></label>
+    <details class="theory-reveal"><summary>Why this happens</summary><div class="condition-note" id="conditionNote"></div></details>
+    <div class="scenario-strip"><span id="scenarioRange">Flexible focus</span><span id="scenarioAnatomy">Normal length</span></div>
+   </section>
+   <section class="control-card target-card">
+    <div class="card-kicker"><span>02</span><b>TARGET & FOCUS</b></div>
+    <div class="distance-presets" aria-label="Object-distance presets"><button type="button" data-distance="0.25">Nearby · 25 cm</button><button type="button" data-distance="6">Far · 6 m</button></div>
+    <label class="range-field"><span>Object distance <output id="distanceOut"></output></span><input id="distance" type="range" min="0.15" max="6" step="0.01" value="1"></label>
+    <label class="switch focus-switch"><input id="autoFocus" type="checkbox" checked><span><b>Automatic accommodation</b><small>Let the crystalline lens respond</small></span></label>
+    <label class="range-field" id="accommodationField"><span>Accommodation <output id="accommodationOut"></output></span><input id="accommodation" type="range" min="0" max="10" step="0.1" value="0"></label>
+    <details class="advanced-control"><summary>Advanced aperture control</summary><label class="range-field"><span>Pupil diameter <output id="pupilOut"></output></span><input id="pupil" type="range" min="2" max="8" step="0.1" value="4"></label><p>Smaller pupils reduce the blur circle but do not remove refractive error.</p></details>
+   </section>
+   <section class="control-card correction-card">
+    <div class="card-kicker"><span>03</span><b>CORRECTION LAB</b></div>
+    <div class="correction-advisor"><div><small>MODEL RECOMMENDATION</small><strong id="recommendedPowerOut">0.00 D</strong></div><span id="lensTypeOut">No lens required</span></div>
+    <label class="range-field"><span>Trial lens power <output id="correctionOut"></output></span><input id="correction" type="range" min="-8" max="8" step="0.25" value="0"></label>
+    <div class="button-row"><button id="autoCorrect" type="button">Apply recommendation</button><button id="clearLens" class="muted" type="button">Remove</button></div>
+   </section>
+   <details class="control-card anatomy-controls compact-tool-card tool-reveal">
+    <summary><span>04</span><b>Anatomy tools</b></summary>
+    <label class="switch"><input id="showLabels" type="checkbox" checked><span>Structure markers</span></label>
+    <button id="accommodationStudioBtn" class="wide" type="button">Open accommodation studio</button>
+    <button id="anatomyReset" class="wide muted" type="button">Reset inspection</button>
+   </details>
+  </div>
+ </aside>
+ <section class="experiment-stage">
+  <div class="stage-heading"><div><small id="modeKicker">NORMAL EYE</small><h1 id="modeTitle">Focus light on the retina</h1><p id="modeDescription">Move the object and observe how accommodation maintains a sharp retinal image.</p></div><div class="stage-hud"><span id="targetHud">Target · 1.0 m</span><span id="lensHud">Lens · 0.00 D</span><div class="focus-badge" id="focusBadge">SHARP FOCUS</div></div></div>
+  <div class="visual-grid">
+   <article class="visual-card vision-card">
+    <header><span>INTERACTIVE EYE ANATOMY</span><div class="vision-stage-status"><div class="anatomy-view-switch" aria-label="Anatomy view"><button id="anatomy2dBtn" class="active" type="button">2D</button><button id="anatomy3dBtn" type="button">3D</button></div><button id="anatomyExpand" type="button">Expand</button><button id="textbookOpen" type="button">Textbook guide</button></div></header>
+    <canvas id="visionCanvas" aria-label="Interactive 2D anatomical cross-section of the human eye"></canvas>
+    <div class="eye3d-stage" id="eye3dStage" hidden>
+     <canvas id="eye3dCanvas" aria-label="Interactive detailed 3D anatomical model of the human eye"></canvas>
+     <div class="eye3d-labels" id="eye3dLabels" aria-label="Visible 3D eye structure labels"><svg id="eye3dLabelLines" aria-hidden="true"></svg></div>
+     <div class="eye3d-loading" id="eye3dLoading"><i></i><span>Loading detailed anatomy…</span></div>
+     <div class="eye3d-toolbar"><button id="eye3dCutaway" class="active" type="button">Cutaway</button><button id="eye3dSurface" type="button">Exterior</button><button id="eye3dLabelsToggle" class="active" type="button" aria-pressed="true">Labels on</button><button id="eye3dReset" type="button">Reset view</button></div>
+     <div class="eye3d-hint" id="eye3dHint"><b>3D ANATOMY</b><span>Drag to rotate · scroll to zoom · click a structure</span></div>
+     <div class="eye3d-selection" id="eye3dSelection" hidden><small>SELECTED STRUCTURE</small><strong id="eye3dSelectionName">Structure</strong></div>
+    </div>
+    <div class="anatomy-detail" id="anatomyDetail" hidden>
+     <section class="anatomy-detail-card" role="dialog" aria-modal="true" aria-labelledby="anatomyDetailTitle">
+      <button id="anatomyDetailClose" type="button" aria-label="Close anatomy detail">×</button>
+      <div class="anatomy-zoom"><canvas id="anatomyZoomCanvas" aria-label="Magnified eye structure"></canvas></div>
+      <div class="anatomy-copy"><small>ANATOMY INSPECTION</small><h2 id="anatomyDetailTitle">Structure</h2><p id="anatomyDetailText"></p><div class="anatomy-fact"><b>FUNCTION</b><span id="anatomyDetailFunction"></span></div><div class="anatomy-fact"><b>LEARNING LINK</b><span id="anatomyDetailLearning"></span></div><div class="accommodation-demo" id="accommodationDemo" hidden><div class="accommodation-demo-head"><div><b>ACCOMMODATION STUDIO</b><span id="accommodationPreviewState">Relaxed · far focus</span></div><button id="accommodationAnimate" type="button">Pause</button></div><canvas id="accommodationCanvas" aria-label="Animated crystalline lens accommodation"></canvas><div class="accommodation-response-grid"><div><small>LENS</small><strong id="studioLensState">Flatter</strong></div><div><small>CILIARY MUSCLE</small><strong id="studioCiliaryState">Relaxed</strong></div><div><small>ZONULES</small><strong id="studioZonuleState">Taut</strong></div></div><div class="accommodation-scale"><span>Far</span><input id="accommodationPreview" type="range" min="0" max="1" step="0.01" value="0"><span>Near</span></div></div></div>
+     </section>
+    </div>
+    <details class="anatomy-browser">
+     <summary>Browse eye structures</summary>
+     <div class="anatomy-rail" id="anatomyRail" aria-label="Eye structures">
+      <button data-part="cornea">Cornea</button><button data-part="iris">Iris & pupil</button><button data-part="lens">Crystalline lens</button><button data-part="ciliary">Ciliary body</button><button data-part="retina">Retina</button><button data-part="fovea">Fovea</button><button data-part="disc">Optic disc</button><button data-part="nerve">Optic nerve</button>
+     </div>
+    </details>
+   </article>
+   <article class="visual-card ray-card">
+    <header><span id="comparisonTitle">NORMAL-EYE FOCUS COMPARISON</span><div class="ray-card-actions"><span class="animation-status" id="animationStatus"><i></i>RAYS</span><button id="comparisonReplay" type="button" aria-label="Replay ray animation" title="Replay animation">↻</button><button id="comparisonMotion" type="button">Pause</button><button id="comparisonExpand" type="button">Expand</button></div></header>
+    <canvas id="rayCanvas" aria-label="Eye ray diagram showing image focus relative to the retina"></canvas>
+    <div class="diagram-key"><span><i class="ray"></i>Light rays</span><span><i class="retina"></i>Retina</span><span><i class="focus"></i>Optical focus</span></div>
+   </article>
+  </div>
+ </section>
+ <aside class="analysis-panel" id="analysisPanel">
+  <div class="panel-heading futuristic-heading"><div><small>OPTICS CONSOLE</small><h2>Live analysis</h2></div><button class="panel-toggle" id="rightToggle" type="button" aria-label="Collapse analysis">−</button></div>
+  <div class="panel-scroll">
+   <section class="analysis-card focus-monitor" id="focusMonitor">
+    <div class="console-title"><div><small>RETINAL FOCUS</small><strong id="focusStateOut">Sharp focus</strong></div><i class="console-live">LIVE</i></div>
+    <div class="focus-track"><i class="retina-tick"></i><span id="focusMarker"></span></div>
+    <div class="focus-track-labels"><span>Before</span><b>Retina</b><span>Behind</span></div>
+    <p id="focusSummary">The optical image is aligned with the retinal surface.</p>
+   </section>
+   <details class="console-detail-group">
+    <summary><span>Detailed analysis</span><small>Measurements, interpretation and theory</small></summary>
+   <section class="analysis-card measurement-card">
+    <div class="measurement-head"><div><small>OPTICAL MEASUREMENTS</small><strong><span id="errorOut">—</span> focus offset</strong></div><div><small>BLUR CIRCLE</small><b id="blurOut">—</b></div></div>
+    <details class="measurement-details"><summary>Full optical values</summary><div class="readout-grid console-readouts">
+     <div><small>Eye power</small><strong id="eyePowerOut">—</strong></div><div><small>Total power</small><strong id="totalPowerOut">—</strong></div>
+     <div><small>Image distance</small><strong id="imageDistanceOut">—</strong></div><div><small>Retina plane</small><strong id="retinaOut">—</strong></div>
+    </div></details>
+   </section>
+   <section class="analysis-card accommodation-monitor">
+    <div class="console-title"><div><small>ACCOMMODATION RESPONSE</small><strong id="accommodationStateOut">Relaxed lens</strong></div><span id="pupilStateOut">4.0 mm pupil</span></div>
+    <div class="power-meter"><span id="accommodationFill"></span></div>
+    <div class="meter-labels"><span>Flatter · distance</span><span>Thicker · near</span></div>
+   </section>
+   <section class="analysis-card prescription-card">
+    <div><small>PRESCRIPTION ADVISOR</small><strong id="prescriptionPowerOut">0.00 D</strong><span id="prescriptionLensType">No correction required</span></div>
+    <button id="applyRecommendedRight" type="button">Apply</button>
+   </section>
+   <section class="analysis-card diagnosis"><small>INTERPRETATION</small><h3 id="diagnosisTitle"></h3><p id="diagnosisText"></p></section>
+   <section class="analysis-card mission-card"><small>MISSION</small><p id="challengeText">Move the object from 6 m to 25 cm and observe accommodation.</p></section>
+   <details class="analysis-card advanced-model"><summary>Advanced paraxial model</summary><div class="formula">L′ = L + P</div><div class="formula">L<sub>cornea</sub> = L<sub>lens</sub> / (1 − dL<sub>lens</sub>)</div><p id="equationText"></p></details>
+   <details class="analysis-card source compact-source"><summary>Model and attribution</summary><p>Interactive cross-sectional anatomy with separate textbook defect/correction ray comparisons. Educational visualization—not a clinical instrument.</p><a href="../assets/eye/ATTRIBUTION.md" target="_blank" rel="noopener">Attribution and technical notes</a></details>
+   </details>
+  </div>
+ </aside>
+ <button class="edge-toggle left" id="leftEdge" type="button" aria-label="Show controls">›</button>
+ <button class="edge-toggle right" id="rightEdge" type="button" aria-label="Show analysis">‹</button>
+</main>
+<div class="lab-toast" id="labToast" hidden><b id="labToastTitle">Updated</b><span id="labToastText"></span></div>
+<div class="learning-shade" id="learningShade" hidden></div>
+<section class="learning-dialog" id="learningDialog" role="dialog" aria-modal="true" aria-labelledby="learningTitle" hidden>
+ <header><div><small>STUDENT DISCOVERY LAB</small><h2 id="learningTitle">Experience, predict and investigate</h2></div><button id="learningClose" type="button" aria-label="Close student tools">×</button></header>
+ <nav class="learning-tabs"><button class="active" data-tool="experience">Vision experience</button><button data-tool="challenge">Challenge</button><button data-tool="activities">Activities</button></nav>
+ <div class="learning-pane experience-pane" data-pane="experience">
+  <div class="experience-toolbar"><div><small>LIVE VISION SIMULATOR</small><h3 id="experienceTitle">Current viewing condition</h3></div><div class="experience-distance"><button data-experience-distance="0.25">Near text</button><button data-experience-distance="6">Distant board</button></div></div>
+  <div class="experience-grid">
+   <article><header><span>WITHOUT CORRECTION</span><b id="uncorrectedBlurOut">—</b></header><div class="vision-preview"><div id="uncorrectedScene" class="preview-scene"><strong>OPTICS LAB</strong><p>Read the smallest clear line</p><i>A B C D E F</i></div></div><p id="uncorrectedExperienceText"></p></article>
+   <article class="corrected-preview"><header><span>WITH CURRENT LENS</span><b id="correctedBlurOut">—</b></header><div class="vision-preview"><div id="correctedScene" class="preview-scene"><strong>OPTICS LAB</strong><p>Read the smallest clear line</p><i>A B C D E F</i></div></div><p id="correctedExperienceText"></p></article>
+  </div>
+ </div>
+ <div class="learning-pane challenge-pane" data-pane="challenge" hidden>
+  <small>MAKE A PREDICTION</small><h3 id="challengeQuestion">Where will the image form?</h3><p id="challengeContext"></p><div class="challenge-options" id="challengeOptions"></div><div class="challenge-feedback" id="challengeFeedback" hidden></div><button class="next-challenge" id="nextChallenge" type="button">Next challenge</button>
+ </div>
+ <div class="learning-pane activities-pane" data-pane="activities" hidden>
+  <article class="activity-card"><div><small>ACTIVITY 01</small><h3>Find your blind spot</h3><p>Close your left eye, fix your right eye on the cross, then move the dot slowly until it disappears.</p></div><div class="blindspot-stage"><b>+</b><i id="blindspotDot"></i></div><label><span>Dot separation</span><input id="blindspotDistance" type="range" min="25" max="85" value="62"></label></article>
+  <article class="activity-card"><div><small>ACTIVITY 02</small><h3>Pupil light reflex</h3><p>Compare the pupil in bright and dim conditions. The iris changes aperture—not lens power.</p><div class="light-buttons"><button data-light="bright">Bright light</button><button class="active" data-light="dim">Dim light</button></div></div><div class="pupil-demo dim" id="pupilDemo"><span></span></div></article>
+ </div>
+</section>
+<div class="guide-shade" id="guideShade" hidden></div>
+<section class="guide-dialog" id="guideDialog" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden>
+ <button id="guideClose" aria-label="Close guide">×</button><small>QUICK START</small><h2 id="guideTitle">Investigate image formation in the eye</h2>
+ <ol><li>Select normal vision or a vision defect.</li><li>Click an anatomical structure to open its magnified inspection window; click outside it to close.</li><li>Compare nearby and distant objects using the distance presets.</li><li>Study the animated defect-and-correction diagrams, then apply a lens and minimize the focus error.</li></ol>
+</section>
+<div class="textbook-shade" id="textbookShade" hidden></div>
+<section class="textbook-dialog" id="textbookDialog" role="dialog" aria-modal="true" aria-labelledby="textbookTitle" hidden>
+ <header><div><small>TEXTBOOK EXPLANATION</small><h2 id="textbookTitle">Vision defect and correction</h2></div><button id="textbookClose" type="button" aria-label="Close textbook guide">×</button></header>
+ <div class="textbook-tabs" role="tablist"><button id="referenceTab" class="active" type="button" role="tab">Uploaded myopia reference</button><button id="dynamicTab" type="button" role="tab">Interactive comparison</button></div>
+ <div class="textbook-pane dynamic" id="dynamicTextbookPane">
+  <canvas id="textbookCanvas" aria-label="Enlarged textbook comparison of the selected eye condition"></canvas>
+  <div class="textbook-facts"><article><small>CAUSE</small><h3 id="factCauseTitle"></h3><p id="factCause"></p></article><article><small>CORRECTION</small><h3 id="factCorrectionTitle"></h3><p id="factCorrection"></p></article><article><small>RESULT</small><h3 id="factResultTitle"></h3><p id="factResult"></p></article></div>
+ </div>
+ <div class="textbook-pane reference" id="referenceTextbookPane" hidden><img src="../assets/eye/myopia-textbook-reference.png" alt="Uploaded textbook reference explaining myopia and its correction"><p>Uploaded reference: myopic eye without correction and with a concave corrective lens.</p></div>
+</section>
+<script type="module" src="../assets/eye-optics.js?v=648"></script>
+</body>
+</html>

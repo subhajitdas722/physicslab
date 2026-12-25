@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admission — PhysicsLab · Subhajit Sir</title>
+<script src="vendor/supabase.js?v=350"></script>
+<style>
+:root { --page:#0B1220; --card:#111A2E; --text:#E5E7EB; --muted:#94A3B8; --pri:#6366F1; --ok:#10B981; --iborder:#24304A; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Segoe UI', system-ui, sans-serif; background:radial-gradient(1200px 600px at 50% -10%, #1E1B4B, var(--page)); color:var(--text); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:22px; }
+.card { width:100%; max-width:480px; background:var(--card); border:1px solid var(--iborder); border-radius:22px; padding:28px; }
+.logo { text-align:center; font-size:2rem; }
+h1 { text-align:center; font-size:1.35rem; margin:8px 0 4px; }
+.sub { text-align:center; color:var(--muted); font-size:0.85rem; margin-bottom:20px; line-height:1.5; }
+label { display:block; font-size:0.74rem; font-weight:800; margin:13px 0 5px; color:var(--muted); letter-spacing:0.3px; }
+input, select, textarea { width:100%; background:var(--page); border:1px solid var(--iborder); color:var(--text); border-radius:12px; padding:11px 13px; font-family:inherit; font-size:0.9rem; outline:none; }
+input:focus, textarea:focus { border-color:var(--pri); }
+.btn { width:100%; margin-top:20px; background:linear-gradient(135deg, var(--pri), #8B5CF6); color:#fff; border:none; border-radius:12px; padding:14px; font-size:0.95rem; font-weight:800; cursor:pointer; }
+.btn:disabled { opacity:0.6; }
+.done { text-align:center; padding:22px 6px; display:none; }
+.done .big { font-size:2.6rem; }
+.done h2 { margin:10px 0 6px; }
+.done p { color:var(--muted); font-size:0.86rem; line-height:1.6; }
+.hint { text-align:center; margin-top:16px; font-size:0.74rem; color:var(--muted); }
+</style>
+<script data-cfasync="false" src="theme-sync.js?v=304"></script>
+<link rel="stylesheet" href="plab-redesign.css?v=304">
+</head>
+<body>
+<div class="card">
+    <div class="logo">🎓</div>
+    <h1>Join PhysicsLab</h1>
+    <p class="sub">Physics for Class XI · XII · JEE · NEET · BSc<br>— Subhajit Sir · limited seats per batch</p>
+    <form id="admForm">
+        <label>STUDENT NAME *</label>
+        <input id="aName" required maxlength="60" placeholder="Full name">
+        <label>WHATSAPP NUMBER *</label>
+        <input id="aPhone" required inputmode="numeric" maxlength="12" placeholder="10-digit mobile">
+        <label>CLASS / BATCH</label>
+        <select id="aClass">
+            <option>Class XI</option><option>Class XII</option><option>JEE</option><option>NEET</option><option>BSc Major</option><option>BSc Minor</option>
+        </select>
+        <label>TARGET EXAM (optional)</label>
+        <input id="aGoal" maxlength="60" placeholder="e.g. NEET 2027, Board + JEE">
+        <label>ANYTHING SIR SHOULD KNOW? (optional)</label>
+        <textarea id="aNote" rows="3" maxlength="400" placeholder="School timings, weak chapters, preferred batch time…"></textarea>
+        <button class="btn" type="submit">🎯 Submit admission request</button>
+    </form>
+    <div class="done" id="admDone">
+        <div class="big">🎉</div>
+        <h2>Request received!</h2>
+        <p>Sir will call/WhatsApp you within 24 hours with the batch timing and the first free class date.</p>
+    </div>
+    <p class="hint">Your details go only to Subhajit Sir — never shared.</p>
+</div>
+<script>
+    const sb = window.supabase.createClient('https://seqafrzlsvbzhswoemgi.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlcWFmcnpsc3Ziemhzd29lbWdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1ODQ1MDcsImV4cCI6MjEwMzE2MDUwN30.tUDIYAM0R4dZjjMdTv2vM87uPsRRZ_k9uMk1SsgMVxk');
+    document.getElementById('admForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('aName').value.trim();
+        const phone = document.getElementById('aPhone').value.replace(/[^0-9]/g, '');
+        if (!name || phone.length < 10) { alert('Please give the name and a valid 10-digit WhatsApp number.'); return; }
+        const btn = e.target.querySelector('.btn');
+        btn.disabled = true; btn.innerText = 'Sending…';
+        const { error } = await sb.from('leads').insert({
+            name,
+            phone,
+            class_level: document.getElementById('aClass').value,
+            goal: document.getElementById('aGoal').value.trim() || null,
+            note: document.getElementById('aNote').value.trim() || null
+        });
+        if (error) { btn.disabled = false; btn.innerText = '🎯 Submit admission request'; alert('Could not send — please WhatsApp Sir directly.'); return; }
+        document.getElementById('admForm').style.display = 'none';
+        document.getElementById('admDone').style.display = 'block';
+    });
+</script>
+<script data-cfasync="false" src="plab-redesign.js?v=304"></script>
+</body>
+</html>

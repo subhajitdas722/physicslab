@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "provider": "Supabase Storage",
+  "project_ref": "seqafrzlsvbzhswoemgi",
+  "bucket": "resources",
+  "prefix": "physicslab-static-v1",
+  "public_base": "https://seqafrzlsvbzhswoemgi.supabase.co/storage/v1/object/public/resources/physicslab-static-v1/",
+  "object_count": 2836,
+  "local_bytes": 83957154
+}

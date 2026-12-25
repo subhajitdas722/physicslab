@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotational Dynamics Laboratory | PhysicsLab</title>
+<meta name="description" content="Investigate torque, moment of inertia and angular acceleration with a precise two-dimensional rotational dynamics experiment.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='86'>↻</text></svg>">
+<link rel="stylesheet" href="../assets/rotational.css?v=651">
+<link rel="stylesheet" href="lab-clean.css?v=414">
+</head>
+<body>
+<div class="desktop-only-message"><section><i>↻</i><h1>Desktop laboratory</h1><p>Rotational Dynamics currently uses the larger working area of a desktop or laptop.</p><a href="../index.html#student-home">Return to laboratories</a></section></div>
+<div class="plabTopBar"><a class="plabHome" href="../index.html#student-home">All labs</a><span class="plabChapter">CLASS XI · ROTATION</span></div>
+<div class="rotation-layout">
+ <aside class="rotation-sidebar setup-side" aria-label="Experiment setup">
+  <header class="rotation-side-head"><i>τ</i><span><small>EXPERIMENT SETUP</small><b id="rotationScenarioTitle">Torque Explorer</b></span></header>
+  <div class="rotation-scroll">
+   <section class="rotation-topic-picker"><label>Textbook experiment<select id="rotTopic"><option value="torque">Torque and angular acceleration</option><option value="inertia">Moment of inertia and mass distribution</option><option value="massaxis">Centre of mass & axis theorems</option><option value="angular">Angular momentum conservation</option></select></label></section>
+   <section class="rotation-task">
+    <span>CURRENT INVESTIGATION</span><h2 id="rotationTaskTitle">Does the point of application matter?</h2><p id="rotationTaskText">Keep force and angle fixed. Test the same force at three radii.</p>
+    <div id="rotationTaskButtons"><button type="button" data-test-value="25">25%</button><button type="button" data-test-value="60">60%</button><button type="button" data-test-value="100">100%</button></div>
+    <small id="rotationTaskState">0 of 3 tested</small>
+   </section>
+   <section class="rotation-panel">
+    <header><span>Rotating body</span></header>
+    <label>Shape<select id="rotShape"><option value="disc">Solid disc</option><option value="ring">Thin ring</option><option value="sphere">Solid sphere</option><option value="rod">Rod about centre</option></select></label>
+    <div class="rotation-read"><span>Mass</span><output id="rotMassOut">4.0 kg</output></div><input id="rotMass" type="range" min="1" max="10" step=".5" value="4">
+    <div class="rotation-read"><span>Radius / half-length</span><output id="rotRadiusOut">1.20 m</output></div><input id="rotRadius" type="range" min=".5" max="2" step=".05" value="1.2">
+   </section>
+   <section class="rotation-panel">
+    <header><span>Applied force</span></header>
+    <div class="rotation-read"><span>Force</span><output id="rotForceOut">12.0 N</output></div><input id="rotForce" type="range" min="0" max="30" step=".5" value="12">
+    <div class="rotation-read"><span>Application radius</span><output id="rotLeverOut">1.20 m</output></div><input id="rotLever" type="range" min="0" max="100" step="1" value="100">
+    <div class="rotation-read"><span>Force angle φ</span><output id="rotAngleOut">90°</output></div><input id="rotAngle" type="range" min="0" max="180" step="1" value="90">
+    <label>Rotation direction<select id="rotDirection"><option value="1">Anticlockwise</option><option value="-1">Clockwise</option></select></label>
+    <p class="rotation-inline-help">You can also drag the force point and arrow directly in the experiment.</p>
+   </section>
+   <details class="rotation-advanced">
+    <summary>Advanced control</summary>
+    <section class="rotation-panel">
+     <div class="rotation-read"><span>Axle-friction torque</span><output id="rotFrictionOut">0.0 N·m</output></div><input id="rotFriction" type="range" min="0" max="8" step=".1" value="0">
+     <label class="rotation-check"><input id="rotVectors" type="checkbox" checked> Show force construction</label>
+     <label class="rotation-check"><input id="rotTrail" type="checkbox" checked> Show angular trail</label>
+    </section>
+   </details>
+  </div>
+ </aside>
+ <main class="rotation-stage" id="rotationStage" tabindex="0">
+  <canvas id="rotationCanvas" aria-label="Two-dimensional rotating body and applied force"></canvas>
+  <div class="rotation-stage-note"><small>LIVE EXPERIMENT</small><b id="rotationState">Ready</b><span id="rotationObservation">At 90°, the complete force is tangential.</span></div>
+  <div class="rotation-model"><span id="rotationModel">Solid disc</span><b id="rotationDirectionRead">ANTICLOCKWISE</b></div>
+  <div class="rotation-drag-help"><i>↔</i><span><b>Direct manipulation</b>Drag the yellow point to change radius · drag the force-arrow tip to change force and angle</span></div>
+  <button type="button" class="rotation-collapse left" id="rotationLeft" aria-label="Hide experiment setup">‹</button>
+  <button type="button" class="rotation-collapse right" id="rotationRight" aria-label="Hide live results">›</button>
+  <div class="rotation-console">
+   <div class="rotation-speed"><span>Angular speed</span><b><output id="rotOmegaOut">0.00</output> rad/s</b></div>
+   <button type="button" id="rotReset" class="secondary" aria-label="Reset experiment">↺</button>
+   <button type="button" id="rotRun" class="primary">Run experiment</button>
+   <button type="button" id="rotStep" class="secondary">Step</button>
+   <div class="rotation-time"><span>Time</span><b id="rotTimeOut">0.00 s</b></div>
+  </div>
+ </main>
+ <aside class="rotation-sidebar result-side" aria-label="Live results">
+  <header class="rotation-side-head"><i>Σ</i><span><small>LIVE RESULTS</small><b>Rotation analysis</b></span></header>
+  <div class="rotation-scroll">
+   <section class="rotation-panel result-grid">
+    <span><small>Moment of inertia</small><b id="rotIOut">2.88 kg·m²</b></span>
+    <span><small>Applied torque</small><b id="rotTorqueOut">14.40 N·m</b></span>
+    <span><small>Net torque</small><b id="rotNetOut">14.40 N·m</b></span>
+    <span><small>Angular acceleration</small><b id="rotAlphaOut">5.00 rad/s²</b></span>
+    <span><small>Angular displacement</small><b id="rotThetaOut">0.00 rad</b></span>
+    <span><small>Rotational energy</small><b id="rotEnergyOut">0.00 J</b></span>
+   </section>
+   <section class="rotation-panel equation-panel">
+    <header><span>Live equation</span></header>
+    <div>τ = rF sin φ</div><p id="rotTorqueEquation">τ = 1.20 × 12.0 × sin 90°</p><strong id="rotAlphaEquation">α = τ/I = 5.00 rad/s²</strong>
+   </section>
+   <section class="rotation-panel graph-panel">
+    <header><span>Evidence graph</span><select id="rotGraphMode" aria-label="Choose graph"><option value="omega">ω against time</option><option value="alpha">α against time</option><option value="torque">τ against time</option><option value="energy">Energy against time</option></select></header>
+    <canvas id="rotationGraph" width="260" height="145" aria-label="Rotational dynamics graph"></canvas>
+    <small id="rotationGraphRead">Run the experiment to collect measurements.</small>
+   </section>
+   <section class="rotation-panel check-panel">
+    <header><span>Concept check</span></header><p>If the force is moved closer to the axis while all other values remain fixed, what happens to angular acceleration?</p><div><button type="button" data-check="up">It increases</button><button type="button" data-check="down">It decreases</button></div><small id="rotationCheckAnswer"></small>
+   </section>
+  </div>
+ </aside>
+</div>
+<script src="../assets/rotational.js?v=651"></script>
+<script src="../learning-progress.js?v=414"></script>
+<script src="lab-clean.js?v=414"></script>
+</body>
+</html>

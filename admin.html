@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Control Center | PhysicsLab</title>
+<meta name="description" content="Secure PhysicsLab administration for people, access, academics, finance, content and system records.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+<link rel="stylesheet" href="admin.css?v=1">
+<script src="vendor/supabase.js?v=362"></script>
+<script src="supabase-config.js?v=2"></script>
+<script src="account-core.js?v=1"></script>
+<script defer src="admin.js?v=1"></script>
+</head>
+<body>
+<div id="adminBoot" class="boot">Checking administrator access…</div>
+<div id="adminApp" class="app" hidden>
+  <aside class="rail">
+    <a class="brand" href="index.html"><span>◈</span><b>PhysicsLab</b><small>ADMIN CONTROL</small></a>
+    <nav id="adminNav" aria-label="Admin sections">
+      <button class="on" data-view="overview">▦ <span>Overview</span></button>
+      <button data-view="people">♙ <span>People & access</span></button>
+      <button data-view="data" data-group="academic">⌁ <span>Academics</span></button>
+      <button data-view="data" data-group="finance">₹ <span>Finance & passes</span></button>
+      <button data-view="data" data-group="content">▤ <span>Content & PYQs</span></button>
+      <button data-view="data" data-group="system">⚙ <span>System & logs</span></button>
+    </nav>
+    <div class="rail-foot"><span id="adminIdentity">Administrator</span><button id="adminLogout">Sign out</button></div>
+  </aside>
+  <main>
+    <header><div><small>ADMINISTRATION</small><h1 id="viewTitle">Control Center</h1></div><div class="header-actions"><button id="refreshView">↻ Refresh</button><a href="staff-profile.html">My staff profile</a><a href="index.html">Open website ↗</a></div></header>
+
+    <section id="view-overview" class="view on">
+      <div id="metricGrid" class="metrics"></div>
+      <div class="split-panels"><article><div class="panel-head"><h2>Recent accounts</h2><button data-go="people">Manage people</button></div><div id="recentUsers" class="mini-list"></div></article><article><div class="panel-head"><h2>Administration scope</h2></div><div class="scope-grid"><span>Students & teachers</span><span>Roles & enrolment</span><span>Attendance & homework</span><span>Tests & results</span><span>Fees & expenses</span><span>SUBA passes & UPI</span><span>Resources & PYQs</span><span>Logs & notifications</span></div></article></div>
+    </section>
+
+    <section id="view-people" class="view">
+      <div class="toolbar"><input id="peopleSearch" type="search" placeholder="Search name, email, role, class or batch"><select id="peopleRole"><option value="">All roles</option><option>student</option><option>teacher</option><option>admin</option></select><select id="peopleStatus"><option value="">All access states</option><option value="active">active</option><option value="left">left</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>Person</th><th>Role</th><th>Class / goal</th><th>Batch</th><th>Access</th><th>Last sign-in</th><th></th></tr></thead><tbody id="peopleBody"></tbody></table></div>
+    </section>
+
+    <section id="view-data" class="view">
+      <div class="data-layout"><aside class="table-list"><label for="tableSearch">DATABASE TABLES</label><input id="tableSearch" type="search" placeholder="Find a table"><div id="tableButtons"></div></aside><div class="data-main"><div class="panel-head data-head"><div><small id="dataGroup">DATA</small><h2 id="tableTitle">Select a table</h2></div><div><button id="newRow" hidden>+ New row</button><button id="reloadTable">↻</button></div></div><div id="dataNotice" class="notice">Choose a table to view its records.</div><div id="dataTable" class="table-wrap"></div></div></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="personDialog"><form method="dialog" class="modal"><div class="modal-head"><div><small>PEOPLE & ACCESS</small><h2>Edit account</h2></div><button value="cancel" aria-label="Close">×</button></div><input id="personId" type="hidden"><div class="form-grid"><label>Full name<input id="personName"></label><label>Role<select id="personRole"><option>student</option><option>teacher</option><option>admin</option></select></label><label>Class<input id="personClass" placeholder="10, 11 or 12"></label><label>Exam goal<select id="personGoal"><option value="school">School</option><option value="cbse">CBSE</option><option value="neet">NEET</option><option value="jee">JEE</option></select></label><label>Batch<input id="personBatch"></label><label>Access<select id="personAccess"><option value="active">active</option><option value="left">left</option></select></label></div><div id="personMeta" class="modal-note"></div><div id="personError" class="error"></div><div class="modal-actions"><button value="cancel">Cancel</button><button id="savePerson" value="default" type="button">Save changes</button></div></form></dialog>
+
+<dialog id="rowDialog"><form method="dialog" class="modal wide"><div class="modal-head"><div><small id="rowTableLabel">DATABASE</small><h2>Edit record</h2></div><button value="cancel" aria-label="Close">×</button></div><p class="modal-note">Edit the JSON values carefully. Primary keys and account identifiers are protected by the editor.</p><textarea id="rowJson" spellcheck="false"></textarea><div id="rowError" class="error"></div><div class="modal-actions"><button value="cancel">Cancel</button><button id="saveRow" value="default" type="button">Save record</button></div></form></dialog>
+</body>
+</html>

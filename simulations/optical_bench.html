@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="physicslab-build" content="v472">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optical Bench Laboratory | PhysicsLab</title>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        
+        body { 
+            background: #050811; 
+            width: 100vw; 
+            height: 100vh; 
+            overflow: hidden; 
+            display: flex; 
+            flex-direction: column; 
+            font-family: 'Rajdhani', sans-serif;
+            color: #f8fafc;
+        }
+
+        .app-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none; 
+            cursor: default;
+        }
+
+        /* --- FUTURISTIC GLASSMORPHIC HUD CARDS --- */
+        .hud-card {
+            position: absolute;
+            background: rgba(9, 14, 28, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            border-radius: 12px;
+            padding: 10px 14px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75), 0 0 15px rgba(0, 240, 255, 0.08);
+            z-index: 25;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .hud-card:hover {
+            border-color: rgba(0, 240, 255, 0.65);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85), 0 0 20px rgba(0, 240, 255, 0.15);
+        }
+
+        .hud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: #00f0ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: move;
+        }
+        .hud-header .icons { display: flex; gap: 10px; align-items: center; }
+        .hud-header i { color: #facc15; font-size: 13px; cursor: pointer; }
+        .hud-header i:hover { color: #ffffff; }
+
+        /* Initial Collapsed Positions */
+        #hudOptic { top: 15px; left: 15px; width: 305px; }
+        #hudObject { top: 60px; left: 15px; width: 305px; }
+        #hudFormulas { top: 105px; left: 15px; width: 305px; }
+        #hudTelemetry { top: 15px; right: 15px; width: 315px; }
+        #hudRays { top: 60px; right: 15px; width: 315px; }
+
+        /* Minimized by default */
+        .hud-body { display: none; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(0, 240, 255, 0.2); }
+
+        .hud-card::-webkit-scrollbar { width: 4px; }
+        .hud-card::-webkit-scrollbar-thumb { background: rgba(0,240,255,0.3); border-radius: 4px; }
+
+        .param-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+        .param-row span.val {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #00f0ff;
+            font-size: 13px;
+        }
+        
+        select, input[type="range"] { 
+            width: 100%; cursor: pointer; accent-color: #00f0ff; margin: 2px 0; 
+            background: rgba(15, 23, 42, 0.9); color: #ffffff;
+            border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 6px; padding: 5px;
+            font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 700; outline: none;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 2px 0;
+            color: #e2e8f0;
+        }
+        .checkbox-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #00f0ff; cursor: pointer; }
+
+        .btn-action {
+            flex: 1; border: 1px solid rgba(250, 204, 21, 0.5);
+            background: rgba(250, 204, 21, 0.12); border-radius: 6px;
+            padding: 5px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; gap: 4px;
+            font-family: 'Rajdhani', sans-serif; font-size: 11px;
+            font-weight: 700; color: #facc15; transition: 0.15s;
+        }
+        .btn-action:hover {
+            background: #facc15; color: #050811; box-shadow: 0 0 12px rgba(250, 204, 21, 0.4);
+        }
+
+        .nature-badge {
+            font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700;
+            color: #00ff66; text-align: center; padding: 6px 8px; border-radius: 6px;
+            background: rgba(0, 255, 102, 0.12); border: 1px solid rgba(0, 255, 102, 0.5);
+            margin-top: 4px;
+        }
+        .nature-badge.virtual {
+            color: #facc15; background: rgba(250, 204, 21, 0.12);
+            border-color: rgba(250, 204, 21, 0.5);
+        }
+        .nature-badge.infinity {
+            color: #ff0055; background: rgba(255, 0, 85, 0.12);
+            border-color: rgba(255, 0, 85, 0.5);
+        }
+
+        .screen-badge {
+            font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700;
+            color: #00ff66; text-align: center; padding: 5px 8px; border-radius: 6px;
+            background: rgba(0, 255, 102, 0.18); border: 1px solid #00ff66;
+            margin-top: 4px; display: none;
+        }
+        .screen-badge.show { display: block; animation: pulseScreen 1s infinite; }
+        @keyframes pulseScreen {
+            0%, 100% { box-shadow: 0 0 5px rgba(0, 255, 102, 0.3); }
+            50% { box-shadow: 0 0 15px rgba(0, 255, 102, 0.8); }
+        }
+
+        .aberration-badge {
+            font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700;
+            color: #f97316; text-align: center; padding: 4px 6px; border-radius: 6px;
+            background: rgba(249, 115, 22, 0.15); border: 1px solid rgba(249, 115, 22, 0.5);
+            margin-top: 4px; display: none;
+        }
+        .aberration-badge.show { display: block; }
+
+        .mask-badge {
+            font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700;
+            color: #a855f7; text-align: center; padding: 4px 6px; border-radius: 6px;
+            background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.5);
+            margin-top: 4px; display: none;
+        }
+        .mask-badge.show { display: block; }
+
+        .formula-box {
+            background: rgba(2, 6, 23, 0.85);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .formula-row {
+            display: flex;
+            justify-content: space-between;
+        }
+        .formula-row .math { color: #00f0ff; font-weight: 700; }
+
+        /* --- BOTTOM PLAYBACK BAR --- */
+        .playback-bar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(9, 14, 28, 0.92);
+            border: 1px solid #00f0ff;
+            border-radius: 40px;
+            padding: 8px 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 25px rgba(0,240,255,0.25);
+            z-index: 30;
+        }
+        .btn-play {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: #00f0ff; border: none; color: #050811;
+            font-size: 18px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center;
+            font-weight: 700; transition: 0.15s;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+        }
+        .btn-play:hover { background: #7dd3fc; transform: scale(1.05); }
+        .btn-step {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: #1e293b; border: 1px solid #475569; color: #ffffff;
+            font-size: 13px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; transition: 0.15s;
+        }
+        .btn-step:hover { border-color: #00f0ff; background: #334155; }
+        
+        .btn-audio {
+            background: rgba(15, 23, 42, 0.9); border: 1px solid #00ff66;
+            color: #00ff66; border-radius: 20px; padding: 6px 14px;
+            font-size: 12px; font-weight: 700; cursor: pointer; display: flex;
+            align-items: center; gap: 6px; transition: 0.2s;
+        }
+        .btn-audio.active { background: #00ff66; color: #050811; box-shadow: 0 0 15px rgba(0, 255, 102, 0.5); }
+
+        .btn-motion {
+            background: rgba(15, 23, 42, 0.9); border: 1px solid #38bdf8;
+            color: #38bdf8; border-radius: 20px; padding: 6px 14px;
+            font-size: 12px; font-weight: 700; cursor: pointer; display: flex;
+            align-items: center; gap: 6px; transition: 0.2s;
+        }
+        .btn-motion.active { background: #38bdf8; color: #050811; box-shadow: 0 0 15px rgba(56, 189, 248, 0.6); }
+
+        .btn-master {
+            background: rgba(15, 23, 42, 0.9); border: 1px solid #facc15;
+            color: #facc15; border-radius: 20px; padding: 6px 14px;
+            font-size: 12px; font-weight: 700; cursor: pointer; display: flex;
+            align-items: center; gap: 6px; transition: 0.2s;
+        }
+        .btn-master:hover { background: #facc15; color: #050811; }
+
+        .back-link {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #00f0ff;
+            text-decoration: none;
+            padding: 7px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            font-weight: 700;
+            font-size: 13px;
+            z-index: 20;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .back-link:hover { background: #00f0ff; color: #050811; }
+    </style>
+<style id="plab-sim-skin">
+#plabSimBar { position:fixed; top:0; left:0; right:0; height:4px; z-index:2147483000; pointer-events:none; background:linear-gradient(90deg,#7C3AED 0 33.4%,#06B6D4 33.4% 66.7%,#F59E0B 66.7% 100%); box-shadow:0 1px 6px rgba(0,0,0,0.35); }
+#plabSimToast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:2147483000; background:rgba(2,6,23,0.88); color:#F8FAFC; border:1px solid rgba(0,229,255,0.4); font:700 12px/1 Inter,system-ui,sans-serif; padding:9px 16px; border-radius:99px; pointer-events:none; opacity:0; transition:opacity .5s; box-shadow:0 8px 24px rgba(0,0,0,0.4); max-width:86vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#plabSimToast.on { opacity:1; }
+#plabSimFs { position:fixed; right:12px; bottom:12px; z-index:2147483000; width:40px; height:40px; border-radius:50%; border:1px solid rgba(0,229,255,0.45); background:rgba(2,6,23,0.85); color:#00E5FF; font-size:16px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimFs:hover { transform:scale(1.1); }
+::-webkit-scrollbar { width:9px; height:9px; }
+::-webkit-scrollbar-thumb { background:rgba(0,229,255,0.35); border-radius:99px; }
+:focus-visible { outline:2px solid #00E5FF; outline-offset:2px; }
+</style>
+<script data-cfasync="false" id="plab-sim-skin-2">
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var b = document.createElement('div'); b.id = 'plabSimBar'; document.body.appendChild(b);
+        var tt = String(document.title || 'PhysicsLab Simulation');
+        if (tt.length > 48) tt = tt.slice(0, 46) + '…';
+        var t = document.createElement('div'); t.id = 'plabSimToast'; t.textContent = '⚡ ' + tt + ' · PhysicsLab Simulations'; document.body.appendChild(t);
+        requestAnimationFrame(function () { t.classList.add('on'); });
+        setTimeout(function () { t.classList.remove('on'); }, 3800);
+        var f = document.createElement('button'); f.id = 'plabSimFs'; f.type = 'button'; f.title = 'Fullscreen'; f.innerHTML = '\u26F6';
+        f.addEventListener('click', function () {
+            var el = document.documentElement;
+            if (document.fullscreenElement) { document.exitFullscreen(); return; }
+            if (el.requestFullscreen) el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        });
+        document.body.appendChild(f);
+    });
+})();
+</script>
+<style id="plab-sim-kit">
+#plabSimHome { position:fixed; left:12px; bottom:12px; z-index:2147483000; display:inline-flex; align-items:center; gap:7px; padding:9px 14px; border-radius:99px; border:1px solid rgba(0,229,255,0.45); background:rgba(2,6,23,0.85); color:#00E5FF; font:800 12px/1 Inter,system-ui,sans-serif; text-decoration:none; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimHome:hover { transform:scale(1.06); }
+#plabSimHelp { position:fixed; right:12px; bottom:60px; z-index:2147483000; width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,193,7,0.55); background:rgba(2,6,23,0.85); color:#FFC107; font-size:17px; font-weight:900; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimHelp:hover { transform:scale(1.1); }
+#plabHelpOv { position:fixed; inset:0; z-index:2147483600; display:none; align-items:center; justify-content:center; background:rgba(2,6,23,0.78); backdrop-filter:blur(6px); }
+#plabHelpOv.on { display:flex; }
+.plabHelpCard { width:min(430px, 90vw); background:linear-gradient(160deg,#0F172A,#0B1226); border:1px solid rgba(0,229,255,0.35); border-radius:18px; padding:22px 22px 18px; color:#F8FAFC; font-family:Inter,system-ui,sans-serif; box-shadow:0 30px 80px rgba(0,0,0,0.6); }
+.plabHelpCard h3 { margin:0 0 4px; font-size:1.02rem; }
+.plabHelpCard .ph-tag { font-size:0.6rem; font-weight:800; letter-spacing:1.4px; color:#06B6D4; text-transform:uppercase; }
+.plabHelpCard ul { margin:12px 0 18px; padding-left:2px; list-style:none; }
+.plabHelpCard li { font-size:0.84rem; line-height:1.55; color:#CBD5E1; margin-bottom:9px; padding-left:24px; position:relative; }
+.plabHelpCard li::before { content:'\2192'; position:absolute; left:2px; color:#22D3EE; font-weight:900; }
+.plabHelpCard button { width:100%; border:none; border-radius:11px; padding:12px; background:linear-gradient(135deg,#06B6D4,#7C3AED); color:#fff; font:800 0.88rem Inter,system-ui,sans-serif; cursor:pointer; }
+input[type="range"] { accent-color:#00E5FF; }
+input[type="checkbox"] { accent-color:#00E5FF; }
+select { cursor:pointer; }
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%87%AE%F0%9F%87%B3%3C/text%3E%3C/svg%3E">
+<script data-cfasync="false" id="plab-sim-kit-2">
+(function () {
+    var TITLE = 'Optical Bench Laboratory', HELP = ['Place the object on the bench and pick a mirror or lens with its focal length.','The image forms live: watch its position, size and whether it is real or virtual.','Slide the object through the focus — the image flips in a very memorable way.'];
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var home = document.createElement('a');
+        home.id = 'plabSimHome'; home.href = '../index.html#student-home';
+        home.innerHTML = '\u2190 PhysicsLab';
+        document.body.appendChild(home);
+        var hb = document.createElement('button');
+        hb.id = 'plabSimHelp'; hb.type = 'button'; hb.title = 'How to use this lab'; hb.textContent = '?';
+        document.body.appendChild(hb);
+        var ov = document.createElement('div'); ov.id = 'plabHelpOv';
+        var lis = '';
+        for (var i = 0; i < HELP.length; i++) lis += '\u003Cli\u003E' + HELP[i] + '\u003C/li\u003E';
+        ov.innerHTML = '\u003Cdiv class="plabHelpCard"\u003E\u003Cdiv class="ph-tag"\u003EPhysicsLab Simulation\u003C/div\u003E\u003Ch3\u003E' + TITLE + '\u003C/h3\u003E\u003Cul\u003E' + lis + '\u003C/ul\u003E\u003Cbutton id="plabHelpOk" type="button"\u003EGot it \u2014 let me experiment\u003C/button\u003E\u003C/div\u003E';
+        document.body.appendChild(ov);
+        var key = 'plab-help-seen';
+        var seen = true;
+        try { seen = localStorage.getItem(key) === '1'; } catch (e) { seen = true; }
+        function show() { ov.classList.add('on'); setTimeout(function () { ov.classList.remove('on'); }, 15000); }
+        function hide() { ov.classList.remove('on'); try { localStorage.setItem(key, '1'); } catch (e2) {} }
+        if (!seen) setTimeout(show, 900);
+        ov.addEventListener('click', function (e) { if (e.target === ov) hide(); });
+        hb.addEventListener('click', show);
+        ov.addEventListener('click', function (e) { if (e.target === ov) hide(); });
+        document.getElementById('plabHelpOk').addEventListener('click', hide);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    });
+})();
+</script>
+<style id="plab-sim-kit-mq">
+@media (max-width:760px) {
+    #plabSimHome { padding:8px 11px; font-size:11px; opacity:0.55; }
+    #plabSimHelp, #plabSimFs { width:34px; height:34px; font-size:14px; opacity:0.55; }
+    #plabSimHome:hover, #plabSimHelp:hover, #plabSimFs:hover,
+    #plabSimHome:active, #plabSimHelp:active, #plabSimFs:active { opacity:1; transform:none; }
+}
+</style>
+<style id="plab-sim-kit2">
+#plabSimHome { left:auto !important; right:12px !important; bottom:108px !important; opacity:0.5; }
+#plabSimHelp { opacity:0.5; }
+#plabSimFs { opacity:0.5; }
+#plabSimHome.plab-dim, #plabSimHelp.plab-dim, #plabSimFs.plab-dim { opacity:0.22; }
+#plabSimHome:hover, #plabSimHelp:hover, #plabSimFs:hover,
+#plabSimHome:active, #plabSimHelp:active, #plabSimFs:active { opacity:1 !important; }
+@media (max-width:760px) { #plabSimHome { bottom:98px !important; } }
+</style>
+<script data-cfasync="false" id="plab-sim-kit2-2">
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var els = [document.getElementById('plabSimHome'), document.getElementById('plabSimHelp'), document.getElementById('plabSimFs')].filter(Boolean);
+        if (!els.length) return;
+        var t = null;
+        function dim() { els.forEach(function (e) { e.classList.add('plab-dim'); }); }
+        function wake() {
+            els.forEach(function (e) { e.classList.remove('plab-dim'); });
+            if (t) clearTimeout(t);
+            t = setTimeout(dim, 6000);
+        }
+        wake();
+        ['mousemove', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) { window.addEventListener(ev, wake, { passive: true }); });
+    });
+})();
+</script>
+<style id="plab-sim-theme">/* v9.26 unified theme: matches main page (tricolour + Inter) */
+html { scrollbar-color: #334155 #0B1226; scrollbar-width: thin; }
+body { font-family: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif !important; }
+h1, h2, h3 { font-family: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif !important; letter-spacing: 0.4px; }
+body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 2147483647; background: linear-gradient(90deg, #7C3AED 0 33%, #06B6D4 33% 66%, #F59E0B 66% 100%); pointer-events: none; }
+input[type="range"] { accent-color: #06B6D4; }
+input[type="checkbox"] { accent-color: #7C3AED; }
+::selection { background: rgba(255, 153, 51, 0.35); }
+#plabSimHome, #plabSimHelp { border-color: rgba(255, 153, 51, 0.45) !important; color: #67E8F9 !important; }
+</style>
+<style id="plab-canvas-beauty">/* v9.30 canvas + control glow */
+canvas { border-radius: 10px; box-shadow: 0 16px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(148,163,184,0.10); }
+input[type="range"]::-webkit-slider-thumb { box-shadow: 0 0 10px rgba(6,182,212,0.55); }
+input[type="range"]::-moz-range-thumb { box-shadow: 0 0 10px rgba(6,182,212,0.55); }
+</style>
+<style id="plab-labprem">
+    .plabTopBar { width:min(1020px,96vw); margin:10px auto 0; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .plabHome { font:700 0.72rem Inter,system-ui,sans-serif; color:#0B1226; background:linear-gradient(135deg,#06B6D4,#F8FAFC,#7C3AED); padding:6px 14px; border-radius:999px; text-decoration:none; box-shadow:0 2px 10px rgba(6,182,212,0.25); }
+    .plabHome:hover { filter:brightness(1.08); }
+    .plabChapter { font:600 0.68rem 'Space Mono',monospace; color:#7DD3FC; border:1px solid rgba(56,189,248,0.4); background:rgba(34,211,238,0.08); padding:5px 12px; border-radius:999px; letter-spacing:1px; text-align:right; }
+    .plabFormulas { width:min(1020px,96vw); margin:16px auto 0; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+    .plabFormulas .pf-t { color:#7DD3FC; letter-spacing:2.5px; font:700 0.62rem Inter,system-ui,sans-serif; width:100%; text-align:center; margin-bottom:2px; }
+    .plabFormulas .pf-chip { font:600 0.72rem 'Space Mono',monospace; color:#67E8F9; background:rgba(15,23,42,0.78); border:1px solid rgba(6,182,212,0.35); border-radius:999px; padding:6px 13px; }
+    .plabFoot { width:min(1020px,96vw); margin:20px auto 24px; border-top:3px solid; border-image:linear-gradient(90deg,#7C3AED,#06B6D4,#F59E0B) 1; padding-top:12px; text-align:center; font:600 0.75rem/1.8 Inter,system-ui,sans-serif; color:#94A3B8; }
+    .plabFoot a { color:#4ADE80; text-decoration:none; font-weight:700; }
+    .plabFoot b { color:#E2E8F0; }
+    @media (max-width:760px) { .plabChapter { font-size:0.58rem; padding:4px 9px; } .plabFormulas .pf-chip { font-size:0.64rem; padding:5px 10px; } }
+</style>
+<style id="plab-mobile">
+/* v9.60 - mobile comfort + smoothness: no sideways scroll, no iOS zoom, scrollable tables,
+   canvases scale to the screen, lighter shadows on phones */
+html, body { max-width: 100%; overflow-x: hidden; }
+canvas { max-width: 100%; height: auto; }
+img, svg { max-width: 100%; height: auto; }
+@media (max-width: 760px) {
+    input[type="text"], input[type="number"], input[type="range"], select, textarea, button { font-size: 16px; max-width: 100%; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.3rem; }
+    table { display: block; max-width: 100%; overflow-x: auto; }
+    pre { max-width: 100%; overflow-x: auto; }
+    .plabFormulas { flex-wrap: wrap; gap: 6px; }
+    .plabFormulas .pf-chip { font-size: 0.64rem; padding: 5px 10px; }
+    .plabHelpCard { width: min(92vw, 340px); max-height: 78vh; overflow-y: auto; }
+    .card, .panel { box-shadow: 0 6px 16px rgba(2, 6, 23, 0.12) !important; }
+    * { scrollbar-width: thin; }
+}
+</style>
+<link rel="stylesheet" href="../plab-redesign.css?v=304">
+<link rel="stylesheet" href="../simulation-lab.css?v=304">
+<link rel="stylesheet" href="lab-clean.css?v=414">
+<link rel="stylesheet" href="../assets/optical-bench-clean.css?v=472">
+</head>
+<body>
+<div class="plabTopBar"><a class="plabHome" href="../index.html#student-home">⌂ All Labs</a><span class="plabChapter">XII · RAY OPTICS</span></div>
+
+    <div class="app-container">
+        <aside class="bench-side bench-left" aria-label="Optical bench controls and formulas">
+        <!-- 1. OPTIC SELECTOR & MEDIUM IMMERSION TANK -->
+        <div class="hud-card" id="hudOptic">
+            <div class="hud-header">
+                <span>👓 Optic Selection & Medium</span>
+                <div class="icons"><button class="btn-collapse" type="button" aria-label="Expand panel">＋</button></div>
+            </div>
+            <div class="hud-body">
+                <select id="opticSelect">
+                    <option value="lens_convex" selected>Convex Lens (Converging, f > 0)</option>
+                    <option value="lens_concave">Concave Lens (Diverging, f < 0)</option>
+                    <option value="mirror_concave">Concave Mirror (Converging, f < 0)</option>
+                    <option value="mirror_convex">Convex Mirror (Diverging, f > 0)</option>
+                </select>
+
+                <div class="param-row">
+                    <span>Surrounding Medium (n_med):</span>
+                    <span class="val" id="medDisp">Air (n=1.00)</span>
+                </div>
+                <select id="mediumSelect" style="margin-bottom: 2px;">
+                    <option value="1.00" selected>1. Air / Vacuum (n = 1.00) - Standard</option>
+                    <option value="1.33">2. Water (n = 1.33) - ~4x Focal Increase</option>
+                    <option value="1.60">3. Dense Liquid (n = 1.60) - ⚠ LENS SIGN FLIP TRAP</option>
+                </select>
+
+                <div class="param-row">
+                    <span>Base Focal Length (|f₁|):</span>
+                    <span class="val" id="fDisp">30.0 cm</span>
+                </div>
+                <input type="range" id="sliderF" min="15" max="60" step="1" value="30">
+
+                <!-- COMBINATION OPTICS ADDITION -->
+                <hr style="border: none; border-top: 1px solid rgba(0,240,255,0.2); margin: 4px 0;">
+                <div class="checkbox-row">
+                    <label style="color: #ff0055;"><input type="checkbox" id="chkCombo"> 🔗 Enable Secondary Lens</label>
+                    <span style="color: #ff0055; font-size: 11px;">LENS TRAIN</span>
+                </div>
+                <div id="comboSettings" style="display: none; flex-direction: column; gap: 4px; padding: 6px; background: rgba(0,0,0,0.3); border-radius: 6px; border: 1px dashed rgba(255, 0, 85, 0.4);">
+                    <select id="comboSelect">
+                        <option value="lens_convex" selected>Secondary: Convex Lens</option>
+                        <option value="lens_concave">Secondary: Concave Lens</option>
+                    </select>
+                    <div style="font-size: 10px; color: #94a3b8; line-height: 1.35;">Two-element mode models coaxial thin lenses only. Mirrors remain available as a single reflecting optic.</div>
+                    <div class="param-row"><span>Separation (d_sep):</span><span class="val" id="comboSepDisp">30.0 cm</span></div>
+                    <input type="range" id="sliderComboSep" min="10" max="100" step="1" value="30">
+                    <div class="param-row"><span>Focal Length (f₂):</span><span class="val" id="comboFDisp">20.0 cm</span></div>
+                    <input type="range" id="sliderComboF" min="10" max="60" step="1" value="20">
+                </div>
+
+                <div class="param-row" style="color: #94a3b8; font-size: 12px; margin-top: 4px;">
+                    <span>Optical Power (P = 100/f₁):</span>
+                    <span class="val" id="powerDisp" style="color: #00ff66;">+3.33 D</span>
+                </div>
+                <div class="aberration-badge" id="aberrationBadge">⚠ MARGINAL RAY ABERRATION (h_o > 0.35|R|)</div>
+                <div class="mask-badge" id="maskBadge">⚠ APERTURE HALVED: INTENSITY 50% (v, h_i UNCHANGED)</div>
+            </div>
+        </div>
+
+        <!-- 2. OBJECT DISTANCE & SNAP CASES -->
+        <div class="hud-card" id="hudObject">
+            <div class="hud-header">
+                <span>↔ Object Distance (u) & Height</span>
+                <div class="icons"><button class="btn-collapse" type="button" aria-label="Expand panel">＋</button></div>
+            </div>
+            <div class="hud-body">
+                <div class="param-row">
+                    <span>Object Distance (u₁):</span>
+                    <span class="val" id="uDisp">-60.0 cm</span>
+                </div>
+                <input type="range" id="sliderU" min="-130" max="-10" step="0.1" value="-60">
+
+                <div class="param-row">
+                    <span>Object Height (h_o):</span>
+                    <span class="val" id="hDisp">20.0 cm</span>
+                </div>
+                <input type="range" id="sliderH" min="5" max="35" step="1" value="20">
+
+                <span style="font-size: 11px; color: #94a3b8; margin-top: 2px;">⚡ Quick experiment presets:</span>
+                <div style="display: flex; gap: 4px;">
+                    <button class="btn-action" id="btnSnap2F" title="u = -2f (Equal Size, m = -1)">u = -2f</button>
+                    <button class="btn-action" id="btnSnapF" title="u = -f (Image at Infinity)">u = -f</button>
+                    <button class="btn-action" id="btnSnapHalfF" title="u = -f/2 (Virtual & Magnified)">u = -f/2</button>
+                    <button class="btn-action" id="btnSnapConjugate" title="Swap u ⇄ v (Bessel Displacement Method)" style="color: #00ff66; border-color: #00ff66;">Swap u⇄v</button>
+                </div>
+
+                <!-- DISPLACEMENT METHOD ADDITION -->
+                <hr style="border: none; border-top: 1px solid rgba(0,240,255,0.2); margin: 6px 0;">
+                <div class="checkbox-row">
+                    <label style="color: #facc15;"><input type="checkbox" id="chkDisplacement"> 🧪 Displacement Method Lab</label>
+                    <span style="color: #facc15; font-size: 11px;">MODE</span>
+                </div>
+                <div id="dispSettings" style="display: none; flex-direction: column; gap: 4px; padding: 6px; background: rgba(0,0,0,0.3); border-radius: 6px; border: 1px dashed rgba(250, 204, 21, 0.4);">
+                    <div class="param-row"><span>Obj-Screen Dist (D):</span><span class="val" id="dispD">100.0 cm</span></div>
+                    <input type="range" id="sliderDispD" min="80" max="150" step="1" value="100">
+                    <div style="font-size: 10px; color: #a855f7; text-align: center; margin-top: 4px; line-height: 1.2;">
+                        DRAG THE <b>LENS</b> TO FIND SHARP FOCAL POSITIONS
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. LIVE JEE FORMULA VERIFICATION BOX -->
+        <div class="hud-card" id="hudFormulas">
+            <div class="hud-header">
+                <span>🎓 Live formula check</span>
+                <div class="icons"><button class="btn-collapse" type="button" aria-label="Expand panel">＋</button></div>
+            </div>
+            <div class="hud-body formula-box" id="formulaBody">
+                <div class="formula-row"><span>1. Optic Formula:</span><span class="math" id="formEq">1/v - 1/u = 1/f</span></div>
+                <div class="formula-row"><span>2. Image Distance:</span><span class="math" id="formV">v = (uf)/(u+f) = +60.0 cm</span></div>
+                <div class="formula-row"><span>3. Transverse Mag:</span><span class="math" id="formM">m = v/u = -1.00x</span></div>
+                <div class="formula-row" style="border-top: 1px solid rgba(0,240,255,0.2); padding-top: 3px;">
+                    <span>4. Newton's Formula:</span><span class="math" id="formNewton">|x₁| · |x₂| = f² = 900</span>
+                </div>
+            </div>
+        </div>
+
+        </aside>
+
+        <aside class="bench-side bench-right" aria-label="Optical bench telemetry and ray controls">
+        <!-- 4. OPTICAL TELEMETRY HUD -->
+        <div class="hud-card" id="hudTelemetry">
+            <div class="hud-header">
+                <span>√ Cartesian Telemetry</span>
+                <div class="icons"><button class="btn-collapse" type="button" aria-label="Expand panel">＋</button></div>
+            </div>
+            <div class="hud-body">
+                <div class="param-row"><span>Object Dist (u₁):</span><span class="val" id="telU">-60.00 cm</span></div>
+                <div class="param-row"><span>Focal Length (f₁):</span><span class="val" id="telF">+30.00 cm</span></div>
+                <div class="param-row"><span>Final Image Dist (v):</span><span class="val" id="telV">+60.00 cm</span></div>
+                <div class="param-row"><span>Final Height (h_i):</span><span class="val" id="telHi">-20.00 cm</span></div>
+                <div class="param-row"><span>Image Velocity (v_i):</span><span class="val" id="telVi" style="color: #38bdf8;">+1.00 cm/s</span></div>
+                <div class="param-row"><span>Area Mag (m_area):</span><span class="val" id="telMArea" style="color: #a855f7;">1.00 ×</span></div>
+                <div class="param-row" style="margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(0,240,255,0.2);">
+                    <span style="color: #facc15;">Total Mag (m):</span><span class="val" id="telM" style="color: #facc15; font-size: 15px;">-1.00 ×</span>
+                </div>
+                <div class="nature-badge" id="natureBadge">REAL • INVERTED • EQUAL SIZE</div>
+                <div class="screen-badge" id="screenBadge">🎯 IMAGE SHARPLY FOCUSED ON SCREEN</div>
+            </div>
+        </div>
+
+        <!-- 5. 3-RAY PRINCIPAL TRACING CONTROLS -->
+        <div class="hud-card" id="hudRays">
+            <div class="hud-header">
+                <span>⑂ 3-Ray Principal Tracing</span>
+                <div class="icons"><button class="btn-collapse" type="button" aria-label="Expand panel">＋</button></div>
+            </div>
+            <div class="hud-body">
+                <div class="checkbox-row">
+                    <label style="color: #00f0ff;"><input type="checkbox" id="chkParallel" checked> 1. Parallel Ray (through Focus)</label>
+                    <span style="color: #00f0ff;">➔</span>
+                </div>
+                <div class="checkbox-row">
+                    <label style="color: #00ff66;"><input type="checkbox" id="chkPole" checked> 2. Optical Center / Pole Ray</label>
+                    <span style="color: #00ff66;">➔</span>
+                </div>
+                <div class="checkbox-row">
+                    <label style="color: #facc15;"><input type="checkbox" id="chkFocus" checked> 3. Focus Ray (emerges Parallel)</label>
+                    <span style="color: #facc15;">➔</span>
+                </div>
+                <hr style="border: none; border-top: 1px solid rgba(0,240,255,0.2); margin: 2px 0;">
+                <div class="checkbox-row">
+                    <label><input type="checkbox" id="chkGrid" checked> Coordinate Grid & Focal Points (F, 2F)</label>
+                </div>
+                <div class="checkbox-row">
+                    <label><input type="checkbox" id="chkScreen" checked> Show Projection Screen (Draggable)</label>
+                    <span style="color: #00ff66; font-size: 11px;">ON</span>
+                </div>
+                <div class="checkbox-row">
+                    <label><input type="checkbox" id="chkVelocities"> Show Axial Velocity Vectors (v_o, v_i)</label>
+                    <span style="color: #38bdf8; font-size: 11px;">AXIAL</span>
+                </div>
+                <div class="checkbox-row">
+                    <label><input type="checkbox" id="chkMask"> Half-lens aperture mask</label>
+                    <span style="color: #a855f7; font-size: 11px;">MASK</span>
+                </div>
+                <div class="checkbox-row">
+                    <label><input type="checkbox" id="chkChromic"> Chromatic Aberration (f_R > f_V)</label>
+                    <span style="color: #ff0055; font-size: 11px;">EXTENSION</span>
+                </div>
+            </div>
+        </div>
+        </aside>
+
+        <button class="bench-rail-toggle left" id="toggleBenchLeft" type="button" aria-label="Hide controls" aria-pressed="false">◀</button>
+        <button class="bench-rail-toggle right" id="toggleBenchRight" type="button" aria-label="Hide analysis" aria-pressed="false">▶</button>
+
+        <!-- BOTTOM PLAYBACK BAR -->
+        <div class="playback-bar">
+            <button class="btn-master" id="btnToggleAllHuds" title="Show/Hide All Panels">▤ Toggle All Panels</button>
+            <button class="btn-play" id="btnPlayPause" title="Animate Light Photon Pulses">▶</button>
+            <button class="btn-step" id="btnResetAll" title="Reset Simulation">⟲</button>
+            <button class="btn-motion" id="btnMotionToggle" title="Animate Axial Motion">🏃 Animate Axial Motion (v_o)</button>
+            <button class="btn-audio" id="btnAudioToggle" title="Toggle Optical Hum">🔊 Optical Synth</button>
+        </div>
+
+        <canvas id="simCanvas"></canvas>
+
+        <a href="../index.html" class="back-link">← HOME</a>
+    </div>
+
+    
+<div class="plabFormulas"><span class="pf-t">KEY FORMULAS</span>
+        <span class="pf-chip">P = P₁ + P₂ + …</span>
+        <span class="pf-chip">m = m₁·m₂·…</span>
+        <span class="pf-chip">1/v − 1/u = 1/f</span>
+        <span class="pf-chip">B→ signs: distances measured pole-wise</span>
+    </div>
+
+
+<script data-cfasync="false" id="optical-bench-layout-controls">
+(function(){
+    var app=document.querySelector('.app-container'),left=document.getElementById('toggleBenchLeft'),right=document.getElementById('toggleBenchRight');
+    if(!app||!left||!right)return;
+    function apply(){
+        var l=app.classList.contains('left-collapsed'),r=app.classList.contains('right-collapsed');
+        left.textContent=l?'▶':'◀';right.textContent=r?'◀':'▶';
+        left.setAttribute('aria-pressed',l?'true':'false');right.setAttribute('aria-pressed',r?'true':'false');
+        left.setAttribute('aria-label',l?'Show controls':'Hide controls');right.setAttribute('aria-label',r?'Show analysis':'Hide analysis');
+        try{localStorage.setItem('plab-optical-bench-layout',JSON.stringify({left:l,right:r}))}catch(e){}
+        setTimeout(function(){window.dispatchEvent(new Event('resize'))},260);
+    }
+    try{var saved=JSON.parse(localStorage.getItem('plab-optical-bench-layout')||'{}');if(saved.left)app.classList.add('left-collapsed');if(saved.right)app.classList.add('right-collapsed')}catch(e){}
+    left.addEventListener('click',function(){app.classList.toggle('left-collapsed');apply()});
+    right.addEventListener('click',function(){app.classList.toggle('right-collapsed');apply()});
+    apply();
+})();
+</script>
+<script data-cfasync="false">
+        const canvas = document.getElementById("simCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // --- Draggable HUD Architecture ---
+        function makeHudDraggable(hudId) {
+            const hud = document.getElementById(hudId);
+            const header = hud.querySelector(".hud-header");
+            const btnCollapse = header.querySelector(".btn-collapse");
+            let isDragging = false, offsetX = 0, offsetY = 0;
+
+            header.addEventListener("mousedown", (e) => {
+                if (hud.closest('.bench-side')) return;
+                if (e.target === btnCollapse || e.target.tagName === "INPUT" || e.target.tagName === "BUTTON" || e.target.tagName === "SELECT") return;
+                isDragging = true;
+                const rect = hud.getBoundingClientRect();
+                hud.style.bottom = "auto";
+                hud.style.right = "auto";
+                hud.style.top = `${rect.top}px`;
+                hud.style.left = `${rect.left}px`;
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+            });
+            window.addEventListener("mousemove", (e) => {
+                if (isDragging) {
+                    let newLeft = Math.max(10, Math.min(window.innerWidth - hud.offsetWidth - 10, e.clientX - offsetX));
+                    let newTop = Math.max(10, Math.min(window.innerHeight - hud.offsetHeight - 10, e.clientY - offsetY));
+                    hud.style.left = `${newLeft}px`;
+                    hud.style.top = `${newTop}px`;
+                }
+            });
+            window.addEventListener("mouseup", () => { isDragging = false; });
+
+            if (btnCollapse) {
+                btnCollapse.addEventListener("click", () => {
+                    const body = hud.querySelector(".hud-body");
+                    if (body) {
+                        const isHidden = body.style.display === "none" || body.style.display === "";
+                        body.style.display = isHidden ? "flex" : "none";
+                        btnCollapse.textContent = isHidden ? '−' : '＋';
+                    }
+                });
+            }
+        }
+        makeHudDraggable("hudOptic");
+        makeHudDraggable("hudObject");
+        makeHudDraggable("hudFormulas");
+        makeHudDraggable("hudTelemetry");
+        makeHudDraggable("hudRays");
+
+        let allExpanded = true;
+        document.getElementById("btnToggleAllHuds").addEventListener("click", () => {
+            allExpanded = !allExpanded;
+            ["hudOptic", "hudObject", "hudFormulas", "hudTelemetry", "hudRays"].forEach(id => {
+                const hud = document.getElementById(id);
+                const body = hud.querySelector(".hud-body");
+                const icon = hud.querySelector(".btn-collapse");
+                body.style.display = allExpanded ? "flex" : "none";
+                icon.textContent = allExpanded ? '−' : '＋';
+            });
+        });
+
+        // =========================================================
+        // SYNTHETIC LAB AUDIO ENGINE (WEB AUDIO API)
+        // =========================================================
+        const AudioEngine = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = AudioEngine ? new AudioEngine() : null;
+        let isAudioActive = false, humOsc = null, humGain = null;
+
+        function toggleAudio() {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (!isAudioActive) {
+                humOsc = audioCtx.createOscillator();
+                humGain = audioCtx.createGain();
+                humOsc.type = 'triangle';
+                humOsc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                humGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                humOsc.connect(humGain);
+                humGain.connect(audioCtx.destination);
+                humOsc.start();
+                isAudioActive = true;
+                document.getElementById("btnAudioToggle").classList.add("active");
+            } else {
+                if (humOsc) { humOsc.stop(); humOsc.disconnect(); }
+                isAudioActive = false;
+                document.getElementById("btnAudioToggle").classList.remove("active");
+            }
+        }
+        document.getElementById("btnAudioToggle").addEventListener("click", toggleAudio);
+
+        function updateAudioPitch(m_abs) {
+            if (!isAudioActive || !humOsc || !humGain) return;
+            const now = audioCtx.currentTime;
+            const targetFreq = Math.min(800, Math.max(150, 250 + m_abs * 120));
+            humOsc.frequency.setTargetAtTime(targetFreq, now, 0.05);
+            humGain.gain.setTargetAtTime(0.04, now, 0.05);
+        }
+
+        // --- DOM Elements ---
+        const opticSelect = document.getElementById("opticSelect");
+        const mediumSelect = document.getElementById("mediumSelect");
+        const sliderF = document.getElementById("sliderF");
+        const sliderU = document.getElementById("sliderU");
+        const sliderH = document.getElementById("sliderH");
+        const fDisp = document.getElementById("fDisp");
+        const uDisp = document.getElementById("uDisp");
+        const hDisp = document.getElementById("hDisp");
+        const powerDisp = document.getElementById("powerDisp");
+        const medDisp = document.getElementById("medDisp");
+
+        // Advanced Mode Elements
+        const chkDisplacement = document.getElementById("chkDisplacement");
+        const dispSettings = document.getElementById("dispSettings");
+        const sliderDispD = document.getElementById("sliderDispD");
+        const dispD = document.getElementById("dispD");
+
+        const chkCombo = document.getElementById("chkCombo");
+        const comboSettings = document.getElementById("comboSettings");
+        const comboSelect = document.getElementById("comboSelect");
+        const sliderComboSep = document.getElementById("sliderComboSep");
+        const sliderComboF = document.getElementById("sliderComboF");
+        const comboSepDisp = document.getElementById("comboSepDisp");
+        const comboFDisp = document.getElementById("comboFDisp");
+
+        const telU = document.getElementById("telU"), telF = document.getElementById("telF");
+        const telV = document.getElementById("telV"), telHi = document.getElementById("telHi");
+        const telM = document.getElementById("telM"), telVi = document.getElementById("telVi");
+        const telMArea = document.getElementById("telMArea");
+        const natureBadge = document.getElementById("natureBadge");
+        const screenBadge = document.getElementById("screenBadge");
+        const aberrationBadge = document.getElementById("aberrationBadge");
+        const maskBadge = document.getElementById("maskBadge");
+
+        const formEq = document.getElementById("formEq"), formV = document.getElementById("formV");
+        const formM = document.getElementById("formM"), formNewton = document.getElementById("formNewton");
+
+        const chkParallel = document.getElementById("chkParallel");
+        const chkPole = document.getElementById("chkPole");
+        const chkFocus = document.getElementById("chkFocus");
+        const chkGrid = document.getElementById("chkGrid");
+        const chkScreen = document.getElementById("chkScreen");
+        const chkVelocities = document.getElementById("chkVelocities");
+        const chkMask = document.getElementById("chkMask");
+        const chkChromic = document.getElementById("chkChromic");
+
+        // --- Simulation State ---
+        let isAnimatePulse = false, pulseTime = 0;
+        let isAnimateMotion = false, motionDir = 1;
+        let isDraggingObject = false, isDraggingScreen = false, isDraggingLens = false;
+        let objectTipPos = { x: 0, y: 0 };
+        let screenDist = 60.0; // cm from optic 1
+        const scale = 3.6; // px per cm
+
+        let isDisplacementMode = false;
+        let isComboMode = false;
+        let lensOffsetX = 0; // cm offset for displacement method
+
+        // --- Mode Toggles ---
+        chkDisplacement.addEventListener("change", (e) => {
+            isDisplacementMode = e.target.checked;
+            dispSettings.style.display = isDisplacementMode ? "flex" : "none";
+            if (isDisplacementMode) {
+                chkCombo.checked = false; 
+                isComboMode = false;
+                comboSettings.style.display = "none";
+                opticSelect.value = "lens_convex"; // Displacement requires convex lens
+                lensOffsetX = 0; 
+                chkScreen.checked = true;
+            } else {
+                lensOffsetX = 0; 
+            }
+            updatePhysics();
+        });
+
+        chkCombo.addEventListener("change", (e) => {
+            const primaryIsMirror = opticSelect.value.includes("mirror");
+            if (e.target.checked && primaryIsMirror) {
+                e.target.checked = false;
+                isComboMode = false;
+                comboSettings.style.display = "none";
+                updatePhysics();
+                return;
+            }
+            isComboMode = e.target.checked;
+            comboSettings.style.display = isComboMode ? "flex" : "none";
+            if (isComboMode) {
+                chkDisplacement.checked = false;
+                isDisplacementMode = false;
+                dispSettings.style.display = "none";
+                lensOffsetX = 0;
+            }
+            updatePhysics();
+        });
+
+        // --- Event Listeners ---
+        [opticSelect, mediumSelect, sliderF, sliderU, sliderH, chkParallel, chkPole, chkFocus, chkGrid, chkScreen, chkVelocities, chkMask, chkChromic, sliderDispD, comboSelect, sliderComboSep, sliderComboF].forEach(el => {
+            el.addEventListener("input", updatePhysics);
+        });
+
+        // Quick JEE Snap Cases
+        document.getElementById("btnSnap2F").addEventListener("click", () => {
+            if (isDisplacementMode) return;
+            const f = Math.abs(opticData.f);
+            sliderU.value = Math.max(-130, Math.min(-10, Math.round(-2 * f)));
+            updatePhysics();
+        });
+        document.getElementById("btnSnapF").addEventListener("click", () => {
+            if (isDisplacementMode) return;
+            const f = Math.abs(opticData.f);
+            sliderU.value = Math.max(-130, Math.min(-10, Math.round(-f)));
+            updatePhysics();
+        });
+        document.getElementById("btnSnapHalfF").addEventListener("click", () => {
+            if (isDisplacementMode) return;
+            const f = Math.abs(opticData.f);
+            sliderU.value = Math.max(-130, Math.min(-10, Math.round(-f / 2)));
+            updatePhysics();
+        });
+        document.getElementById("btnSnapConjugate").addEventListener("click", () => {
+            if (isDisplacementMode) return;
+            if (!opticData.isMirror && !opticData.isInfinity && opticData.v > 0) {
+                const targetU = -Math.abs(opticData.v);
+                if (targetU >= -130 && targetU <= -10) {
+                    sliderU.value = Math.round(targetU * 10) / 10;
+                    updatePhysics();
+                }
+            }
+        });
+
+        document.getElementById("btnPlayPause").addEventListener("click", () => {
+            isAnimatePulse = !isAnimatePulse;
+            document.getElementById("btnPlayPause").innerHTML = isAnimatePulse ? 
+                `❚❚` : `▶`;
+        });
+
+        document.getElementById("btnMotionToggle").addEventListener("click", () => {
+            isAnimateMotion = !isAnimateMotion;
+            const btn = document.getElementById("btnMotionToggle");
+            if (isAnimateMotion) {
+                btn.classList.add("active");
+                btn.innerHTML = `❚❚ Pause Motion (v_o)`;
+            } else {
+                btn.classList.remove("active");
+                btn.innerHTML = `🏃 Animate Axial Motion (v_o)`;
+            }
+        });
+
+        document.getElementById("btnResetAll").addEventListener("click", () => {
+            opticSelect.value = "lens_convex";
+            mediumSelect.value = "1.00";
+            sliderF.value = 30; sliderU.value = -60; sliderH.value = 20; screenDist = 60;
+            chkMask.checked = false; chkChromic.checked = false;
+            chkCombo.checked = false; chkDisplacement.checked = false;
+            isComboMode = false; isDisplacementMode = false;
+            comboSettings.style.display = "none"; dispSettings.style.display = "none";
+            lensOffsetX = 0;
+            isAnimateMotion = false;
+            document.getElementById("btnMotionToggle").classList.remove("active");
+            document.getElementById("btnMotionToggle").innerHTML = `🏃 Animate Axial Motion (v_o)`;
+            updatePhysics();
+        });
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(640, Math.round(rect.width));
+            canvas.height = Math.max(520, Math.round(rect.height));
+            // Initial sizing happens before opticData is populated; do not draw an undefined optic.
+            if (opticData && opticData.type) drawScene();
+        }
+        window.addEventListener("resize", resizeCanvas);
+
+        // =========================================================
+        // INTERACTIVE CANVAS MOUSE & TOUCH OBJECT / SCREEN DRAGGING
+        // =========================================================
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            let cX_val = e.clientX, cY_val = e.clientY;
+            if (e.touches && e.touches.length > 0) { cX_val = e.touches[0].clientX; cY_val = e.touches[0].clientY; }
+            return { x: cX_val - rect.left, y: cY_val - rect.top };
+        }
+
+        function handlePointerDown(e) {
+            if (e.target !== canvas) return;
+            const pos = getPointerPos(e);
+            const cX = canvas.width * 0.5;
+            const baseCX = cX + lensOffsetX * scale;
+            const screenX = baseCX + screenDist * scale;
+
+            if (isDisplacementMode && Math.abs(pos.x - baseCX) <= 25 && Math.abs(pos.y - canvas.height*0.55) <= 150) {
+                isDraggingLens = true;
+                canvas.style.cursor = "ew-resize";
+                return;
+            }
+
+            if (!isDisplacementMode && chkScreen.checked && Math.abs(pos.x - screenX) <= 15 && pos.y > 60 && pos.y < canvas.height - 60) {
+                isDraggingScreen = true;
+                canvas.style.cursor = "ew-resize";
+                return;
+            }
+
+            if (!isDisplacementMode && Math.hypot(pos.x - objectTipPos.x, pos.y - objectTipPos.y) <= 50) {
+                isDraggingObject = true;
+                canvas.style.cursor = "grabbing";
+            }
+        }
+
+        function handlePointerMove(e) {
+            const pos = getPointerPos(e);
+            const cX = canvas.width * 0.5, cY = canvas.height * 0.55;
+            const baseCX = cX + lensOffsetX * scale;
+            const screenX = baseCX + screenDist * scale;
+
+            if (isDraggingLens && isDisplacementMode) {
+                e.preventDefault();
+                const D = parseFloat(sliderDispD.value);
+                let newLensX = (pos.x - cX) / scale;
+                // Constrain lens tightly between object and screen
+                newLensX = Math.max(-D/2 + 5, Math.min(D/2 - 5, newLensX));
+                lensOffsetX = newLensX;
+                updatePhysics();
+            } else if (isDraggingScreen) {
+                e.preventDefault();
+                screenDist = Math.max(-130, Math.min(130, (pos.x - baseCX) / scale));
+                updatePhysics();
+            } else if (isDraggingObject) {
+                e.preventDefault();
+                const newU = Math.max(-130, Math.min(-10, Math.round((pos.x - baseCX) / scale)));
+                const newH = Math.max(5, Math.min(35, Math.round((cY - pos.y) / scale)));
+                sliderU.value = newU;
+                sliderH.value = newH;
+                updatePhysics();
+            } else {
+                if (isDisplacementMode && Math.abs(pos.x - baseCX) <= 25 && Math.abs(pos.y - cY) <= 150) {
+                    canvas.style.cursor = "ew-resize";
+                } else if (!isDisplacementMode && chkScreen.checked && Math.abs(pos.x - screenX) <= 15) {
+                    canvas.style.cursor = "ew-resize";
+                } else if (!isDisplacementMode && Math.hypot(pos.x - objectTipPos.x, pos.y - objectTipPos.y) <= 50) {
+                    canvas.style.cursor = "grab";
+                } else {
+                    canvas.style.cursor = "default";
+                }
+            }
+        }
+
+        function handlePointerUp() {
+            isDraggingObject = false;
+            isDraggingScreen = false;
+            isDraggingLens = false;
+            canvas.style.cursor = "default";
+        }
+
+        canvas.addEventListener("mousedown", handlePointerDown);
+        window.addEventListener("mousemove", handlePointerMove);
+        window.addEventListener("mouseup", handlePointerUp);
+        canvas.addEventListener("touchstart", handlePointerDown, { passive: false });
+        window.addEventListener("touchmove", handlePointerMove, { passive: false });
+        window.addEventListener("touchend", handlePointerUp);
+
+        // =========================================================
+        // MULTI-STAGE OPTICAL ENGINE & SIGN CONVENTION MATH
+        // =========================================================
+        let opticData = {};
+        let comboData = null;
+
+        function updatePhysics() {
+            const type = opticSelect.value || "lens_convex";
+            const primaryIsMirror = type.includes("mirror");
+            chkCombo.disabled = primaryIsMirror;
+            chkCombo.title = primaryIsMirror ? "Secondary elements are available for two-lens systems only" : "Enable a second coaxial thin lens";
+            if (primaryIsMirror && (isComboMode || chkCombo.checked)) {
+                isComboMode = false;
+                chkCombo.checked = false;
+                comboSettings.style.display = "none";
+            }
+            const f_base = parseFloat(sliderF.value);
+            const n_med = parseFloat(mediumSelect.value);
+            const h_o = parseFloat(sliderH.value); 
+            
+            let u;
+
+            let immersionFactor = 1.0;
+            if (n_med === 1.33) immersionFactor = 3.92;
+            else if (n_med === 1.60) immersionFactor = -4.00;
+
+            let f1 = 0, isMirror1 = false;
+            if (type === "lens_convex") { f1 = f_base * immersionFactor; isMirror1 = false; }
+            else if (type === "lens_concave") { f1 = -f_base * immersionFactor; isMirror1 = false; }
+            else if (type === "mirror_concave") { f1 = -f_base; isMirror1 = true; }
+            else if (type === "mirror_convex") { f1 = f_base; isMirror1 = true; }
+
+            if (n_med === 1.00) medDisp.innerText = "Air (n=1.00)";
+            else if (n_med === 1.33) medDisp.innerText = "Water (n=1.33)";
+            else medDisp.innerText = "Dense (n=1.60) - FLIP";
+
+            let D_disp = parseFloat(sliderDispD.value);
+            if (isDisplacementMode) {
+                dispD.innerText = `${D_disp.toFixed(1)} cm`;
+                const objX_rel = -D_disp / 2;
+                u = objX_rel - lensOffsetX;
+                sliderU.value = u;
+                screenDist = D_disp / 2 - lensOffsetX;
+            } else {
+                u = parseFloat(sliderU.value);
+            }
+
+            // OPTIC 1 MATH
+            let v1 = 0, m1 = 0, h_i1 = 0, isInfinity1 = false;
+            if (Math.abs(u + f1) < 0.3 && !isMirror1) isInfinity1 = true;
+            else if (Math.abs(u - f1) < 0.3 && isMirror1) isInfinity1 = true;
+
+            if (!isInfinity1) {
+                if (!isMirror1) {
+                    v1 = (u * f1) / (u + f1);
+                    m1 = v1 / u;
+                } else {
+                    v1 = (u * f1) / (u - f1);
+                    m1 = -(v1 / u);
+                }
+                h_i1 = m1 * h_o;
+            }
+
+            // OPTIC 2 MATH (COMBINATION)
+            comboData = null;
+            if (isComboMode) {
+                const type2 = comboSelect.value;
+                const sep = parseFloat(sliderComboSep.value);
+                let f2 = parseFloat(sliderComboF.value);
+                
+                if (type2.includes("concave")) f2 = -f2;
+                if (type2 === "mirror_convex") f2 = Math.abs(f2);
+                
+                const isMirror2 = type2.includes("mirror");
+                
+                let u2 = isInfinity1 ? -Infinity : v1 - sep;
+                let v2 = 0, m2 = 0, h_i2 = 0, isInfinity2 = false;
+                
+                if (Math.abs(u2 + f2) < 0.3 && !isMirror2) isInfinity2 = true;
+                else if (Math.abs(u2 - f2) < 0.3 && isMirror2) isInfinity2 = true;
+
+                if (!isInfinity2) {
+                    if (u2 === -Infinity) {
+                        v2 = f2;
+                        m2 = 0; 
+                    } else {
+                        if (!isMirror2) {
+                            v2 = (u2 * f2) / (u2 + f2);
+                            m2 = v2 / u2;
+                        } else {
+                            v2 = (u2 * f2) / (u2 - f2);
+                            m2 = -(v2 / u2);
+                        }
+                    }
+                    h_i2 = m2 * h_i1;
+                    if (u2 === -Infinity) h_i2 = 0; 
+                }
+                comboData = { type: type2, f: f2, u: u2, v: v2, m: m2, h_i: h_i2, isMirror: isMirror2, isInfinity: isInfinity2, sep: sep };
+                comboSepDisp.innerText = `${sep.toFixed(1)} cm`;
+                comboFDisp.innerText = `${f2 > 0 ? "+" : ""}${f2.toFixed(1)} cm`;
+            }
+
+            // Final Display Values
+            let final_v = isComboMode ? comboData.v : v1;
+            let final_m = isComboMode ? (m1 * (comboData.u === -Infinity ? 0 : comboData.m)) : m1;
+            let final_hi = isComboMode ? comboData.h_i : h_i1;
+            let final_isInfinity = isComboMode ? comboData.isInfinity : isInfinity1;
+            let final_isMirror = isComboMode ? comboData.isMirror : isMirror1;
+            let final_isReal = (!final_isMirror && final_v > 0) || (final_isMirror && final_v < 0);
+
+            const isScreenHit = chkScreen.checked && !final_isInfinity && final_isReal && Math.abs(screenDist - (isComboMode ? comboData.sep + final_v : final_v)) <= 1.5;
+
+            const v_i = isInfinity1 ? Infinity : (isMirror1 ? -(m1 * m1) : +(m1 * m1)); // Telemetry keeps optic 1 velocity for simplicity
+            
+            // Update UI Displays
+            fDisp.innerText = `${f1 > 0 ? "+" : ""}${f1.toFixed(1)} cm`;
+            uDisp.innerText = `${u.toFixed(1)} cm`;
+            hDisp.innerText = `${h_o.toFixed(1)} cm`;
+            powerDisp.innerText = `${(100/f1) > 0 ? "+" : ""}${(100/f1).toFixed(2)} D`;
+
+            telU.innerText = `${u.toFixed(2)} cm`;
+            telF.innerText = `${f1 > 0 ? "+" : ""}${f1.toFixed(2)} cm`;
+            telV.innerText = final_isInfinity ? "∞" : `${final_v > 0 ? "+" : ""}${final_v.toFixed(2)} cm ${isComboMode ? "(from L₂)" : ""}`;
+            telHi.innerText = final_isInfinity ? "∞" : `${final_hi > 0 ? "+" : ""}${final_hi.toFixed(2)} cm`;
+            telM.innerText = final_isInfinity ? "∞" : `${final_m > 0 ? "+" : ""}${final_m.toFixed(2)} ×`;
+            telMArea.innerText = final_isInfinity ? "∞" : `${(final_m * final_m).toFixed(2)} ×`;
+            telVi.innerText = isInfinity1 ? "∞" : `${v_i > 0 ? "+" : "-"}${Math.abs(v_i).toFixed(2)} cm/s`;
+
+            natureBadge.className = "nature-badge";
+            if (final_isInfinity) {
+                natureBadge.classList.add("infinity");
+                natureBadge.innerText = "AT INFINITY • HIGHLY MAGNIFIED • PARALLEL RAYS";
+            } else {
+                let natureStr = "";
+                if (final_isReal) natureStr += "REAL • ";
+                else {
+                    natureBadge.classList.add("virtual");
+                    natureStr += "VIRTUAL • ";
+                }
+                natureStr += (final_hi < 0) ? "INVERTED • " : "ERECT • ";
+                if (Math.abs(final_m) > 1.05) natureStr += "MAGNIFIED";
+                else if (Math.abs(final_m) < 0.95) natureStr += "DIMINISHED";
+                else natureStr += "EQUAL SIZE";
+                natureBadge.innerText = natureStr;
+            }
+
+            screenBadge.classList.toggle("show", isScreenHit);
+            aberrationBadge.classList.toggle("show", (h_o / (2*Math.abs(f1))) > 0.35);
+            maskBadge.classList.toggle("show", chkMask.checked);
+
+            if (isDisplacementMode) {
+                const d_lens = Math.abs(lensOffsetX * 2);
+                const calc_f = (D_disp*D_disp - d_lens*d_lens)/(4*D_disp);
+                formEq.innerText = `Displacement: f = (D² - d²)/4D`;
+                formV.innerText = `D = ${D_disp.toFixed(1)} cm, d = ${d_lens.toFixed(1)} cm`;
+                formM.innerText = `Calculated f = +${calc_f.toFixed(2)} cm`;
+                formNewton.innerText = `Lens Origin Shift = ${lensOffsetX.toFixed(1)} cm`;
+            } else if (isComboMode) {
+                formEq.innerText = `1/v₁ - 1/u₁ = 1/f₁ ➔ v₁ = ${v1.toFixed(1)} cm`;
+                formV.innerText = `u₂ = v₁ - d_sep = ${comboData.u.toFixed(1)} cm`;
+                formM.innerText = `Optic 2 Eq ➔ v₂ = ${comboData.v.toFixed(1)} cm`;
+                formNewton.innerText = `Total Mag (M) = m₁ × m₂ = ${final_m.toFixed(2)}x`;
+            } else {
+                const x1 = isMirror1 ? Math.abs(u - f1) : Math.abs(u + f1);
+                const x2 = isInfinity1 ? Infinity : Math.abs(v1 - f1);
+                formNewton.innerText = isInfinity1 ? `|x₁| · |x₂| = f² = ∞` : `|x₁| · |x₂| = (${x1.toFixed(1)})(${x2.toFixed(1)}) = ${(x1*x2).toFixed(1)} ≈ ${(f1*f1).toFixed(0)}`;
+                if (!isMirror1) {
+                    formEq.innerText = `1/v - 1/u = 1/f`;
+                    formV.innerText = isInfinity1 ? `v = (uf)/(u+f) = ∞` : `v = (${u.toFixed(0)})(${f1.toFixed(0)})/(${u.toFixed(0)}+${f1.toFixed(0)}) = ${v1 > 0 ? "+" : ""}${v1.toFixed(1)} cm`;
+                    formM.innerText = isInfinity1 ? `m = v/u = ∞` : `m = v/u = ${m1 > 0 ? "+" : ""}${m1.toFixed(2)}x`;
+                } else {
+                    formEq.innerText = `1/v + 1/u = 1/f`;
+                    formV.innerText = isInfinity1 ? `v = (uf)/(u-f) = ∞` : `v = (${u.toFixed(0)})(${f1.toFixed(0)})/(${u.toFixed(0)}-(${f1.toFixed(0)})) = ${v1 > 0 ? "+" : ""}${v1.toFixed(1)} cm`;
+                    formM.innerText = isInfinity1 ? `m = -v/u = ∞` : `m = -v/u = ${m1 > 0 ? "+" : ""}${m1.toFixed(2)}x`;
+                }
+            }
+
+            opticData = { type, f: f1, u, h_o, v: v1, m: m1, h_i: h_i1, isMirror: isMirror1, isInfinity: isInfinity1, isMasked: chkMask.checked, isChromic: chkChromic.checked && !isMirror1 };
+            updateAudioPitch(final_isInfinity ? 5.0 : Math.abs(final_m));
+            drawScene();
+        }
+
+        // =========================================================
+        // CANVAS SCENE RENDERER (COMBINATION OPTICS ENGINE)
+        // =========================================================
+        function drawScene() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#050811"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const cX = canvas.width * 0.5, cY = canvas.height * 0.55;
+            const baseCX = cX + lensOffsetX * scale;
+            const comboCX = isComboMode ? baseCX + comboData.sep * scale : null;
+
+            drawOpticalBenchAxis(baseCX, cY, isDisplacementMode ? cX : null);
+            drawFocalMarkers(baseCX, cY, opticData.f, opticData.isMirror, opticData.isChromic);
+            if (isComboMode) drawFocalMarkers(comboCX, cY, comboData.f, comboData.isMirror, false, true);
+            
+            // Keep a finite, stable aperture. Image height must never resize the physical optic.
+            const apertureHalfHeight = Math.min(180, Math.max(140, canvas.height * 0.22));
+
+            drawOpticElement(baseCX, cY, opticData.type, opticData.f, opticData.isMasked, apertureHalfHeight);
+            if (isComboMode) drawOpticElement(comboCX, cY, comboData.type, comboData.f, false, apertureHalfHeight);
+
+            const objX = baseCX + opticData.u * scale;
+            const objY = cY - opticData.h_o * scale;
+            objectTipPos = { x: objX, y: objY };
+
+            drawArrow(objX, cY, objY, "#00ff66", "O", !isDisplacementMode);
+
+            if (!opticData.isInfinity && !isComboMode) {
+                const imgX = baseCX + opticData.v * scale;
+                const imgY = cY - opticData.h_i * scale;
+                const isReal = (!opticData.isMirror && opticData.v > 0) || (opticData.isMirror && opticData.v < 0);
+                drawArrow(imgX, cY, imgY, isReal ? "#ff0055" : "#facc15", "I", false, !isReal, opticData.isMasked ? 0.55 : 1.0);
+            }
+
+            if (isComboMode && !comboData.isInfinity) {
+                // Draw Intermediate Virtual Object (I1) faintly
+                if (!opticData.isInfinity) {
+                    const i1X = baseCX + opticData.v * scale;
+                    const i1Y = cY - opticData.h_i * scale;
+                    drawArrow(i1X, cY, i1Y, "#64748b", "I₁", false, true, 0.4);
+                }
+                
+                // Draw Final Image I2
+                const imgX = comboCX + comboData.v * scale;
+                const imgY = cY - comboData.h_i * scale;
+                const isReal = (!comboData.isMirror && comboData.v > 0) || (comboData.isMirror && comboData.v < 0);
+                drawArrow(imgX, cY, imgY, isReal ? "#ff0055" : "#facc15", "I₂", false, !isReal, 1.0);
+            }
+
+            drawPrincipalRays(baseCX, comboCX, cY, objX, objY, opticData, apertureHalfHeight);
+            // Draw the opaque screen last so intercepted rays terminate visibly at its surface.
+            if (chkScreen.checked) drawProjectionScreen(baseCX, cY, screenDist, screenBadge.classList.contains("show"));
+        }
+
+        function drawOpticalBenchAxis(baseCX, cY, centerOrigin = null) {
+            ctx.save();
+            if (chkGrid.checked) {
+                ctx.strokeStyle = "rgba(0, 240, 255, 0.1)"; ctx.lineWidth = 1;
+                for (let x = (centerOrigin || baseCX) % (20 * scale); x < canvas.width; x += 20 * scale) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+                }
+            }
+            ctx.strokeStyle = "rgba(0, 240, 255, 0.6)"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, cY); ctx.lineTo(canvas.width, cY); ctx.stroke();
+
+            ctx.strokeStyle = "rgba(203, 213, 225, 0.4)"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
+            ctx.beginPath(); ctx.moveTo(baseCX, 40); ctx.lineTo(baseCX, canvas.height - 40); ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawFocalMarkers(cX, cY, f, isMirror, isChromic = false, isSecondary = false) {
+            if (!chkGrid.checked) return;
+            const fPx = Math.abs(f) * scale;
+            ctx.save();
+            ctx.font = "bold 11px 'JetBrains Mono', monospace";
+            ctx.textAlign = "center"; ctx.textBaseline = "top";
+            const color = isSecondary ? "#ff0055" : "#00f0ff";
+            const sub = isSecondary ? "₂" : "";
+
+            const markers = [];
+            if (!isMirror) {
+                markers.push({ x: cX - fPx, label: "-F"+sub, color: color });
+                markers.push({ x: cX - 2 * fPx, label: "-2F"+sub, color: color });
+                markers.push({ x: cX + fPx, label: "+F"+sub, color: color });
+                markers.push({ x: cX + 2 * fPx, label: "+2F"+sub, color: color });
+                if (isChromic && !isSecondary) {
+                    markers.push({ x: cX + fPx * 1.08, label: "F_R", color: "#ff0055" });
+                    markers.push({ x: cX + fPx * 0.92, label: "F_V", color: "#a855f7" });
+                }
+            } else {
+                if (f < 0) {
+                    markers.push({ x: cX - fPx, label: "F"+sub, color: "#facc15" });
+                    markers.push({ x: cX - 2 * fPx, label: "C"+sub, color: "#facc15" });
+                } else {
+                    markers.push({ x: cX + fPx, label: "F"+sub, color: "#facc15" });
+                    markers.push({ x: cX + 2 * fPx, label: "C"+sub, color: "#facc15" });
+                }
+            }
+
+            markers.forEach(m => {
+                ctx.fillStyle = m.color;
+                ctx.beginPath(); ctx.arc(m.x, cY, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.fillText(m.label, m.x, cY + 8);
+            });
+            ctx.restore();
+        }
+
+        function drawMirrorHatching(cX, cY, h, color, dFake) {
+            ctx.save();
+            ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+            for (let y = cY - h / 2 + 10; y <= cY + h / 2 - 10; y += 16) {
+                const x_surf = getSurfaceX(y, dFake, cX, cY);
+                ctx.beginPath(); ctx.moveTo(x_surf, y); ctx.lineTo(x_surf + 12, y + 8); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawOpticElement(cX, cY, type, f, isMasked = false, halfH = 180) {
+            if (!type) return;
+            ctx.save();
+            const h = halfH * 2; 
+            ctx.lineWidth = 4;
+            ctx.lineCap = "round";
+
+            if (type === "lens_convex") {
+                const lensGrad = ctx.createLinearGradient(cX - 12, 0, cX + 12, 0);
+                lensGrad.addColorStop(0, "rgba(0, 240, 255, 0.2)");
+                lensGrad.addColorStop(0.5, "rgba(56, 189, 248, 0.45)");
+                lensGrad.addColorStop(1, "rgba(0, 240, 255, 0.2)");
+                ctx.fillStyle = lensGrad;
+                ctx.strokeStyle = "#00f0ff";
+                ctx.beginPath(); ctx.ellipse(cX, cY, 14, h / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else if (type === "lens_concave") {
+                ctx.strokeStyle = "#00f0ff";
+                ctx.beginPath(); ctx.moveTo(cX - 12, cY - h / 2);
+                ctx.quadraticCurveTo(cX - 2, cY, cX - 12, cY + h / 2);
+                ctx.lineTo(cX + 12, cY + h / 2);
+                ctx.quadraticCurveTo(cX + 2, cY, cX + 12, cY - h / 2); ctx.closePath();
+                ctx.fillStyle = "rgba(0, 240, 255, 0.25)"; ctx.fill(); ctx.stroke();
+            } else if (type.includes("mirror")) {
+                ctx.strokeStyle = "#facc15";
+                ctx.beginPath();
+                const dFake = { f: f, isMirror: true };
+                for (let y = cY - h / 2; y <= cY + h / 2; y += 4) {
+                    const x = getSurfaceX(y, dFake, cX, cY);
+                    if (y === cY - h / 2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                drawMirrorHatching(cX, cY, h, "#94a3b8", dFake);
+            }
+
+            if (isMasked) {
+                let maskW = type.includes("mirror") ? Math.max(44, ((h/2*h/2)/(4*Math.abs(f)*scale))*2 + 30) : 44;
+                ctx.fillStyle = "rgba(5, 8, 17, 0.88)"; ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 2;
+                ctx.fillRect(cX - maskW/2, cY, maskW, h / 2 + 5); ctx.strokeRect(cX - maskW/2, cY, maskW, h / 2 + 5);
+                ctx.strokeStyle = "rgba(168, 85, 247, 0.4)"; ctx.lineWidth = 1.5;
+                for (let y = cY + 10; y <= cY + h / 2; y += 15) {
+                    ctx.beginPath(); ctx.moveTo(cX - maskW/2 + 2, y); ctx.lineTo(cX + maskW/2 - 2, y - 8); ctx.stroke();
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawProjectionScreen(cX, cY, dist_cm, isHit) {
+            const x = cX + dist_cm * scale;
+            ctx.save();
+            ctx.strokeStyle = isHit ? "#00ff66" : "#64748b"; ctx.lineWidth = 4;
+            ctx.shadowColor = isHit ? "#00ff66" : "transparent"; ctx.shadowBlur = isHit ? 20 : 0;
+            ctx.beginPath(); ctx.moveTo(x, 60); ctx.lineTo(x, canvas.height - 60); ctx.stroke();
+            ctx.fillStyle = isHit ? "#00ff66" : "#475569"; ctx.fillRect(x - 14, canvas.height - 62, 28, 6);
+            ctx.font = "bold 11px 'Orbitron', sans-serif"; ctx.textAlign = "center";
+            ctx.fillStyle = isHit ? "#00ff66" : "#cbd5e1"; ctx.fillText("SCREEN", x, 48);
+            ctx.restore();
+        }
+
+        function drawArrow(x, baseY, tipY, color, label, isDraggable, isDashed = false, alpha = 1.0) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = color; ctx.fillStyle = color;
+            ctx.lineWidth = 3.5; ctx.shadowColor = color; ctx.shadowBlur = 12;
+            if (isDashed) ctx.setLineDash([6, 6]);
+
+            const shaftLen = Math.abs(tipY - baseY);
+            const headH = Math.min(12, shaftLen * 0.6), headW = Math.min(7, shaftLen * 0.35);
+
+            ctx.beginPath(); ctx.moveTo(x, baseY); ctx.lineTo(x, tipY); ctx.stroke(); ctx.setLineDash([]);
+            const dir = (tipY < baseY) ? -1 : 1;
+            ctx.beginPath(); ctx.moveTo(x, tipY); ctx.lineTo(x - headW, tipY - dir * headH);
+            ctx.lineTo(x + headW, tipY - dir * headH); ctx.closePath(); ctx.fill();
+
+            ctx.font = "bold 13px 'Orbitron', sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(label, x, tipY - dir * (headH + 8));
+
+            if (isDraggable) {
+                ctx.strokeStyle = "rgba(0, 255, 102, 0.6)"; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.arc(x, tipY, 18, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function getSurfaceX(y, d, cX, cY) {
+            if (!d.isMirror) return cX;
+            const R_px = Math.abs(d.f) * 2 * scale, dy = y - cY;
+            const dx = (dy * dy) / (2 * R_px);
+            return d.f < 0 ? cX - dx : cX + dx;
+        }
+
+        // =========================================================
+        // COMBINATION PARAXIAL RAY TRACING ENGINE
+        // =========================================================
+        function getFocusRayHit(objX, objY, cX, cY, d) {
+            // Incident focus: opposite side for a lens, reflecting side for a mirror.
+            const focusX = d.isMirror ? cX + d.f * scale : cX - d.f * scale;
+            const denom = focusX - objX;
+            if (Math.abs(denom) < 0.5) return null; // object exactly at focus: emergent bundle is parallel
+            let hitY = objY + (cY - objY) * (cX - objX) / denom;
+            // Refine the intersection for the drawn parabolic mirror surface.
+            if (d.isMirror) {
+                for (let i = 0; i < 3; i++) {
+                    const surfaceX = getSurfaceX(hitY, d, cX, cY);
+                    hitY = objY + (cY - objY) * (surfaceX - objX) / denom;
+                }
+            }
+            if (!Number.isFinite(hitY)) return null;
+            return { x: getSurfaceX(hitY, d, cX, cY), y: hitY };
+        }
+
+        function drawPrincipalRays(baseCX, comboCX, cY, objX, objY, d, apertureHalfHeight) {
+            const hitY1 = objY;
+            const x_surf1 = getSurfaceX(hitY1, d, baseCX, cY);
+            const imgX1 = baseCX + d.v * scale, imgY1 = cY - d.h_i * scale;
+            const isReal1 = (!d.isMirror && d.v > 0) || (d.isMirror && d.v < 0);
+
+            const focusHit = getFocusRayHit(objX, objY, baseCX, cY, d);
+            const hitY3 = focusHit ? focusHit.y : NaN;
+            const x_surf3 = focusHit ? focusHit.x : NaN;
+
+            const canPass1 = Math.abs(hitY1 - cY) <= apertureHalfHeight && !(d.isMasked && hitY1 > cY);
+            const canPass3 = focusHit && Math.abs(hitY3 - cY) <= apertureHalfHeight && !(d.isMasked && hitY3 > cY);
+
+            // HELPER: Trace Ray sequence through combinations
+            const traceSequence = (startX, startY, hitX1, hitY1, targetX1, targetY1, color, isParallelOut1) => {
+                if (drawRaySegmentWithArrow(startX, startY, hitX1, hitY1, color, 2.5)) return;
+
+                const slope1 = isParallelOut1 ? 0 : (targetY1 - hitY1) / (targetX1 - hitX1);
+
+                if (isComboMode) {
+                    const hitY2 = hitY1 + slope1 * (comboCX - hitX1);
+                    // A finite secondary lens clips rays that miss its clear aperture.
+                    if (Math.abs(hitY2 - cY) > apertureHalfHeight) {
+                        drawRaySegmentWithArrow(hitX1, hitY1, comboCX, hitY2, color, 2.5);
+                        return;
+                    }
+                    const x_surf2 = getSurfaceX(hitY2, comboData, comboCX, cY);
+
+                    if (drawRaySegmentWithArrow(hitX1, hitY1, x_surf2, hitY2, color, 2.5)) return;
+
+                    const imgX2 = comboCX + comboData.v * scale, imgY2 = cY - comboData.h_i * scale;
+                    const isReal2 = comboData.v > 0;
+
+                    if (comboData.isInfinity) {
+                        const infSlope2 = (cY - imgY1) / (comboCX - imgX1);
+                        drawEmergentRay(x_surf2, hitY2, 0, 0, false, color, false, infSlope2);
+                    } else {
+                        drawEmergentRay(x_surf2, hitY2, imgX2, imgY2, isReal2, color, false, null);
+                    }
+                } else {
+                    if (isParallelOut1) drawEmergentRay(hitX1, hitY1, 0, 0, false, color, d.isMirror, 0);
+                    else drawEmergentRay(hitX1, hitY1, targetX1, targetY1, isReal1, color, d.isMirror, null);
+                }
+            };
+
+            // 1. PARALLEL RAY
+            if (chkParallel.checked && canPass1) {
+                if (d.isInfinity) {
+                    const toFoc = (!d.isMirror && d.f > 0) || (d.isMirror && d.f < 0);
+                    const fX = baseCX + d.f * scale;
+                    const infSlope = (cY - hitY1) / (fX - x_surf1) * (toFoc ? 1 : -1);
+                    const blocked = drawRaySegmentWithArrow(objX, objY, x_surf1, hitY1, "#00f0ff", 2.5);
+                    if (!blocked) drawEmergentRay(x_surf1, hitY1, 0, 0, false, "#00f0ff", d.isMirror, infSlope);
+                } else if (d.isChromic && !d.isMirror && !isComboMode) {
+                    const blocked = drawRaySegmentWithArrow(objX, objY, x_surf1, hitY1, "#00f0ff", 2.5);
+                    if (!blocked) {
+                        const traceCol = (f_mod, col) => {
+                            const v_c = (d.u * (d.f*f_mod)) / (d.u + d.f*f_mod);
+                            drawEmergentRay(x_surf1, hitY1, baseCX + v_c * scale, cY - (v_c/d.u)*d.h_o*scale, v_c > 0, col, false, null);
+                        };
+                        traceCol(1.08, "#ff0055"); traceCol(0.92, "#a855f7");
+                    }
+                } else {
+                    traceSequence(objX, objY, x_surf1, hitY1, imgX1, imgY1, "#00f0ff", false);
+                }
+            }
+
+            // 2. POLE RAY
+            if (chkPole.checked) {
+                const x_surf2 = getSurfaceX(cY, d, baseCX, cY);
+                if (d.isInfinity) {
+                    const infSlope = (cY - objY) / (baseCX - objX);
+                    const blocked = drawRaySegmentWithArrow(objX, objY, x_surf2, cY, "#00ff66", 2.5);
+                    if (!blocked) drawEmergentRay(x_surf2, cY, 0, 0, false, "#00ff66", d.isMirror, d.isMirror ? -infSlope : infSlope);
+                } else {
+                    traceSequence(objX, objY, x_surf2, cY, imgX1, imgY1, "#00ff66", false);
+                }
+            }
+
+            // 3. FOCUS RAY
+            if (chkFocus.checked && !d.isInfinity && canPass3) {
+                traceSequence(objX, objY, x_surf3, hitY3, imgX1, imgY1, "#facc15", true);
+            }
+        }
+
+        function drawEmergentRay(startX, startY, targetX, targetY, isReal, color, isMirror, infSlope) {
+            let farX, farY;
+            if (infSlope !== null) {
+                farX = isMirror ? startX - 10000 : startX + 10000;
+                farY = startY + infSlope * (farX - startX);
+                drawRaySegmentWithArrow(startX, startY, farX, farY, color, 2.5);
+                if (!isReal) drawRaySegmentWithArrow(startX, startY, startX + (isMirror?1:-1)*10000, startY + infSlope*(isMirror?1:-1)*10000, color, 1.8, true);
+            } else {
+                const m = (targetY - startY) / (targetX - startX);
+                if (isReal) {
+                    const dir = targetX > startX ? 1 : -1;
+                    farX = startX + dir * 10000; farY = startY + m * (farX - startX);
+                    drawRaySegmentWithArrow(startX, startY, farX, farY, color, 2.5);
+                } else {
+                    const dir = targetX > startX ? -1 : 1;
+                    farX = startX + dir * 10000; farY = startY + m * (farX - startX);
+                    drawRaySegmentWithArrow(startX, startY, farX, farY, color, 2.5);
+                    drawRaySegmentWithArrow(startX, startY, targetX, targetY, color, 1.8, true);
+                }
+            }
+        }
+
+        function drawRaySegmentWithArrow(x1, y1, x2, y2, color, width, isDashed = false) {
+            let stoppedByScreen = false;
+            // A real projection screen intercepts solid light rays; dashed virtual constructions remain visible.
+            if (!isDashed && chkScreen.checked && opticData.type && Math.abs(x2 - x1) > 0.001) {
+                const baseCX = canvas.width * 0.5 + lensOffsetX * scale;
+                const screenX = baseCX + screenDist * scale;
+                const t = (screenX - x1) / (x2 - x1);
+                if (t > 0.0001 && t < 0.9999) {
+                    y2 = y1 + (y2 - y1) * t;
+                    x2 = screenX;
+                    stoppedByScreen = true;
+                }
+            }
+
+            ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.shadowColor = color; ctx.shadowBlur = 10;
+            if (isDashed) ctx.setLineDash([6, 6]);
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+            if (!isDashed) {
+                const fullDist = Math.hypot(x2 - x1, y2 - y1), drawDist = Math.min(45, fullDist * 0.5);
+                const angle = Math.atan2(y2 - y1, x2 - x1), mx = x1 + Math.cos(angle) * drawDist, my = y1 + Math.sin(angle) * drawDist;
+                ctx.beginPath(); ctx.moveTo(mx, my);
+                ctx.lineTo(mx - 12 * Math.cos(angle - Math.PI/7), my - 12 * Math.sin(angle - Math.PI/7));
+                ctx.lineTo(mx - 9 * Math.cos(angle), my - 9 * Math.sin(angle));
+                ctx.lineTo(mx - 12 * Math.cos(angle + Math.PI/7), my - 12 * Math.sin(angle + Math.PI/7));
+                ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+            }
+
+            if (isAnimatePulse && !isDashed) {
+                const u_pulse = (pulseTime % 1), px = x1 + (x2 - x1) * u_pulse, py = y1 + (y2 - y1) * u_pulse;
+                ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+            return stoppedByScreen;
+        }
+
+        function animate() {
+            if (isAnimatePulse) pulseTime += 0.012;
+            if (isAnimateMotion && !isDraggingObject && !isDisplacementMode) {
+                let u = parseFloat(sliderU.value);
+                u += motionDir * 0.35;
+                if (u >= -15) motionDir = -1;
+                if (u <= -125) motionDir = 1;
+                sliderU.value = Math.round(u * 10) / 10;
+                updatePhysics();
+            }
+            drawScene();
+            requestAnimationFrame(animate);
+        }
+
+        opticSelect.value = "lens_convex";
+        mediumSelect.value = "1.00";
+        resizeCanvas();
+        updatePhysics();
+        animate();
+    </script>
+<script data-cfasync="false" id="plab-labcard">
+(function () {
+    var DATA = ["XII \u00b7 Ray Optics \u2014 The Practical Bench", "The lens formula 1/v \u2212 1/u = 1/f rewards one habit: consistent signs.", [["How would you find f with a distant object?", "Focus the Sun/parallel rays on a screen \u2014 the sharp image distance equals f directly."], ["Why is the image sharpest exactly at v for each u?", "The lens converges all rays from the object to one point \u2014 the blur circle is minimum there."], ["What is power of a lens, and its unit?", "P = 1/f (in metres); unit dioptre (D) \u2014 a 0.5 m focal length lens is +2 D."]], "Determine f by two methods (distant object and u=v=2f). Do your answers agree within error?"];
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var ov = document.getElementById('plabHelpOv');
+        var card = ov ? ov.querySelector('.plabHelpCard') : null;
+        if (!card) return;
+        var st = document.createElement('style');
+        st.textContent = '.plabLc{border-top:1px solid rgba(6,182,212,0.3);margin-top:14px;padding-top:12px;text-align:left}' +
+            '.plabLcTag{font-size:0.58rem;font-weight:800;letter-spacing:1.4px;color:#06B6D4;text-transform:uppercase;margin-bottom:6px}' +
+            '.plabLcCon{font-size:0.8rem;line-height:1.5;color:#F1F5F9;margin-bottom:10px}' +
+            '.plabLcViva{font-size:0.55rem;font-weight:800;letter-spacing:1.2px;color:#22D3EE;text-transform:uppercase;margin-bottom:5px}' +
+            '.plabLcQ{font-size:0.78rem;color:#CBD5E1;padding:6px 8px;border-radius:8px;cursor:pointer;list-style:none}' +
+            '.plabLcQ:hover{background:rgba(34,211,238,0.08)}' +
+            '.plabLcA{display:none;font-size:0.74rem;color:#7DD3FC;padding:2px 8px 8px 20px;line-height:1.5}' +
+            '.plabLcA.open{display:block}' +
+            '.plabLcQuest{font-size:0.74rem;line-height:1.5;color:#67E8F9;background:rgba(6,182,212,0.08);border:1px dashed rgba(6,182,212,0.4);border-radius:10px;padding:8px 10px;margin-top:10px}';
+        card.appendChild(st);
+        function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+        var box = el('div', 'plabLc');
+        box.appendChild(el('div', 'plabLcTag', '🎓 Lab Card — ' + DATA[0]));
+        box.appendChild(el('div', 'plabLcCon', DATA[1]));
+        box.appendChild(el('div', 'plabLcViva', 'Tap a question → the answer'));
+        DATA[2].forEach(function (qa) {
+            var q = el('div', 'plabLcQ', 'Q. ' + qa[0]);
+            var a = el('div', 'plabLcA', qa[1]);
+            q.addEventListener('click', function () { a.classList.toggle('open'); });
+            box.appendChild(q); box.appendChild(a);
+        });
+        var quest = el('div', 'plabLcQuest');
+        quest.appendChild(document.createTextNode('🎯 Try this: '));
+        quest.appendChild(document.createTextNode(DATA[3]));
+        box.appendChild(quest);
+        card.appendChild(box);
+    });
+})();
+</script>
+<script data-cfasync="false">
+(function () {
+    function ready(f) { if (document.readyState !== 'loading') f(); else document.addEventListener('DOMContentLoaded', f); }
+    ready(function () {
+        var bar = document.querySelector('.plabTopBar');
+        if (!bar || document.getElementById('plabSnapBtn')) return;
+        var b = document.createElement('button');
+        b.className = 'plabHome';
+        b.id = 'plabSnapBtn';
+        b.style.background = 'rgba(15,23,42,0.92)';
+        b.style.color = '#7DD3FC';
+        b.style.border = '1px solid rgba(56,189,248,0.5)';
+        b.style.boxShadow = 'none';
+        b.textContent = '📷 PNG';
+        b.addEventListener('click', function () {
+            try {
+                var cs = document.querySelectorAll('canvas'), best = null;
+                for (var i = 0; i < cs.length; i++) { if (!best || cs[i].width * cs[i].height > best.width * best.height) best = cs[i]; }
+                if (!best) return;
+                var a = document.createElement('a');
+                a.download = 'physicslab-' + location.pathname.split('/').pop().replace(/\.html$/, '') + '.png';
+                a.href = best.toDataURL('image/png');
+                a.click();
+            } catch (e) {}
+        });
+        bar.appendChild(b);
+    });
+})();
+</script>
+<script data-cfasync="false" src="../plab-redesign.js?v=304"></script>
+<script data-cfasync="false" src="../simulation-lab.js?v=304"></script>
+<script data-cfasync="false" src="../vendor/supabase.js?v=350"></script>
+<script data-cfasync="false" src="../access.js?v=800"></script>
+<script data-cfasync="false" src="../suba-intelligence.js?v=800"></script>
+<script src="../learning-progress.js?v=403"></script>
+<script src="lab-clean.js?v=414"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Progress | PhysicsLab</title>
+<meta name="description" content="View chapter completion and concepts that need revision.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='86'>✓</text></svg>">
+<link rel="stylesheet" href="progress.css?v=412">
+<link rel="stylesheet" href="reading-mode.css?v=411">
+<script>(function(){try{if(localStorage.getItem('theme')==='dark'||(!localStorage.getItem('theme')&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()</script>
+</head>
+<body>
+<header class="progress-topbar"><a href="index.html#student-home"><i>⚛</i><span><b>PhysicsLab</b><small>My progress</small></span></a><nav><a href="index.html#student-home">Home</a><button type="button" data-reading-mode-toggle aria-label="Toggle comfortable reading mode">Aa</button></nav></header>
+<main>
+ <header class="progress-intro"><span>MY PROGRESS</span><h1>A clear view of what comes next</h1><p>Completion is never assumed from opening a page. Mark an activity only after you finish it.</p></header>
+ <section id="studentChapterProgress" class="student-chapter-progress" aria-labelledby="studentChapterTitle">
+  <header><div><span>CHAPTER PROGRESS</span><h2 id="studentChapterTitle">Current Physics chapter</h2></div><div class="student-chapter-summary"><b id="studentChapterCount">0 of 4 complete</b><i><span id="studentChapterBar"></span></i></div></header>
+  <div class="student-chapter-steps">
+   <button type="button" data-chapter-step="learn" aria-pressed="false"><i>01</i><span><b>Learn</b><small>Not started</small></span><em>✓</em></button>
+   <button type="button" data-chapter-step="experiment" aria-pressed="false"><i>02</i><span><b>Experiment</b><small>Not started</small></span><em>✓</em></button>
+   <button type="button" data-chapter-step="practice" aria-pressed="false"><i>03</i><span><b>Practise</b><small>Not started</small></span><em>✓</em></button>
+   <button type="button" data-chapter-step="review" aria-pressed="false"><i>04</i><span><b>Review</b><small>Not started</small></span><em>✓</em></button>
+  </div>
+  <footer><small>Select an activity only after you finish it.</small><span><button type="button" data-reset-chapter>Reset</button><a href="#" data-open-chapter>Open current activity →</a></span></footer>
+ </section>
+ <section id="studentMistakeRevision" class="student-mistake-revision" aria-labelledby="studentMistakeTitle">
+  <header><div><span>CONCEPTS TO REVIEW</span><h2 id="studentMistakeTitle">Repair mistakes, not just scores</h2></div><b id="studentMistakeCount">No review items</b></header>
+  <div id="studentMistakeList" class="student-mistake-list"></div>
+  <footer><small>Built from mistakes you tag after answering. NEET and JEE records remain separate.</small><a id="studentMistakeOpen" href="simulations/mcqs.html#wrong">Open mistake notebook →</a></footer>
+ </section>
+</main>
+<footer class="progress-footer"><a href="index.html#student-home">Back to student home</a><span>Only learning evidence is shown here.</span></footer>
+<script src="learning-progress.js?v=412"></script>
+<script src="chapter-progress.js?v=412"></script>
+<script src="mistake-revision.js?v=412"></script>
+<script src="reading-mode.js?v=411"></script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
+</body>
+</html>

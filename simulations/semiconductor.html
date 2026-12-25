@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style id="plab-mobile">
+/* v9.60 - mobile comfort + smoothness: no sideways scroll, no iOS zoom, scrollable tables,
+   canvases scale to the screen, lighter shadows on phones */
+html, body { max-width: 100%; overflow-x: hidden; }
+canvas { max-width: 100%; height: auto; }
+img, svg { max-width: 100%; height: auto; }
+@media (max-width: 760px) {
+    input[type="text"], input[type="number"], input[type="range"], select, textarea, button { font-size: 16px; max-width: 100%; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.3rem; }
+    table { display: block; max-width: 100%; overflow-x: auto; }
+    pre { max-width: 100%; overflow-x: auto; }
+    .plabFormulas { flex-wrap: wrap; gap: 6px; }
+    .plabFormulas .pf-chip { font-size: 0.64rem; padding: 5px 10px; }
+    .plabHelpCard { width: min(92vw, 340px); max-height: 78vh; overflow-y: auto; }
+    .card, .panel { box-shadow: 0 6px 16px rgba(2, 6, 23, 0.12) !important; }
+    * { scrollbar-width: thin; }
+}
+</style>
+
+    <title>Semiconductor Laboratory | PhysicsLab</title>
+    
+    <!-- Premium Fonts & Icons -->
+    
+    <style>
+        :root {
+            --bg-page: #040914; 
+            --bg-panel: rgba(15, 23, 42, 0.65); 
+            --bg-panel-solid: #0f172a;
+            --border-soft: rgba(148, 163, 184, 0.15); 
+            
+            --text-main: #f8fafc; 
+            --text-muted: #94a3b8;
+            
+            --brand-cyan: #00e5ff; 
+            --brand-amber: #f59e0b; 
+            --brand-red: #ef4444; 
+            --brand-green: #10b981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        
+        body { 
+    background: var(--bg-page); 
+    background-image: radial-gradient(circle at 50% 0%, #0f172a 0%, transparent 70%);
+    width: 100vw; 
+    height: 100vh; /* Lock to exact screen height */
+    overflow: hidden; /* Hide scrollbars */
+    font-family: 'Inter', sans-serif; color: var(--text-main);
+}
+
+.layout { 
+    display: grid; 
+    grid-template-columns: 360px 1fr; 
+    grid-template-rows: 70px 1fr; 
+    width: 100%; 
+    height: 100%; /* Lock grid to body height */
+    gap: 16px; padding: 0 16px 16px 16px;
+}
+
+.lattice-container { 
+    height: 42%; 
+    min-height: 245px; /* Guarantees the schematic box is never sliced off */
+    flex-shrink: 0; 
+}
+
+.band-container { 
+    flex-grow: 1; 
+    min-height: 0; /* Allow it to flex properly inside the remaining 65% */
+}
+
+        /* --- NAVBAR --- */
+        .navbar { 
+            grid-column: 1 / 3; grid-row: 1; 
+            display: flex; align-items: center; justify-content: space-between; 
+            border-bottom: 1px solid var(--border-soft);
+            z-index: 50;
+        }
+        
+        .brand-container { display: flex; flex-direction: column; }
+        .brand { font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 12px; letter-spacing: 1px;}
+        .brand i { color: var(--brand-cyan); text-shadow: 0 0 10px var(--brand-cyan); }
+        .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; letter-spacing: 2px; margin-top: 2px; text-transform: uppercase;}
+        
+        .nav-controls { display: flex; align-items: center; gap: 16px; }
+        .mission-box { background: rgba(245, 158, 11, 0.1); border: 1px solid var(--brand-amber); padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--brand-amber); display: flex; align-items: center; gap: 8px; box-shadow: 0 0 15px rgba(245, 158, 11, 0.15); transition: 0.3s;}
+        
+        .btn-primary { 
+            background: rgba(0, 229, 255, 0.1); border: 1px solid var(--brand-cyan); color: var(--brand-cyan); 
+            padding: 8px 20px; border-radius: 8px; cursor: pointer; font-family: 'Orbitron', sans-serif; 
+            font-weight: 700; font-size: 12px; display: flex; align-items: center; gap: 8px; 
+            transition: all 0.2s ease; box-shadow: 0 4px 15px rgba(0, 229, 255, 0.1); 
+        }
+        .btn-primary:hover { background: rgba(0, 229, 255, 0.2); box-shadow: 0 4px 20px rgba(0, 229, 255, 0.25); transform: translateY(-1px); }
+
+        /* --- SIDEBAR --- */
+        .sidebar { 
+            grid-column: 1; grid-row: 2; 
+            display: flex; flex-direction: column; gap: 16px; 
+            overflow-y: auto; overflow-x: hidden; 
+            padding-right: 8px; min-height: 0; padding-bottom: 20px; 
+        }
+        .sidebar::-webkit-scrollbar { width: 6px; } 
+        .sidebar::-webkit-scrollbar-track { background: transparent; } 
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 10px; }
+        
+        .glass-panel { 
+            background: var(--bg-panel); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); 
+            border: 1px solid var(--border-soft); border-radius: 16px; padding: 18px; 
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); display: flex; flex-direction: column; gap: 16px; flex-shrink: 0; 
+        }
+        .panel-title { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-soft); padding-bottom: 10px; }
+        .panel-title i { color: var(--brand-cyan); font-size: 14px; }
+
+        .form-row { display: flex; gap: 10px; }
+        .styled-select { width: 100%; background: rgba(2, 6, 23, 0.8); border: 1px solid var(--border-soft); color: var(--text-main); padding: 10px 12px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; outline: none; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; transition: all 0.2s ease; }
+        .styled-select:hover { border-color: var(--brand-cyan); }
+        .styled-select option { background: var(--bg-panel-solid); color: #fff; }
+
+        .slider-wrap { display: flex; flex-direction: column; gap: 10px; }
+        .slider-header { display: flex; justify-content: space-between; align-items: flex-end; }
+        .slider-label { font-size: 11px; font-weight: 600; color: #e2e8f0; }
+        .slider-val { color: var(--brand-cyan); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; background: rgba(0,0,0,0.4); padding: 4px 6px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.05);}
+        input[type="range"] { -webkit-appearance: none; width: 100%; height: 6px; background: #1e293b; border-radius: 3px; outline: none; transition: 0.2s; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; cursor: pointer; border: 2px solid var(--brand-cyan); box-shadow: 0 0 10px rgba(0, 229, 255, 0.5); transition: 0.2s; }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+        
+        /* AC/DC Signal Switch */
+        .signal-toggle { display: flex; background: rgba(0,0,0,0.5); border-radius: 8px; border: 1px solid var(--border-soft); overflow: hidden; margin-bottom: 5px;}
+        .sig-btn { flex: 1; padding: 8px; text-align: center; font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.2s; color: var(--text-muted); }
+        .sig-btn.active { background: rgba(0, 229, 255, 0.15); color: var(--brand-cyan); border-bottom: 2px solid var(--brand-cyan); }
+
+        .checkbox-label { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted); cursor: pointer; transition: 0.2s; }
+        .checkbox-label:hover { color: var(--text-main); }
+        .checkbox-label input { accent-color: var(--brand-cyan); width: 16px; height: 16px; cursor: pointer;}
+
+        .telemetry-board { display: grid; gap: 8px; }
+        .tel-card { background: rgba(0,0,0,0.3); border: 1px solid var(--border-soft); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+        .tel-label { font-size: 10px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+        .tel-value { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; text-shadow: 0 0 10px currentColor; }
+
+        /* --- WORKSPACE --- */
+        .workspace { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; gap: 12px; height: 100%; width: 100%; min-height: 0; }
+        .view-panel { background: var(--bg-panel-solid); border: 1px solid var(--border-soft); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3); position: relative; }
+        .view-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-soft); }
+        .view-title { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 8px;}
+        
+        .canvas-wrapper { position: relative; flex-grow: 1; overflow: hidden; background: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px); background-size: 30px 30px;}
+        canvas { display: block; width: 100%; height: 100%; outline: none; }
+        canvas#latticeCanvas { cursor: grab; } canvas#latticeCanvas:active { cursor: grabbing; }
+
+        .drag-resizer { height: 12px; flex-shrink: 0; display: flex; justify-content: center; align-items: center; cursor: ns-resize; transition: 0.2s; border-radius: 6px; background: transparent; }
+        .drag-resizer::after { content: ''; width: 60px; height: 4px; background: var(--border-soft); border-radius: 2px; transition: 0.2s; }
+        .drag-resizer:hover::after, .drag-resizer.active::after { background: var(--brand-cyan); box-shadow: 0 0 8px var(--brand-cyan); width: 80px;}
+
+        .header-select { background: rgba(0,0,0,0.5); border: 1px solid var(--border-soft); color: var(--brand-cyan); padding: 6px 30px 6px 12px; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; appearance: none; cursor: pointer; outline: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300e5ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 8px center; background-size: 14px; transition: 0.2s; }
+        .header-select:hover { border-color: var(--brand-cyan); background-color: rgba(0, 229, 255, 0.05);}
+
+        /* Thermal Alert Badge */
+        .thermal-alert { position: absolute; top: 10px; right: 10px; background: rgba(239, 68, 68, 0.2); border: 1px solid var(--brand-red); color: var(--brand-red); padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: bold; display: none; align-items: center; gap: 8px; animation: pulse 1s infinite alternate; pointer-events: none;}
+        @keyframes pulse { from { opacity: 0.7; box-shadow: 0 0 5px var(--brand-red); } to { opacity: 1; box-shadow: 0 0 20px var(--brand-red); } }
+
+        /* HUD PROBE */
+        #hudProbe { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.15s ease-out; z-index: 50; height: 100%; top:0;}
+        .hud-line { position: absolute; width: 1px; height: 100%; background: linear-gradient(to bottom, transparent, var(--brand-cyan), transparent); top: 0; left: 0; }
+        .hud-box { position: absolute; left: 15px; top: 20px; background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(8px); border: 1px solid rgba(0, 229, 255, 0.4); padding: 12px; border-radius: 8px; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 12px; white-space: nowrap; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 229, 255, 0.1); line-height: 1.6;}
+        .hud-box span.lbl { color: var(--text-muted); font-family: 'Inter', sans-serif; font-size: 11px;}
+    </style>
+<style id="plab-sim-skin">
+#plabSimBar { position:fixed; top:0; left:0; right:0; height:4px; z-index:2147483000; pointer-events:none; background:linear-gradient(90deg,#7C3AED 0 33.4%,#06B6D4 33.4% 66.7%,#F59E0B 66.7% 100%); box-shadow:0 1px 6px rgba(0,0,0,0.35); }
+#plabSimToast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:2147483000; background:rgba(2,6,23,0.88); color:#F8FAFC; border:1px solid rgba(0,229,255,0.4); font:700 12px/1 Inter,system-ui,sans-serif; padding:9px 16px; border-radius:99px; pointer-events:none; opacity:0; transition:opacity .5s; box-shadow:0 8px 24px rgba(0,0,0,0.4); max-width:86vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#plabSimToast.on { opacity:1; }
+#plabSimFs { position:fixed; right:12px; bottom:12px; z-index:2147483000; width:40px; height:40px; border-radius:50%; border:1px solid rgba(0,229,255,0.45); background:rgba(2,6,23,0.85); color:#00E5FF; font-size:16px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimFs:hover { transform:scale(1.1); }
+::-webkit-scrollbar { width:9px; height:9px; }
+::-webkit-scrollbar-thumb { background:rgba(0,229,255,0.35); border-radius:99px; }
+:focus-visible { outline:2px solid #00E5FF; outline-offset:2px; }
+</style>
+<script data-cfasync="false" id="plab-sim-skin-2">
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var b = document.createElement('div'); b.id = 'plabSimBar'; document.body.appendChild(b);
+        var tt = String(document.title || 'PhysicsLab Simulation');
+        if (tt.length > 48) tt = tt.slice(0, 46) + '…';
+        var t = document.createElement('div'); t.id = 'plabSimToast'; t.textContent = '⚡ ' + tt + ' · PhysicsLab Simulations'; document.body.appendChild(t);
+        requestAnimationFrame(function () { t.classList.add('on'); });
+        setTimeout(function () { t.classList.remove('on'); }, 3800);
+        var f = document.createElement('button'); f.id = 'plabSimFs'; f.type = 'button'; f.title = 'Fullscreen'; f.innerHTML = '\u26F6';
+        f.addEventListener('click', function () {
+            var el = document.documentElement;
+            if (document.fullscreenElement) { document.exitFullscreen(); return; }
+            if (el.requestFullscreen) el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        });
+        document.body.appendChild(f);
+    });
+})();
+</script>
+<style id="plab-sim-kit">
+#plabSimHome { position:fixed; left:12px; bottom:12px; z-index:2147483000; display:inline-flex; align-items:center; gap:7px; padding:9px 14px; border-radius:99px; border:1px solid rgba(0,229,255,0.45); background:rgba(2,6,23,0.85); color:#00E5FF; font:800 12px/1 Inter,system-ui,sans-serif; text-decoration:none; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimHome:hover { transform:scale(1.06); }
+#plabSimHelp { position:fixed; right:12px; bottom:60px; z-index:2147483000; width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,193,7,0.55); background:rgba(2,6,23,0.85); color:#FFC107; font-size:17px; font-weight:900; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.45); transition:transform .15s; }
+#plabSimHelp:hover { transform:scale(1.1); }
+#plabHelpOv { position:fixed; inset:0; z-index:2147483600; display:none; align-items:center; justify-content:center; background:rgba(2,6,23,0.78); backdrop-filter:blur(6px); }
+#plabHelpOv.on { display:flex; }
+.plabHelpCard { width:min(430px, 90vw); background:linear-gradient(160deg,#0F172A,#0B1226); border:1px solid rgba(0,229,255,0.35); border-radius:18px; padding:22px 22px 18px; color:#F8FAFC; font-family:Inter,system-ui,sans-serif; box-shadow:0 30px 80px rgba(0,0,0,0.6); }
+.plabHelpCard h3 { margin:0 0 4px; font-size:1.02rem; }
+.plabHelpCard .ph-tag { font-size:0.6rem; font-weight:800; letter-spacing:1.4px; color:#06B6D4; text-transform:uppercase; }
+.plabHelpCard ul { margin:12px 0 18px; padding-left:2px; list-style:none; }
+.plabHelpCard li { font-size:0.84rem; line-height:1.55; color:#CBD5E1; margin-bottom:9px; padding-left:24px; position:relative; }
+.plabHelpCard li::before { content:'\2192'; position:absolute; left:2px; color:#22D3EE; font-weight:900; }
+.plabHelpCard button { width:100%; border:none; border-radius:11px; padding:12px; background:linear-gradient(135deg,#06B6D4,#7C3AED); color:#fff; font:800 0.88rem Inter,system-ui,sans-serif; cursor:pointer; }
+input[type="range"] { accent-color:#00E5FF; }
+input[type="checkbox"] { accent-color:#00E5FF; }
+select { cursor:pointer; }
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%87%AE%F0%9F%87%B3%3C/text%3E%3C/svg%3E">
+<script data-cfasync="false" id="plab-sim-kit-2">
+(function () {
+    var TITLE = 'Quantum Engine · Advanced Semiconductor Laboratory', HELP = ['Bias the P-N junction forward or reverse and watch the depletion region breathe.','Follow the carriers crossing the junction on the band diagram.','Trace the I–V curve as you sweep the bias — find the knee.'];
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var home = document.createElement('a');
+        home.id = 'plabSimHome'; home.href = '../index.html#student-home';
+        home.innerHTML = '\u2190 PhysicsLab';
+        document.body.appendChild(home);
+        var hb = document.createElement('button');
+        hb.id = 'plabSimHelp'; hb.type = 'button'; hb.title = 'How to use this lab'; hb.textContent = '?';
+        document.body.appendChild(hb);
+        var ov = document.createElement('div'); ov.id = 'plabHelpOv';
+        var lis = '';
+        for (var i = 0; i < HELP.length; i++) lis += '\u003Cli\u003E' + HELP[i] + '\u003C/li\u003E';
+        ov.innerHTML = '\u003Cdiv class="plabHelpCard"\u003E\u003Cdiv class="ph-tag"\u003EPhysicsLab Simulation\u003C/div\u003E\u003Ch3\u003E' + TITLE + '\u003C/h3\u003E\u003Cul\u003E' + lis + '\u003C/ul\u003E\u003Cbutton id="plabHelpOk" type="button"\u003EGot it \u2014 let me experiment\u003C/button\u003E\u003C/div\u003E';
+        document.body.appendChild(ov);
+        var key = 'plab-help-seen';
+        var seen = true;
+        try { seen = localStorage.getItem(key) === '1'; } catch (e) { seen = true; }
+        function show() { ov.classList.add('on'); setTimeout(function () { ov.classList.remove('on'); }, 15000); }
+        function hide() { ov.classList.remove('on'); try { localStorage.setItem(key, '1'); } catch (e2) {} }
+        if (!seen) setTimeout(show, 900);
+        ov.addEventListener('click', function (e) { if (e.target === ov) hide(); });
+        hb.addEventListener('click', show);
+        ov.addEventListener('click', function (e) { if (e.target === ov) hide(); });
+        document.getElementById('plabHelpOk').addEventListener('click', hide);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    });
+})();
+</script>
+<style id="plab-sim-kit-mq">
+@media (max-width:760px) {
+    #plabSimHome { padding:8px 11px; font-size:11px; opacity:0.55; }
+    #plabSimHelp, #plabSimFs { width:34px; height:34px; font-size:14px; opacity:0.55; }
+    #plabSimHome:hover, #plabSimHelp:hover, #plabSimFs:hover,
+    #plabSimHome:active, #plabSimHelp:active, #plabSimFs:active { opacity:1; transform:none; }
+}
+</style>
+<style id="plab-sim-kit2">
+#plabSimHome { left:auto !important; right:12px !important; bottom:108px !important; opacity:0.5; }
+#plabSimHelp { opacity:0.5; }
+#plabSimFs { opacity:0.5; }
+#plabSimHome.plab-dim, #plabSimHelp.plab-dim, #plabSimFs.plab-dim { opacity:0.22; }
+#plabSimHome:hover, #plabSimHelp:hover, #plabSimFs:hover,
+#plabSimHome:active, #plabSimHelp:active, #plabSimFs:active { opacity:1 !important; }
+@media (max-width:760px) { #plabSimHome { bottom:98px !important; } }
+</style>
+<script data-cfasync="false" id="plab-sim-kit2-2">
+(function () {
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var els = [document.getElementById('plabSimHome'), document.getElementById('plabSimHelp'), document.getElementById('plabSimFs')].filter(Boolean);
+        if (!els.length) return;
+        var t = null;
+        function dim() { els.forEach(function (e) { e.classList.add('plab-dim'); }); }
+        function wake() {
+            els.forEach(function (e) { e.classList.remove('plab-dim'); });
+            if (t) clearTimeout(t);
+            t = setTimeout(dim, 6000);
+        }
+        wake();
+        ['mousemove', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) { window.addEventListener(ev, wake, { passive: true }); });
+    });
+})();
+</script>
+<style id="plab-sim-theme">/* v9.26 unified theme: matches main page (tricolour + Inter) */
+html { scrollbar-color: #334155 #0B1226; scrollbar-width: thin; }
+body { font-family: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif !important; }
+h1, h2, h3 { font-family: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif !important; letter-spacing: 0.4px; }
+body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 2147483647; background: linear-gradient(90deg, #7C3AED 0 33%, #06B6D4 33% 66%, #F59E0B 66% 100%); pointer-events: none; }
+input[type="range"] { accent-color: #06B6D4; }
+input[type="checkbox"] { accent-color: #7C3AED; }
+::selection { background: rgba(255, 153, 51, 0.35); }
+#plabSimHome, #plabSimHelp { border-color: rgba(255, 153, 51, 0.45) !important; color: #67E8F9 !important; }
+</style>
+<style id="plab-canvas-beauty">/* v9.30 canvas + control glow */
+canvas { border-radius: 10px; box-shadow: 0 16px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(148,163,184,0.10); }
+input[type="range"]::-webkit-slider-thumb { box-shadow: 0 0 10px rgba(6,182,212,0.55); }
+input[type="range"]::-moz-range-thumb { box-shadow: 0 0 10px rgba(6,182,212,0.55); }
+</style>
+<style id="plab-labprem">
+    .plabTopBar { width:min(1020px,96vw); margin:10px auto 0; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .plabHome { font:700 0.72rem Inter,system-ui,sans-serif; color:#0B1226; background:linear-gradient(135deg,#06B6D4,#F8FAFC,#7C3AED); padding:6px 14px; border-radius:999px; text-decoration:none; box-shadow:0 2px 10px rgba(6,182,212,0.25); }
+    .plabHome:hover { filter:brightness(1.08); }
+    .plabChapter { font:600 0.68rem 'Space Mono',monospace; color:#7DD3FC; border:1px solid rgba(56,189,248,0.4); background:rgba(34,211,238,0.08); padding:5px 12px; border-radius:999px; letter-spacing:1px; text-align:right; }
+    .plabFormulas { width:min(1020px,96vw); margin:16px auto 0; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+    .plabFormulas .pf-t { color:#7DD3FC; letter-spacing:2.5px; font:700 0.62rem Inter,system-ui,sans-serif; width:100%; text-align:center; margin-bottom:2px; }
+    .plabFormulas .pf-chip { font:600 0.72rem 'Space Mono',monospace; color:#67E8F9; background:rgba(15,23,42,0.78); border:1px solid rgba(6,182,212,0.35); border-radius:999px; padding:6px 13px; }
+    .plabFoot { width:min(1020px,96vw); margin:20px auto 24px; border-top:3px solid; border-image:linear-gradient(90deg,#7C3AED,#06B6D4,#F59E0B) 1; padding-top:12px; text-align:center; font:600 0.75rem/1.8 Inter,system-ui,sans-serif; color:#94A3B8; }
+    .plabFoot a { color:#4ADE80; text-decoration:none; font-weight:700; }
+    .plabFoot b { color:#E2E8F0; }
+    @media (max-width:760px) { .plabChapter { font-size:0.58rem; padding:4px 9px; } .plabFormulas .pf-chip { font-size:0.64rem; padding:5px 10px; } }
+</style>
+<link rel="stylesheet" href="../plab-redesign.css?v=304">
+<link rel="stylesheet" href="../simulation-lab.css?v=304">
+<link rel="stylesheet" href="lab-clean.css?v=414">
+</head>
+<body>
+<div class="plabTopBar"><a class="plabHome" href="../index.html#student-home">⌂ All Labs</a><span class="plabChapter">XII · SEMICONDUCTORS</span></div>
+
+    <div class="layout">
+        <!-- TOP NAVIGATION -->
+        <header class="navbar">
+            <div class="brand-container">
+                <div class="brand">⚛ SEMICONDUCTOR LAB</div>
+                <div class="brand-sub">P–N junctions and electronic devices</div>
+            </div>
+            
+            <div class="nav-controls">
+                <!-- NEW HOME BUTTON -->
+                <a href="../index.html" class="btn-primary" style="text-decoration: none;">
+                    ⌂ HOME
+                </a>
+                
+                <div class="mission-box" id="missionBox">✅ <span id="missionText">Mission 1: Apply +0.7V Forward Bias</span></div>
+                <button id="btnToggleSim" class="btn-primary">
+                    ❚❚ PAUSE
+                </button>
+            </div>
+        </header>
+
+        <!-- LEFT CONTROL PANEL -->
+        <aside class="sidebar">
+            <div class="glass-panel">
+                <div class="panel-title">🔌 Material Configuration</div>
+                
+                <div class="form-row">
+                    <select class="styled-select" id="baseMat" title="Base Material">
+                        <option value="Si" selected>Silicon (Si)</option>
+                        <option value="Ge">Germanium (Ge)</option>
+                        <option value="GaAs">Gallium Arsenide (GaAs)</option>
+                    </select>
+                    <select class="styled-select" id="matType" title="Device Structure">
+    <option value="pn-junction" selected>P-N Diode</option>
+    <option value="intrinsic">Intrinsic Pure</option>
+    <option value="n-type">Extrinsic N-Type</option>
+    <option value="p-type">Extrinsic P-Type</option>
+    <option value="led">LED Mode</option>
+    <option value="zener">Zener Diode</option>
+    <option value="zener-reg-line">Zener Line Regulation (Var. V_in)</option>
+    <option value="zener-reg-load">Zener Load Regulation (Var. I_L)</option>
+    <option value="photodiode">Photodiode</option>
+    <option value="bjt-npn">NPN Transistor (CE)</option>
+    <option value="bjt-ce-amp">BJT CE Amplifier (Phase Reversal)</option>
+    <option value="rect-half">Half-Wave Rectifier</option>
+    <option value="rect-full">Full-Wave Rectifier (4-Diode Bridge)</option>
+    <option value="rect-full-ct">Full-Wave Rectifier (2-Diode Center-Tap)</option>
+</select>
+                </div>
+
+                <!-- Doping controls for PN Junctions -->
+                <div id="dopingControls" style="display: flex; flex-direction: column; gap: 10px; margin-top: 5px;">
+                    <div class="slider-wrap">
+                        <div class="slider-header">
+                            <span class="slider-label" style="color:var(--brand-red);">Acceptor Doping (N_a)</span>
+                            <span class="slider-val" id="lblNa" style="color:var(--brand-red);">1e16</span>
+                        </div>
+                        <input type="range" id="slideNa" min="14" max="18" step="0.1" value="16">
+                    </div>
+                    <div class="slider-wrap">
+                        <div class="slider-header">
+                            <span class="slider-label" style="color:var(--brand-cyan);">Donor Doping (N_d)</span>
+                            <span class="slider-val" id="lblNd" style="color:var(--brand-cyan);">1e16</span>
+                        </div>
+                        <input type="range" id="slideNd" min="14" max="18" step="0.1" value="16">
+                    </div>
+                </div>
+                
+                <!-- BJT specific controls -->
+                <div class="slider-wrap" id="bjtControls" style="display: none; margin-top: 5px;">
+                    <div class="slider-header">
+                        <span class="slider-label" style="color:var(--brand-cyan);">Base Current (I_B)</span>
+                        <span class="slider-val" id="lblIb">20 µA</span>
+                    </div>
+                    <input type="range" id="slideIb" min="0" max="100" step="5" value="20">
+                </div>
+
+                <div id="pnOverlays" style="padding-top: 5px;">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="chkDepletion" checked> Show Fixed Space-Charge Ions
+                    </label>
+                </div>
+                
+                <!-- NEW: Dedicated container for the Circuit Toggle -->
+                <div id="circuitOverlay" style="padding-top: 5px; margin-bottom: 10px;">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="chkCircuit"> Show Schematic Diagram
+                    </label>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <div class="panel-title">⚡ Environment Controls</div>
+                
+                <div class="signal-toggle" id="sigToggle">
+                    <div class="sig-btn active" id="btnDC">DC Bias</div>
+                    <div class="sig-btn" id="btnAC">AC Sine Wave</div>
+                </div>
+
+                <div class="slider-wrap">
+                    <div class="slider-header">
+                        <span class="slider-label" id="voltLabel">Applied Voltage (V)</span>
+                        <span class="slider-val" id="lblVolt">0.0 V</span>
+                    </div>
+                    <input type="range" id="slideVolt" min="-10" max="10" step="0.01" value="0">
+                </div>
+
+                <div class="slider-wrap" style="margin-top: 5px;">
+                    <div class="slider-header">
+                        <span class="slider-label">Lattice Temperature (T)</span>
+                        <span class="slider-val" id="lblTemp" style="color:var(--brand-red);">300 K</span>
+                    </div>
+                    <input type="range" id="slideTemp" min="0" max="800" step="10" value="300">
+                </div>
+
+                <div class="slider-wrap" id="photoControls" style="display: none; margin-top: 5px;">
+                    <div class="slider-header">
+                        <span class="slider-label">Photon Intensity (hν)</span>
+                        <span class="slider-val" id="lblLight" style="color:var(--brand-amber);">0%</span>
+                    </div>
+                    <input type="range" id="slideLight" min="0" max="100" step="1" value="0">
+                </div>
+            </div>
+            <!-- NEW: Graph Zoom Controls -->
+            <div class="glass-panel" id="graphScalePanel">
+                <div class="panel-title">🔍 Graph Zoom</div>
+                
+                <div class="slider-wrap">
+                    <div class="slider-header">
+                        <span class="slider-label">X-Axis Scale</span>
+                        <span class="slider-val" id="lblScaleX" style="color:var(--brand-cyan);">1.0x</span>
+                    </div>
+                    <input type="range" id="slideScaleX" min="0.1" max="5.0" step="0.1" value="1.0">
+                </div>
+
+                <div class="slider-wrap" style="margin-top: 5px;">
+                    <div class="slider-header">
+                        <span class="slider-label">Y-Axis Scale</span>
+                        <span class="slider-val" id="lblScaleY" style="color:var(--brand-amber);">1.0x</span>
+                    </div>
+                    <input type="range" id="slideScaleY" min="0.1" max="5.0" step="0.1" value="1.0">
+                </div>
+            </div>
+            <div class="glass-panel">
+                <div class="panel-title">◔ Real-time Telemetry</div>
+                <div class="telemetry-board">
+                    <div class="tel-card">
+                        <span class="tel-label">Power Dissipation</span>
+                        <span class="tel-value" style="color:var(--brand-red);" id="telPower">0.0 mW</span>
+                    </div>
+                    
+                    <!-- General PN Telemetry -->
+                    <div class="tel-card" id="telN_card">
+                        <span class="tel-label">Free Electrons (n)</span>
+                        <span class="tel-value" style="color:#00e5ff;" id="telN">0</span>
+                    </div>
+                    <div class="tel-card" id="telP_card">
+                        <span class="tel-label">Holes (p)</span>
+                        <span class="tel-value" style="color:#ef4444;" id="telP">0</span>
+                    </div>
+                    <div class="tel-card" id="telW_card">
+                        <span class="tel-label">Depletion Width (W)</span>
+                        <span class="tel-value" style="color:#cbd5e1;" id="telW">0.0 nm</span>
+                    </div>
+                    
+                    <!-- BJT Telemetry -->
+                    <div class="tel-card" id="telBjtBeta" style="display:none; background: rgba(56, 189, 248, 0.05); border-color: rgba(56, 189, 248, 0.2);">
+                        <span class="tel-label">Current Gain (β)</span>
+                        <span class="tel-value" style="color:var(--brand-cyan);" id="valBeta">100</span>
+                    </div>
+                    <div class="tel-card" id="telBjtIc" style="display:none; background: rgba(245, 158, 11, 0.05); border-color: rgba(245, 158, 11, 0.2);">
+                        <span class="tel-label">Collector Current (I_c)</span>
+                        <span class="tel-value" style="color:var(--brand-amber);" id="valIc">0.0 mA</span>
+                    </div>
+
+                    <div class="tel-card" style="background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.2);">
+                        <span class="tel-label" id="lblMainCurrent">Net Drift Current</span>
+                        <span class="tel-value" style="color:var(--brand-green);" id="telI">0.00 µA</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="workspace">
+            <div class="view-panel lattice-container" id="latCont">
+                <div class="view-header">
+                    <div class="view-title">🔬 Physical Simulation View</div>
+                    <div class="thermal-alert" id="thermalAlert">🔥 CRITICAL THERMAL LOAD</div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="latticeCanvas"></canvas>
+                </div>
+            </div>
+            
+            <div class="drag-resizer" id="dragResizer" title="Drag to resize panels"></div>
+
+            <div class="view-panel band-container" id="bandCont">
+                <div class="view-header">
+                    <div class="view-title">📈 Analytical Graphs</div>
+                    <select class="header-select" id="graphSelector">
+                        <option value="energy">Energy Band Diagram</option>
+                        <option value="ce-output" id="optCeOutput" style="display: none;">CE Output Characteristics</option>
+                        <option value="ce-amp" id="optCeAmp" style="display: none;">CE Amplifier Waveforms</option>
+                        <option value="carrier">Carrier Densities (Log)</option>
+                        <option value="efield">Electric Field E(x)</option>
+                        <option value="potential">Electrostatic Potential φ(x)</option>
+                        <option value="charge">Space Charge Density ρ(x)</option>
+                        <option value="iv">Diode I–V / AC Waveform</option>
+                        <option value="cv">Junction C–V Characteristic</option>
+                    </select>
+                </div>
+                <div class="canvas-wrapper">
+                    <div id="hudProbe">
+                        <div class="hud-line"></div>
+                        <div class="hud-box" id="hudData"></div>
+                    </div>
+                    <canvas id="bandCanvas"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    
+<div class="plabFormulas"><span class="pf-t">KEY FORMULAS</span>
+        <span class="pf-chip">I = I₀(e^(eV/kT) − 1)</span>
+        <span class="pf-chip">β = Ic/Ib</span>
+        <span class="pf-chip">Aᵥ = β·Rc/Rb</span>
+        <span class="pf-chip">E_g = hc/λ</span>
+    </div>
+
+
+<script data-cfasync="false">
+        // ==========================================
+        // UI, CANVAS RESIZING & HUD PROBE SETUP
+        // ==========================================
+        const latCanvas = document.getElementById("latticeCanvas"); const latCtx = latCanvas.getContext("2d");
+        const bandCanvas = document.getElementById("bandCanvas"); const bandCtx = bandCanvas.getContext("2d");
+        
+        let cwL = 800, chL = 400, cwB = 800, chB = 300; 
+        let dpr = window.devicePixelRatio || 1;
+        let camera = { x: 0, y: 0, scale: 0.8 }; let isPanning = false, panStartX = 0, panStartY = 0;
+
+        function resizeCanvases() {
+            let latWrap = latCanvas.parentElement;
+            let bandWrap = bandCanvas.parentElement;
+            if (!latWrap || !bandWrap) return;
+            cwL = latWrap.clientWidth || 800; chL = latWrap.clientHeight || 400; cwB = bandWrap.clientWidth || 800; chB = bandWrap.clientHeight || 300;
+            if (latCanvas.width !== Math.floor(cwL * dpr)) { latCanvas.width = cwL * dpr; latCanvas.height = chL * dpr; }
+            if (bandCanvas.width !== Math.floor(cwB * dpr)) { bandCanvas.width = cwB * dpr; bandCanvas.height = chB * dpr; }
+            const hudProbe = document.getElementById("hudProbe"); if(hudProbe) hudProbe.style.height = `${chB}px`;
+        }
+        window.addEventListener("resize", resizeCanvases);
+
+        const resizer = document.getElementById('dragResizer'); const latCont = document.getElementById('latCont'); let isResizing = false;
+        resizer.addEventListener('pointerdown', () => { isResizing = true; resizer.classList.add('active'); document.body.style.cursor = 'ns-resize'; });
+        window.addEventListener('pointermove', (e) => {
+            if (!isResizing) return; let container = latCont.parentElement; let offsetTop = container.getBoundingClientRect().top; let newHeight = e.clientY - offsetTop;
+            if (newHeight > 100 && newHeight < container.clientHeight - 100) { latCont.style.height = `${newHeight}px`; resizeCanvases(); }
+        });
+        window.addEventListener('pointerup', () => { if(isResizing) { isResizing = false; resizer.classList.remove('active'); document.body.style.cursor = 'default'; } });
+
+        latCanvas.addEventListener("wheel", (e) => { e.preventDefault(); let rect = latCanvas.getBoundingClientRect(); let mouseX = (e.clientX - rect.left) * dpr; let mouseY = (e.clientY - rect.top) * dpr; let zoomFactor = e.deltaY < 0 ? 1.1 : (1 / 1.1); let oldScale = camera.scale; camera.scale *= zoomFactor; camera.scale = Math.max(0.15, Math.min(camera.scale, 2.5)); camera.x = mouseX - (mouseX - camera.x) * (camera.scale / oldScale); camera.y = mouseY - (mouseY - camera.y) * (camera.scale / oldScale); }, {passive: false});
+        latCanvas.addEventListener("pointerdown", (e) => { let rect = latCanvas.getBoundingClientRect(); isPanning = true; panStartX = (e.clientX - rect.left) * dpr - camera.x; panStartY = (e.clientY - rect.top) * dpr - camera.y; });
+        window.addEventListener("pointermove", (e) => { if (!isPanning) return; let rect = latCanvas.getBoundingClientRect(); camera.x = (e.clientX - rect.left) * dpr - panStartX; camera.y = (e.clientY - rect.top) * dpr - panStartY; });
+        window.addEventListener("pointerup", () => isPanning = false);
+
+        // HUD Interactive Probe
+        const hudProbe = document.getElementById("hudProbe"); const hudData = document.getElementById("hudData");
+        let hoverX = 0, hoverY = 0, isHoveringGraph = false;
+
+        bandCanvas.addEventListener('mousemove', (e) => {
+            const rect = bandCanvas.getBoundingClientRect(); hoverX = e.clientX - rect.left; hoverY = e.clientY - rect.top; isHoveringGraph = true;
+            hudProbe.style.opacity = 1; hudProbe.style.left = `${hoverX}px`;
+            if (hoverX > rect.width - 220) { hudData.style.left = "-200px"; } else { hudData.style.left = "15px"; }
+        });
+        bandCanvas.addEventListener('mouseleave', () => { isHoveringGraph = false; hudProbe.style.opacity = 0; });
+
+        // ==========================================
+        // MATERIALS & PHYSICS STATE ENGINE
+        // ==========================================
+        const MATERIALS = {
+            'Si': { eg: 1.12, vbi: 0.7, color: '#cbd5e1', ni: 1e10 },
+            'Ge': { eg: 0.66, vbi: 0.3, color: '#d6d3d1', ni: 2.4e13 },
+            'GaAs': { eg: 1.42, vbi: 1.2, color: '#fca5a5', ni: 2e6 }
+        };
+
+        let state = { 
+            mat: 'Si', type: 'pn-junction', T: 300, V_target: 0, V_actual: 0, 
+            light: 0, graph: 'energy', signal: 'DC', 
+            Na: 16.0, Nd: 16.0, Ib: 20, simTime: 0, missionIndex: 0,
+            scaleX: 1.0, scaleY: 1.0 
+        };    
+        const GRID_ROWS = 12; const GRID_COLS = 16; const SPACING = 140; const MAX_CARRIERS = 400; 
+        let atoms = []; let bonds = []; let freeElectrons = []; let pnHoles = []; let animations = []; let photons = []; 
+        let isPaused = false; let lastTimestamp = 0; let currentI_mA = 0; let heatingAlpha = 0;
+
+        class Atom { constructor(r, c, type) { this.r = r; this.c = c; this.bx = (c - GRID_COLS/2 + 0.5) * SPACING; this.by = (r - GRID_ROWS/2 + 0.5) * SPACING; this.x = this.bx; this.y = this.by; this.type = type; this.phase = Math.random() * Math.PI * 2; this.bonds = []; } }
+        class Bond { constructor(atom1, atom2) { this.a1 = atom1; this.a2 = atom2; this.e1 = { active: true }; this.e2 = { active: true }; this.isAcceptor1 = false; this.isAcceptor2 = false; } get isBroken() { return !this.e1.active || !this.e2.active; } }
+        class FreeElectron { constructor(x, y) { this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.isHidden = false; } }
+        class Carrier { constructor(x, y) { this.x = x; this.y = y; this.vx = 0; this.vy = 0; } }
+
+        // Input Listeners
+        document.getElementById('btnToggleSim').addEventListener('click', (e) => { 
+            isPaused = !isPaused; 
+            e.currentTarget.innerHTML = isPaused ? '▶ RESUME' : '❚❚ PAUSE'; 
+            e.currentTarget.style.color = isPaused ? 'var(--brand-amber)' : 'var(--brand-cyan)'; 
+            if(!isPaused) lastTimestamp = performance.now(); 
+        });
+
+        document.getElementById('chkCircuit').addEventListener('change', e => { state.showCircuit = e.target.checked; });
+        
+        document.getElementById('baseMat').addEventListener('change', e => { state.mat = e.target.value; initLattice(); });
+        
+        document.getElementById('matType').addEventListener('change', e => { 
+            state.type = e.target.value; 
+            let isBJT = state.type === 'bjt-npn';
+            let isBjtAmp = state.type === 'bjt-ce-amp';
+            let isRectifier = ['rect-half', 'rect-full', 'rect-full-ct'].includes(state.type);
+            let isRegulatorLine = state.type === 'zener-reg-line';
+            let isRegulatorLoad = state.type === 'zener-reg-load';
+            
+            let isCircuitFocus = isRectifier || isRegulatorLine || isRegulatorLoad || isBjtAmp;
+            let isMacro = ['pn-junction', 'led', 'zener', 'photodiode', 'bjt-npn', 'rect-half', 'rect-full', 'rect-full-ct', 'zener-reg-line', 'zener-reg-load', 'bjt-ce-amp'].includes(state.type);
+            
+            document.getElementById('photoControls').style.display = state.type === 'photodiode' ? 'flex' : 'none'; 
+            document.getElementById('pnOverlays').style.display = (isMacro && !isBJT && !isCircuitFocus) ? 'block' : 'none'; 
+            document.getElementById('circuitOverlay').style.display = (isMacro && !isCircuitFocus) ? 'block' : 'none'; 
+            document.getElementById('bjtControls').style.display = isBJT ? 'flex' : 'none';
+            document.getElementById('telBjtBeta').style.display = isBJT ? 'flex' : 'none';
+            document.getElementById('telBjtIc').style.display = isBJT ? 'flex' : 'none';
+            document.getElementById('telN_card').style.display = (isBJT || isCircuitFocus) ? 'none' : 'flex';
+            document.getElementById('telP_card').style.display = (isBJT || isCircuitFocus) ? 'none' : 'flex';
+            document.getElementById('telW_card').style.display = (isBJT || isCircuitFocus) ? 'none' : 'flex';
+            document.getElementById('optCeOutput').style.display = isBJT ? 'block' : 'none';
+            
+            if(isBJT) {
+                document.getElementById('voltLabel').innerHTML = "Collector-Emitter V<sub>CE</sub> (V)";
+                document.getElementById('lblMainCurrent').innerHTML = "Base Current I<sub>B</sub> (Total)";
+                state.graph = 'ce-output'; document.getElementById('graphSelector').value = 'ce-output';
+                state.V_target = Math.max(0, state.V_target); document.getElementById('slideVolt').min = 0; document.getElementById('slideVolt').max = 10;
+            } else {
+                document.getElementById('lblMainCurrent').innerHTML = "Net Drift Current";
+                if(state.graph === 'ce-output' && !isBjtAmp) { state.graph = 'energy'; document.getElementById('graphSelector').value = 'energy'; }
+                
+                if (isRectifier) {
+                    document.getElementById('voltLabel').innerHTML = state.signal==='DC' ? "Applied DC Bias (V)" : "AC Amplitude Peak (V)";
+                    document.getElementById('btnAC').click();
+                    state.graph = 'iv'; document.getElementById('graphSelector').value = 'iv';
+                    document.getElementById('slideVolt').min = -10; document.getElementById('slideVolt').max = 10;
+                    if(state.V_target === 0) { state.V_target = 5; document.getElementById('slideVolt').value = 5; state.V_actual = 5; }
+                } else if (isRegulatorLine) {
+                    document.getElementById('btnDC').click();
+                    state.graph = 'iv'; document.getElementById('graphSelector').value = 'iv';
+                    document.getElementById('voltLabel').innerHTML = "Input Voltage V<sub>in</sub> (V)";
+                    document.getElementById('slideVolt').min = 0; document.getElementById('slideVolt').max = 15;
+                    if(state.V_target < 0) { state.V_target = 0; document.getElementById('slideVolt').value = 0; state.V_actual = 0; }
+                } else if (isRegulatorLoad) {
+                    document.getElementById('btnDC').click();
+                    state.graph = 'iv'; document.getElementById('graphSelector').value = 'iv';
+                    document.getElementById('voltLabel').innerHTML = "Load Demand I<sub>L</sub> (mA)";
+                    document.getElementById('slideVolt').min = 0; document.getElementById('slideVolt').max = 10; 
+                    if(state.V_target < 0) { state.V_target = 0; document.getElementById('slideVolt').value = 0; state.V_actual = 0; }
+                } else if (isBjtAmp) {
+                    // NEW: CE Amplifier Logic
+                    document.getElementById('btnAC').click();
+                    state.graph = 'ce-amp'; document.getElementById('graphSelector').value = 'ce-amp';
+                    document.getElementById('voltLabel').innerHTML = "AC Input V<sub>in</sub> (mV)";
+                    document.getElementById('slideVolt').min = 0; document.getElementById('slideVolt').max = 50;
+                    // FIX: Check for <= 0 so it instantly snaps to 20mV instead of sitting flat at 0
+                    if(state.V_target <= 0 || state.V_target > 50) { state.V_target = 20; document.getElementById('slideVolt').value = 20; state.V_actual = 20; }
+                } else {
+                    document.getElementById('voltLabel').innerHTML = state.signal==='DC' ? "Applied DC Bias (V)" : "AC Amplitude Peak (V)";
+                    document.getElementById('slideVolt').min = -10; document.getElementById('slideVolt').max = 10;
+                }
+            }
+            // Smart camera scaling and positioning
+camera.scale = state.type === 'bjt-ce-amp' ? 0.45 : (isMacro ? 0.48 : 0.8);
+camera.x = cwL / 2; 
+camera.y = (chL / 2) - 20; // Shift slightly up to protect bottom UI
+initLattice();
+        });
+        
+        document.getElementById('graphSelector').addEventListener('change', e => { state.graph = e.target.value; });
+        document.getElementById('slideTemp').addEventListener('input', e => { state.T = parseFloat(e.target.value); document.getElementById('lblTemp').innerText = state.T === 0 ? "0 K" : `${state.T} K`; });
+        document.getElementById('slideVolt').addEventListener('input', e => { 
+    let val = parseFloat(e.target.value);
+
+    // --- DYNAMIC STEPPING LOGIC ---
+    if (state.type === 'pn-junction') {
+        if (val < 0) {
+            // REVERSE BIAS: Snap to large 1.0V steps (-1, -2, -3...)
+            val = Math.round(val); 
+        } else {
+            // FORWARD BIAS: Snap to fine 0.05V steps (0.05, 0.10, 0.15...)
+            val = Math.round(val * 20) / 20; 
+        }
+    } else if (state.type === 'bjt-ce-amp') {
+        // Amplifier mode needs integer steps (1mV)
+        val = Math.round(val); 
+    } else {
+        // Fallback: Standard 0.1V steps for all other components (Zener, LED, etc.)
+        val = Math.round(val * 10) / 10; 
+    }
+
+    e.target.value = val; // Force the UI slider thumb to visually snap to the new step
+    state.V_target = val; 
+    
+    if (state.signal === 'DC') {
+        state.V_actual = state.V_target; 
+    }
+});
+        document.getElementById('slideLight').addEventListener('input', e => { state.light = parseFloat(e.target.value); document.getElementById('lblLight').innerText = `${state.light}%`; });
+        document.getElementById('slideIb').addEventListener('input', e => { state.Ib = parseFloat(e.target.value); document.getElementById('lblIb').innerText = `${state.Ib} µA`; });
+        document.getElementById('slideNa').addEventListener('input', e => { state.Na = parseFloat(e.target.value); document.getElementById('lblNa').innerText = `1e${state.Na.toFixed(1)}`; initLattice();});
+        document.getElementById('slideNd').addEventListener('input', e => { state.Nd = parseFloat(e.target.value); document.getElementById('lblNd').innerText = `1e${state.Nd.toFixed(1)}`; initLattice();});
+        document.getElementById('slideScaleX').addEventListener('input', e => { state.scaleX = parseFloat(e.target.value); document.getElementById('lblScaleX').innerText = state.scaleX.toFixed(1) + 'x'; });
+        document.getElementById('slideScaleY').addEventListener('input', e => { state.scaleY = parseFloat(e.target.value); document.getElementById('lblScaleY').innerText = state.scaleY.toFixed(1) + 'x'; });
+        document.getElementById('btnDC').addEventListener('click', () => { state.signal = 'DC'; document.getElementById('btnDC').classList.add('active'); document.getElementById('btnAC').classList.remove('active'); document.getElementById('voltLabel').innerHTML = state.type === 'bjt-npn' ? "Collector-Emitter V<sub>CE</sub> (V)" : "Applied DC Bias (V)"; state.V_actual = state.V_target; });
+        document.getElementById('btnAC').addEventListener('click', () => { state.signal = 'AC'; document.getElementById('btnAC').classList.add('active'); document.getElementById('btnDC').classList.remove('active'); document.getElementById('voltLabel').innerHTML = state.type === 'bjt-npn' ? "Collector-Emitter V<sub>CE</sub> (V)" : "AC Amplitude Peak (V)"; });
+
+        function initLattice() {
+            atoms = []; bonds = []; freeElectrons = []; pnHoles = []; animations = []; photons = [];
+            let isMacro = ['pn-junction', 'led', 'zener', 'photodiode', 'bjt-npn'].includes(state.type);
+            
+            if (isMacro) {
+                if(state.type !== 'bjt-npn') {
+                    for(let i=0; i<80; i++) {
+                        freeElectrons.push(new FreeElectron((Math.random()-0.2)*400, (Math.random()-0.5)*250));
+                        pnHoles.push(new Carrier((-Math.random()+0.2)*400, (Math.random()-0.5)*250));
+                    }
+                }
+                return;
+            }
+
+            let impurities = new Set();
+            if (state.type !== 'intrinsic') {
+                while(impurities.size < 8) {
+                    let r = Math.floor(Math.random() * (GRID_ROWS - 2)) + 1;
+                    let c = Math.floor(Math.random() * (GRID_COLS - 2)) + 1;
+                    impurities.add(`${r},${c}`);
+                }
+            }
+            for (let r = 0; r < GRID_ROWS; r++) { for (let c = 0; c < GRID_COLS; c++) { let type = 'intrinsic'; if (impurities.has(`${r},${c}`)) type = state.type === 'n-type' ? 'n-type' : 'p-type'; atoms.push(new Atom(r, c, type)); } }
+            atoms.forEach(a => { let right = atoms.find(n => n.r === a.r && n.c === a.c + 1); let down = atoms.find(n => n.r === a.r + 1 && n.c === a.c); if (right) { let b = new Bond(a, right); bonds.push(b); a.bonds.push(b); right.bonds.push(b); } if (down) { let b = new Bond(a, down); bonds.push(b); a.bonds.push(b); down.bonds.push(b); } });
+            atoms.forEach(a => { if (a.type === 'n-type') { freeElectrons.push(new FreeElectron(a.bx + 25, a.by - 25)); } else if (a.type === 'p-type' && a.bonds.length > 0) { let b = a.bonds[Math.floor(Math.random() * a.bonds.length)]; if (b.a1 === a) b.isAcceptor1 = true; else b.isAcceptor2 = true; } });
+        }
+
+        function updateMissions() {
+            const mText = document.getElementById('missionText');
+            if (state.missionIndex === 0) { if (state.type === 'pn-junction' && state.V_actual >= 0.7) { state.missionIndex = 1; mText.innerText = "Mission 2: Select NPN Transistor & Increase V_CE"; }
+            } else if (state.missionIndex === 1) { if (state.type === 'bjt-npn' && state.V_actual >= 5.0) { state.missionIndex = 2; mText.innerText = "Mission 3: Raise Base Current to shift Q-Point"; }
+            } else if (state.missionIndex === 2) { if (state.type === 'bjt-npn' && state.Ib >= 60) { state.missionIndex = 3; mText.innerText = "Mission 4: Set Photodiode & Light to 100% for Solar"; }
+            } else if (state.missionIndex === 3) { if (state.type === 'photodiode' && state.light >= 80) { mText.innerText = "🎉 LAB COMPLETE! All Missions Accomplished!"; document.getElementById('missionBox').style.borderColor = "var(--brand-green)"; document.getElementById('missionBox').style.color = "var(--brand-green)"; } }
+        }
+
+        function getDeviceParams() {
+    let m = MATERIALS[state.mat] || MATERIALS['Si'];
+    let N_a = Math.pow(10, state.Na); let N_d = Math.pow(10, state.Nd);
+    let thermalVoltage = (state.T === 0) ? 1e-6 : (8.617e-5 * state.T); 
+    let dopingRatioP = N_d / (N_a + N_d); let dopingRatioN = N_a / (N_a + N_d);
+    let Vbi = thermalVoltage * Math.log((N_a * N_d) / Math.pow(m.ni, 2)); Vbi = Math.max(0.1, Vbi); 
+    let barrier = Math.max(0.01, Vbi - state.V_actual);
+    let dopingFactor = (1e16 / N_a) + (1e16 / N_d); let W = 100 * Math.sqrt(barrier * dopingFactor);
+    let W_left = -W * dopingRatioP; 
+    let W_right = W * dopingRatioN;
+
+    // Map Zener breakdown strictly between 6.0V and 8.0V
+    let breakdownV = -10.0;
+    if (state.type === 'zener') {
+        breakdownV = -(8.0 - (state.Na + state.Nd - 28) * 0.25);
+    } else {
+        breakdownV = -(15.0 - (state.Na + state.Nd - 28) * 0.5); 
+    }
+
+    let dopingShift = 32 - (state.Na + state.Nd); 
+    
+    // --- MISSING VARIABLES RESTORED HERE ---
+    let visualIs = 0.0016 * Math.pow(10, dopingShift / 2.0);
+    visualIs = Math.max(1e-7, Math.min(1.0, visualIs));
+    let visual_nVt = 0.12;
+
+    return { m, N_a, N_d, dopingRatioP, dopingRatioN, Vbi, barrier, W, W_left, W_right, breakdownV, thermalVoltage, visualIs, visual_nVt };
+}
+
+        // ==========================================
+        // PHYSICS ENGINE CALCULATIONS
+        // ==========================================
+        function updatePhysics(dt) {
+            state.simTime += dt;
+            updateMissions();
+            
+            if (state.signal === 'AC') {
+                state.V_actual = state.V_target * Math.sin(state.simTime * 0.05);
+                if (state.type === 'bjt-npn') state.V_actual = Math.max(0, state.V_actual); 
+                
+                if (state.type === 'bjt-ce-amp') {
+                    document.getElementById('lblVolt').innerText = `${Math.abs(state.V_target).toFixed(1)} mV (Peak)`;
+                } else {
+                    document.getElementById('lblVolt').innerText = `${state.V_actual > 0 ? '+' : ''}${state.V_actual.toFixed(2)} V (AC)`;
+                }
+            } else {
+                document.getElementById('lblVolt').innerText = `${state.V_actual > 0 ? '+' : ''}${state.V_actual.toFixed(1)} V`;
+            }
+
+            let isCircuitFocus = ['rect-half', 'rect-full', 'rect-full-ct', 'zener-reg-line', 'zener-reg-load', 'bjt-ce-amp'].includes(state.type);
+            if (isCircuitFocus) {
+                document.getElementById('telI').innerText = "Circuit Active";
+                document.getElementById('telI').style.color = "var(--text-muted)";
+                document.getElementById('telPower').innerText = "Circuit Active";
+                document.getElementById('telPower').style.color = "var(--text-muted)";
+                document.getElementById('thermalAlert').style.display = "none";
+                return; 
+            }
+
+            let isMacro = ['pn-junction', 'led', 'zener', 'photodiode', 'bjt-npn'].includes(state.type);
+            
+            if (isMacro) {
+                if (state.type === 'bjt-npn') {
+                    let beta = 100;
+                    let vce = Math.max(0, state.V_actual);
+                    let ic_mA = (beta * state.Ib / 1000) * (1 - Math.exp(-vce / 0.15)) * (1 + vce * 0.02);
+                    
+                    document.getElementById('valBeta').innerText = beta;
+                    document.getElementById('valIc').innerText = ic_mA.toFixed(2) + " mA";
+                    document.getElementById('telI').innerText = state.Ib + " µA";
+                    document.getElementById('telI').style.color = "var(--brand-cyan)";
+                    currentI_mA = ic_mA;
+                    
+                    let power_mW = vce * ic_mA;
+                    document.getElementById('telPower').innerText = power_mW.toFixed(1) + " mW";
+                    document.getElementById('telPower').style.color = power_mW > 50 ? "var(--brand-red)" : "var(--text-muted)";
+                    heatingAlpha = Math.min(0.6, power_mW / 150.0);
+                    document.getElementById('thermalAlert').style.display = power_mW > 100 ? "flex" : "none";
+
+                    let genRate = ic_mA * 3.0 * dt; 
+                    let spawnCount = Math.floor(genRate) + (Math.random() < (genRate % 1) ? 1 : 0);
+                    for(let i=0; i<spawnCount; i++) {
+                        if (freeElectrons.length > MAX_CARRIERS) break; 
+                        freeElectrons.push(new FreeElectron(-450, (Math.random()-0.5)*270)); 
+                    }
+                    
+                    for (let i = freeElectrons.length - 1; i >= 0; i--) {
+                        let e = freeElectrons[i];
+                        e.vx = (e.x > -200 && e.x < -100) ? (4 + Math.random()*2) : (12 + Math.random()*4);
+                        e.x += e.vx * dt; e.y += (Math.random()-0.5)*4 * dt;
+                        
+                        if (e.x > -200 && e.x < -100 && Math.random() < 0.015 * dt) {
+                            animations.push({ x: e.x, y: e.y, type: 'rec', life: 1.0 });
+                            freeElectrons.splice(i, 1);
+                        } else if (e.x > 450) {
+                            freeElectrons.splice(i, 1);
+                        }
+                    }
+                    pnHoles = [];
+                } else {
+                    let p = getDeviceParams();
+                    let isAvalanche = state.V_actual <= p.breakdownV; 
+                    let genRate = 0.005; 
+                    
+                    if (isAvalanche) { let slope = (state.type === 'zener') ? 5 : 3; genRate = 2.0 + Math.abs(state.V_actual - p.breakdownV) * slope; }
+                    if (state.type === 'photodiode' && state.light > 0) { genRate += (state.light / 100) * 4.0; }
+
+                    genRate *= dt; let spawnCount = Math.floor(genRate) + (Math.random() < (genRate % 1) ? 1 : 0);
+                    for(let i=0; i<spawnCount; i++) {
+                        if (freeElectrons.length > MAX_CARRIERS) break; 
+                        let genX = (Math.random() - 0.5) * p.W; let genY = (Math.random() - 0.5) * 270;
+                        freeElectrons.push(new FreeElectron(genX, genY)); pnHoles.push(new Carrier(genX, genY));
+                        animations.push({ x: genX, y: genY, type: 'gen', life: 1.0 });
+                    }
+
+                    let kneeV = p.Vbi - 0.1;
+                    if (state.V_actual > 0) {
+                        let injectRate = (state.V_actual < kneeV) ? 0.05 * (state.V_actual / kneeV) : 2 + 20 * (state.V_actual - kneeV); 
+                        injectRate *= dt; let injCount = Math.floor(injectRate) + (Math.random() < (injectRate % 1) ? 1 : 0);
+                        for(let i=0; i<injCount; i++) {
+                            if (freeElectrons.length > MAX_CARRIERS) break; 
+                            freeElectrons.push(new FreeElectron(480, (Math.random()-0.5)*270)); pnHoles.push(new Carrier(-480, (Math.random()-0.5)*270));
+                        }
+                    }
+
+                    let eFieldForce = 20 * p.barrier; 
+                    for (let i = freeElectrons.length - 1; i >= 0; i--) {
+                        let e = freeElectrons[i];
+                        if (e.x > p.W_right) { e.vx = (state.V_actual > 0) ? (-4 - Math.random()*3) : (2 + Math.random()*2); } 
+                        else if (e.x < p.W_left) {
+                            e.vx = -4 - Math.random()*2;
+                            if (Math.random() < (0.1 * dt)) { 
+                                animations.push({ x: e.x, y: e.y, type: 'rec', life: 1.0 });
+                                if (state.type === 'led' || state.mat === 'GaAs') photons.push({ x: e.x, y: e.y, vx: (Math.random()-0.5)*15, vy: (Math.random()-0.5)*15, life: 1.0 });
+                                freeElectrons.splice(i, 1); continue;
+                            }
+                        } else { e.vx = (state.V_actual > kneeV - 0.1) ? -3 : eFieldForce; }
+                        e.x += e.vx * dt; e.y += (Math.random()-0.5)*8 * dt; if (e.y < -135) e.y = -135; if (e.y > 135) e.y = 135; if (e.x > 500 || e.x < -500) freeElectrons.splice(i, 1);
+                    }
+                    for (let i = pnHoles.length - 1; i >= 0; i--) {
+                        let h = pnHoles[i];
+                        if (h.x < p.W_left) { h.vx = (state.V_actual > 0) ? (4 + Math.random()*3) : (-2 - Math.random()*2); } 
+                        else if (h.x > p.W_right) {
+                            h.vx = 4 + Math.random()*2;
+                            if (Math.random() < (0.1 * dt)) { 
+                                animations.push({ x: h.x, y: h.y, type: 'rec', life: 1.0 });
+                                if (state.type === 'led' || state.mat === 'GaAs') photons.push({ x: h.x, y: h.y, vx: (Math.random()-0.5)*15, vy: (Math.random()-0.5)*15, life: 1.0 });
+                                pnHoles.splice(i, 1); continue;
+                            }
+                        } else { h.vx = (state.V_actual > kneeV - 0.1) ? 3 : -eFieldForce; }
+                        h.x += h.vx * dt; h.y += (Math.random()-0.5)*8 * dt; if (h.y < -135) h.y = -135; if (h.y > 135) h.y = 135; if (h.x > 500 || h.x < -500) pnHoles.splice(i, 1);
+                    }
+
+                    for(let i = photons.length - 1; i >= 0; i--) { photons[i].x += photons[i].vx * dt; photons[i].y += photons[i].vy * dt; photons[i].life -= 0.02 * dt; if(photons[i].life <= 0) photons.splice(i, 1); }
+
+                    let displayI = "0.00 µA"; currentI_mA = 0;
+                    let photoCurrent = (state.type === 'photodiode') ? (state.light / 10) : 0;
+
+                    if (state.V_actual > 0) { 
+                        currentI_mA = p.visualIs * (Math.exp(state.V_actual / p.visual_nVt) - 1) - photoCurrent;
+                        displayI = Math.abs(currentI_mA).toFixed(2) + " mA"; 
+                        document.getElementById('telI').style.color = currentI_mA < 0 ? "var(--brand-amber)" : "var(--brand-green)"; 
+                    } else if (state.V_actual < 0) {
+                        if (state.V_actual <= p.breakdownV) { 
+                            let slope = (state.type === 'zener') ? 12 : 8; 
+                            currentI_mA = -p.visualIs - photoCurrent - slope * Math.pow(Math.abs(state.V_actual) - Math.abs(p.breakdownV), 2); 
+                            displayI = Math.abs(currentI_mA).toFixed(2) + " mA"; 
+                            document.getElementById('telI').style.color = "var(--brand-red)"; 
+                        } else { 
+                            currentI_mA = -p.visualIs - photoCurrent; 
+                            displayI = Math.abs(currentI_mA).toFixed(2) + " mA"; 
+                            document.getElementById('telI').style.color = "var(--brand-amber)"; 
+                        }
+                    } else { 
+                        currentI_mA = -photoCurrent;
+                        displayI = currentI_mA !== 0 ? Math.abs(currentI_mA).toFixed(2) + " mA" : "0.00 µA";
+                        document.getElementById('telI').style.color = currentI_mA !== 0 ? "var(--brand-amber)" : "var(--text-muted)"; 
+                    }
+                    
+                    document.getElementById('telI').innerText = displayI;
+                    let power_mW = Math.abs(state.V_actual * currentI_mA);
+                    document.getElementById('telPower').innerText = power_mW.toFixed(1) + " mW";
+                    document.getElementById('telPower').style.color = power_mW > 50 ? "var(--brand-red)" : "var(--text-muted)";
+                    heatingAlpha = Math.min(0.6, power_mW / 150.0); 
+                    document.getElementById('thermalAlert').style.display = power_mW > 100 ? "flex" : "none";
+                    document.getElementById('telW').innerText = (p.W * 0.5).toFixed(1) + " nm";
+                    document.getElementById('telN').innerText = freeElectrons.length; 
+                    document.getElementById('telP').innerText = pnHoles.length; 
+                }
+            } else { 
+                let thermalJitter = (state.T / 800) * 12.0; 
+                atoms.forEach(a => { a.phase += 0.15 * dt; a.x = a.bx + Math.sin(a.phase) * thermalJitter; a.y = a.by + Math.cos(a.phase * 1.3) * thermalJitter; });
+
+                let breakProb = Math.pow(state.T / 300, 4) * 0.002 * dt; 
+                if (state.T > 0 && Math.random() < breakProb) {
+                    let intactBonds = bonds.filter(b => b.e1.active && b.e2.active && !b.isAcceptor1 && !b.isAcceptor2);
+                    if (intactBonds.length > 0 && freeElectrons.length < MAX_CARRIERS) {
+                        let b = intactBonds[Math.floor(Math.random() * intactBonds.length)];
+                        if (Math.random() > 0.5) b.e1.active = false; else b.e2.active = false; 
+                        let cx = b.a1.x + (b.a2.x-b.a1.x)/2; let cy = b.a1.y + (b.a2.y-b.a1.y)/2; let fe = new FreeElectron(cx, cy); fe.isHidden = true; freeElectrons.push(fe);
+                        animations.push({ x: cx, y: cy, type: 'gen', life: 1.0, normX: (cx + (GRID_COLS*SPACING)/2) / (GRID_COLS*SPACING), electron: fe });
+                    }
+                }
+                
+                let eField = state.V_actual * 2.5; let thermalVel = (state.T / 800) * 8.0 + 0.5; let totalCurrent = 0;
+                let leftBound = -(GRID_COLS/2 + 1) * SPACING; let rightBound = (GRID_COLS/2 + 1) * SPACING; let topBound = -(GRID_ROWS/2 + 1) * SPACING; let botBound = (GRID_ROWS/2 + 1) * SPACING;
+
+                freeElectrons.forEach(fe => {
+                    if (fe.isHidden) return; fe.vx = (Math.random() - 0.5) * thermalVel + eField; fe.vy = (Math.random() - 0.5) * thermalVel;
+                    fe.x += fe.vx * dt; fe.y += fe.vy * dt; totalCurrent += fe.vx;
+                    if (fe.x > rightBound) fe.x = leftBound; if (fe.x < leftBound) fe.x = rightBound; if (fe.y > botBound) fe.y = topBound; if (fe.y < topBound) fe.y = botBound;
+                });
+
+                if (state.type === 'p-type' && state.V_actual !== 0) { totalCurrent -= (state.V_actual * 1.5); }
+                document.getElementById('telN').innerText = freeElectrons.length; document.getElementById('telP').innerText = bonds.filter(b => b.isBroken || b.isAcceptor1 || b.isAcceptor2).length; document.getElementById('telI').innerText = (totalCurrent * 0.05).toFixed(2) + " µA";
+                document.getElementById('telPower').innerText = "0.0 mW"; document.getElementById('telPower').style.color = "var(--text-muted)"; document.getElementById('telW').innerText = "N/A";
+                heatingAlpha = 0; document.getElementById('thermalAlert').style.display = "none";
+            }
+            
+            for(let i=animations.length-1; i>=0; i--) { 
+                animations[i].life -= 0.03 * dt; 
+                if(animations[i].life <= 0) { 
+                    if (animations[i].type === 'gen' && animations[i].electron && !isMacro) { animations[i].electron.isHidden = false; animations[i].electron.x += 35; animations[i].electron.y -= 35; animations[i].electron.vx = (Math.random() - 0.5) * 15; animations[i].electron.vy = (Math.random() - 0.5) * 15; } 
+                    animations.splice(i, 1); 
+                } 
+            }
+        }
+        
+
+        // ==========================================
+        // DYNAMIC SCHEMATIC RENDERER (Textbook Accurate)
+        // ==========================================
+        function drawCircuitHUD(ctx, w, h) {
+    if (!state.showCircuit) return;
+    
+    // --- NEW: Smart Scaling for Circuit HUD ---
+    let requiredHeight = 240 * dpr;
+    // Shrink to 75% normally, or scale down dynamically if the window is tiny
+    let hudScale = (h < requiredHeight) ? (h / requiredHeight) * 0.9 : 0.75; 
+    let invScale = 1 / hudScale;
+    
+    let boxW = 280*dpr, boxH = 200*dpr;
+    // Calculate the X position so it stays pinned to the right edge after scaling
+    let bx = (w * invScale) - boxW - 20*dpr; 
+    let by = 20*dpr;
+    
+    ctx.save(); 
+    // Apply the new scaling factor to the HUD
+    ctx.setTransform(hudScale, 0, 0, hudScale, 0, 0); 
+    
+    ctx.fillStyle = "rgba(2, 6, 23, 0.85)"; ctx.strokeStyle = "rgba(0, 229, 255, 0.3)"; ctx.lineWidth = 1.5*dpr;
+            ctx.beginPath(); ctx.roundRect(bx, by, boxW, boxH, 12*dpr); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#94a3b8"; ctx.font = `bold ${11*dpr}px Inter`; ctx.textAlign = "left";
+            ctx.fillText("CIRCUIT SCHEMATIC", bx + 15*dpr, by + 22*dpr);
+            ctx.beginPath(); ctx.moveTo(bx + 15*dpr, by + 30*dpr); ctx.lineTo(bx + boxW - 15*dpr, by + 30*dpr); ctx.stroke();
+            
+            function drawSubText(ctx, main, sub, x, y, color, align="left") {
+                ctx.fillStyle = color; ctx.textAlign = "left"; ctx.font = `bold ${11*dpr}px Inter`;
+                let wMain = ctx.measureText(main).width;
+                ctx.font = `bold ${8*dpr}px Inter`; let wSub = ctx.measureText(sub).width;
+                let startX = align === "center" ? x - (wMain+wSub)/2 : (align === "right" ? x - (wMain+wSub) : x);
+                ctx.font = `bold ${11*dpr}px Inter`; ctx.fillText(main, startX, y);
+                ctx.font = `bold ${8*dpr}px Inter`; ctx.fillText(sub, startX + wMain, y + 4*dpr);
+            }
+
+            function drawResistorV(ctx, x, y1, y2) {
+                ctx.beginPath(); ctx.moveTo(x, y1); let h = y2 - y1;
+                ctx.lineTo(x - 6*dpr, y1 + h*0.15); ctx.lineTo(x + 6*dpr, y1 + h*0.35);
+                ctx.lineTo(x - 6*dpr, y1 + h*0.55); ctx.lineTo(x + 6*dpr, y1 + h*0.75);
+                ctx.lineTo(x, y1 + h*0.9); ctx.lineTo(x, y2); ctx.stroke();
+            }
+            function drawResistorH(ctx, x1, x2, y) {
+                ctx.beginPath(); ctx.moveTo(x1, y); let w = x2 - x1;
+                ctx.lineTo(x1 + w*0.15, y - 6*dpr); ctx.lineTo(x1 + w*0.35, y + 6*dpr);
+                ctx.lineTo(x1 + w*0.55, y - 6*dpr); ctx.lineTo(x1 + w*0.75, y + 6*dpr);
+                ctx.lineTo(x1 + w*0.9, y); ctx.lineTo(x2, y); ctx.stroke();
+            }
+
+            let cx = bx + boxW/2; let cy = by + boxH/2 + 15*dpr;
+            ctx.lineWidth = 2*dpr; ctx.lineCap = "round"; ctx.lineJoin = "round";
+            
+            if (state.type === 'bjt-npn') {
+                ctx.strokeStyle = "#fff";
+                let bx_t = cx - 10*dpr;
+                ctx.beginPath(); ctx.moveTo(bx_t, cy - 15*dpr); ctx.lineTo(bx_t, cy + 15*dpr); ctx.stroke(); 
+                ctx.beginPath(); ctx.moveTo(bx_t, cy - 5*dpr); ctx.lineTo(cx + 10*dpr, cy - 25*dpr); ctx.stroke(); 
+                ctx.beginPath(); ctx.moveTo(bx_t, cy + 5*dpr); ctx.lineTo(cx + 10*dpr, cy + 25*dpr); ctx.stroke(); 
+                ctx.beginPath(); ctx.arc(cx, cy, 25*dpr, 0, Math.PI*2); ctx.stroke(); 
+                
+                ctx.fillStyle = "#fff"; ctx.beginPath(); 
+                ctx.moveTo(cx + 10*dpr, cy + 25*dpr); ctx.lineTo(cx + 0*dpr, cy + 22*dpr); ctx.lineTo(cx + 7*dpr, cy + 15*dpr); ctx.fill();
+
+                ctx.beginPath(); ctx.moveTo(cx + 10*dpr, cy + 25*dpr); ctx.lineTo(cx + 10*dpr, cy + 60*dpr); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx - 80*dpr, cy + 60*dpr); ctx.lineTo(cx + 80*dpr, cy + 60*dpr); ctx.stroke(); 
+                ctx.beginPath(); ctx.moveTo(cx + 10*dpr, cy + 60*dpr); ctx.lineTo(cx + 10*dpr, cy + 70*dpr); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx - 5*dpr, cy + 70*dpr); ctx.lineTo(cx + 25*dpr, cy + 70*dpr); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx + 2*dpr, cy + 75*dpr); ctx.lineTo(cx + 18*dpr, cy + 75*dpr); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx + 7*dpr, cy + 80*dpr); ctx.lineTo(cx + 13*dpr, cy + 80*dpr); ctx.stroke();
+
+                ctx.beginPath(); ctx.moveTo(bx_t, cy); ctx.lineTo(cx - 30*dpr, cy); ctx.stroke();
+                drawResistorH(ctx, cx - 30*dpr, cx - 60*dpr, cy); 
+                drawSubText(ctx, "R", "B", cx - 45*dpr, cy - 12*dpr, "#94a3b8", "center");
+                
+                ctx.beginPath(); ctx.moveTo(cx - 60*dpr, cy); ctx.lineTo(cx - 80*dpr, cy); ctx.lineTo(cx - 80*dpr, cy + 20*dpr); ctx.stroke();
+                
+                ctx.beginPath(); ctx.moveTo(cx - 90*dpr, cy + 20*dpr); ctx.lineTo(cx - 70*dpr, cy + 20*dpr); ctx.stroke(); 
+                ctx.lineWidth = 4*dpr; ctx.beginPath(); ctx.moveTo(cx - 86*dpr, cy + 28*dpr); ctx.lineTo(cx - 74*dpr, cy + 28*dpr); ctx.stroke(); 
+                ctx.lineWidth = 2*dpr; ctx.beginPath(); ctx.moveTo(cx - 80*dpr, cy + 28*dpr); ctx.lineTo(cx - 80*dpr, cy + 60*dpr); ctx.stroke(); 
+                drawSubText(ctx, "V", "BB", cx - 100*dpr, cy + 26*dpr, "#f59e0b", "right");
+
+                ctx.beginPath(); ctx.moveTo(cx + 10*dpr, cy - 25*dpr); ctx.lineTo(cx + 10*dpr, cy - 35*dpr); ctx.stroke();
+                drawResistorV(ctx, cx + 10*dpr, cy - 35*dpr, cy - 65*dpr); 
+                drawSubText(ctx, "R", "C", cx + 20*dpr, cy - 45*dpr, "#94a3b8", "left");
+                
+                ctx.beginPath(); ctx.moveTo(cx + 10*dpr, cy - 65*dpr); ctx.lineTo(cx + 80*dpr, cy - 65*dpr); ctx.lineTo(cx + 80*dpr, cy - 10*dpr); ctx.stroke();
+                
+                ctx.beginPath(); ctx.moveTo(cx + 70*dpr, cy - 10*dpr); ctx.lineTo(cx + 90*dpr, cy - 10*dpr); ctx.stroke(); 
+                ctx.lineWidth = 4*dpr; ctx.beginPath(); ctx.moveTo(cx + 74*dpr, cy - 2*dpr); ctx.lineTo(cx + 86*dpr, cy - 2*dpr); ctx.stroke(); 
+                ctx.lineWidth = 2*dpr; ctx.beginPath(); ctx.moveTo(cx + 80*dpr, cy - 2*dpr); ctx.lineTo(cx + 80*dpr, cy + 60*dpr); ctx.stroke(); 
+                drawSubText(ctx, "V", "CC", cx + 98*dpr, cy - 4*dpr, "#00e5ff", "left");
+
+            } else {
+                // ALL DIODES (Overlay)
+                let left = cx - 80*dpr, right = cx + 80*dpr, top = cy - 30*dpr, bot = cy + 40*dpr;
+                
+                ctx.strokeStyle = "#fff";
+                ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(cx - 15*dpr, top); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx + 15*dpr, top); ctx.lineTo(right, top); ctx.stroke();
+                
+                ctx.strokeStyle = state.type==='zener' ? "#f59e0b" : (state.type==='led' ? "#10b981" : (state.type==='photodiode' ? "#ef4444" : "#00e5ff"));
+                ctx.fillStyle = ctx.strokeStyle;
+                
+                ctx.beginPath(); ctx.moveTo(cx - 10*dpr, top - 12*dpr); ctx.lineTo(cx - 10*dpr, top + 12*dpr); ctx.lineTo(cx + 10*dpr, top); ctx.closePath(); ctx.fill(); 
+                ctx.beginPath(); ctx.moveTo(cx + 10*dpr, top - 12*dpr); ctx.lineTo(cx + 10*dpr, top + 12*dpr); ctx.stroke(); 
+                
+                if (state.type === 'zener') {
+                    ctx.beginPath(); ctx.moveTo(cx + 10*dpr, top - 12*dpr); ctx.lineTo(cx + 15*dpr, top - 12*dpr); ctx.stroke(); 
+                    ctx.beginPath(); ctx.moveTo(cx + 10*dpr, top + 12*dpr); ctx.lineTo(cx + 5*dpr, top + 12*dpr); ctx.stroke(); 
+                    drawSubText(ctx, "D", "Zener", cx, top - 22*dpr, "#f59e0b", "center");
+                } else if (state.type === 'led') {
+                    ctx.beginPath(); ctx.moveTo(cx + 5*dpr, top - 15*dpr); ctx.lineTo(cx + 15*dpr, top - 25*dpr); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx + 15*dpr, top - 25*dpr); ctx.lineTo(cx + 9*dpr, top - 25*dpr); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx + 15*dpr, top - 25*dpr); ctx.lineTo(cx + 15*dpr, top - 19*dpr); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(cx + 15*dpr, top - 10*dpr); ctx.lineTo(cx + 25*dpr, top - 20*dpr); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx + 25*dpr, top - 20*dpr); ctx.lineTo(cx + 19*dpr, top - 20*dpr); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx + 25*dpr, top - 20*dpr); ctx.lineTo(cx + 25*dpr, top - 14*dpr); ctx.stroke();
+                    drawSubText(ctx, "D", "LED", cx - 15*dpr, top - 22*dpr, "#10b981", "center");
+                } else if (state.type === 'photodiode') {
+                    ctx.beginPath(); ctx.moveTo(cx - 15*dpr, top - 25*dpr); ctx.lineTo(cx - 5*dpr, top - 15*dpr); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - 5*dpr, top - 15*dpr); ctx.lineTo(cx - 11*dpr, top - 15*dpr); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - 5*dpr, top - 15*dpr); ctx.lineTo(cx - 5*dpr, top - 21*dpr); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(cx - 5*dpr, top - 30*dpr); ctx.lineTo(cx + 5*dpr, top - 20*dpr); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx + 5*dpr, top - 20*dpr); ctx.lineTo(cx - 1*dpr, top - 20*dpr); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx + 5*dpr, top - 20*dpr); ctx.lineTo(cx + 5*dpr, top - 26*dpr); ctx.stroke();
+                    drawSubText(ctx, "D", "Photo", cx + 25*dpr, top - 22*dpr, "#ef4444", "center");
+                } else {
+                    drawSubText(ctx, "D", "PN", cx, top - 22*dpr, "#00e5ff", "center");
+                }
+                
+                ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.moveTo(right, top); ctx.lineTo(right, bot); ctx.stroke();
+
+                if (state.signal === 'AC') {
+                    ctx.beginPath(); ctx.moveTo(right, bot); ctx.lineTo(cx + 12*dpr, bot); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(left, bot); ctx.lineTo(cx - 12*dpr, bot); ctx.stroke();
+                    ctx.beginPath(); ctx.arc(cx, bot, 12*dpr, 0, Math.PI*2); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(cx-6*dpr, bot); ctx.bezierCurveTo(cx-3*dpr, bot-10*dpr, cx+3*dpr, bot+10*dpr, cx+6*dpr, bot); ctx.stroke();
+                    drawSubText(ctx, "V", "AC", cx, bot + 25*dpr, "#f8fafc", "center");
+                } else {
+                    let isFwd = state.V_actual >= 0;
+                    ctx.beginPath(); ctx.moveTo(right, bot); ctx.lineTo(cx + 10*dpr, bot); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(left, bot); ctx.lineTo(cx - 10*dpr, bot); ctx.stroke();
+                    if (isFwd) {
+                        ctx.beginPath(); ctx.moveTo(cx - 10*dpr, bot - 12*dpr); ctx.lineTo(cx - 10*dpr, bot + 12*dpr); ctx.stroke(); 
+                        ctx.lineWidth = 4*dpr; ctx.beginPath(); ctx.moveTo(cx + 2*dpr, bot - 6*dpr); ctx.lineTo(cx + 2*dpr, bot + 6*dpr); ctx.stroke(); 
+                        ctx.lineWidth = 2*dpr; ctx.beginPath(); ctx.moveTo(cx + 2*dpr, bot); ctx.lineTo(cx + 10*dpr, bot); ctx.stroke(); 
+                    } else {
+                        ctx.lineWidth = 4*dpr; ctx.beginPath(); ctx.moveTo(cx - 2*dpr, bot - 6*dpr); ctx.lineTo(cx - 2*dpr, bot + 6*dpr); ctx.stroke(); 
+                        ctx.lineWidth = 2*dpr; ctx.beginPath(); ctx.moveTo(cx + 10*dpr, bot - 12*dpr); ctx.lineTo(cx + 10*dpr, bot + 12*dpr); ctx.stroke(); 
+                        ctx.beginPath(); ctx.moveTo(cx - 2*dpr, bot); ctx.lineTo(cx - 10*dpr, bot); ctx.stroke(); 
+                    }
+                    drawSubText(ctx, "V", "DC", cx, bot + 25*dpr, "#f8fafc", "center");
+                }
+
+                ctx.beginPath(); ctx.moveTo(left, bot); ctx.lineTo(left, cy + 15*dpr); ctx.stroke();
+                drawResistorV(ctx, left, cy + 15*dpr, cy - 15*dpr);
+                ctx.beginPath(); ctx.moveTo(left, cy - 15*dpr); ctx.lineTo(left, top); ctx.stroke();
+                drawSubText(ctx, "R", "limit", left - 15*dpr, cy + 5*dpr, "#94a3b8", "right");
+            }
+            ctx.restore();
+        }
+
+        // ==========================================
+        // RENDER LOOP
+        // ==========================================
+        function drawScene(timestamp) {
+            resizeCanvases(); 
+            
+            if (!lastTimestamp) lastTimestamp = timestamp; let dt = (timestamp - lastTimestamp) / 16.666; dt = Math.min(dt, 3.0); lastTimestamp = timestamp;
+            if(!cwL || !chL || !cwB) { requestAnimationFrame(drawScene); return; }
+            let isMacroDevice = ['pn-junction', 'led', 'zener', 'photodiode', 'bjt-npn', 'rect-half', 'rect-full', 'rect-full-ct', 'zener-reg-line', 'zener-reg-load', 'bjt-ce-amp'].includes(state.type);
+            if (!isPaused) updatePhysics(dt); 
+
+            // --- 1. PHYSICAL LATTICE RENDER ---
+            latCtx.setTransform(1, 0, 0, 1, 0, 0); latCtx.clearRect(0, 0, latCanvas.width, latCanvas.height); latCtx.save(); latCtx.setTransform(camera.scale, 0, 0, camera.scale, camera.x, camera.y);
+            
+            if (heatingAlpha > 0.05) {
+                let heatGrad = latCtx.createRadialGradient(0,0,50, 0,0,400); heatGrad.addColorStop(0, `rgba(255, 60, 0, ${heatingAlpha})`); heatGrad.addColorStop(1, `rgba(255, 0, 0, 0)`); latCtx.fillStyle = heatGrad; latCtx.fillRect(-500, -250, 1000, 500);
+            }
+
+            let isCircuitFocus = ['rect-half', 'rect-full', 'rect-full-ct', 'zener-reg-line', 'zener-reg-load', 'bjt-ce-amp'].includes(state.type);
+
+            if (isCircuitFocus) {
+                // --- SMART ANIMATED SCHEMATICS (Rectifiers & Regulators & Amps) ---
+                let phase = state.simTime * 0.05;
+                let v_in_ac = state.V_target * Math.sin(phase);
+                let activePos = v_in_ac > 0.1; 
+                let activeNeg = v_in_ac < -0.1;
+                
+                function drawPath(points, stateCondition) {
+                    latCtx.beginPath(); latCtx.moveTo(points[0][0], points[0][1]);
+                    for(let i=1; i<points.length; i++) latCtx.lineTo(points[i][0], points[i][1]);
+                    latCtx.strokeStyle = stateCondition !== 0 ? "#10b981" : "#475569"; latCtx.lineWidth = 2; latCtx.stroke();
+                    if (stateCondition !== 0) {
+                        latCtx.save(); latCtx.strokeStyle = "#fff"; latCtx.lineWidth = 2; latCtx.setLineDash([8, 12]);
+                        latCtx.lineDashOffset = (stateCondition === 1 ? -1 : 1) * (state.simTime * 4);
+                        latCtx.stroke(); latCtx.restore();
+                    }
+                }
+                function drawDiodeSym(x, y, angle, active) {
+                    latCtx.save(); latCtx.translate(x, y); latCtx.rotate(angle);
+                    latCtx.fillStyle = active ? "#10b981" : "#0f172a"; latCtx.strokeStyle = active ? "#10b981" : "#475569"; latCtx.lineWidth = 2.5;
+                    latCtx.beginPath(); latCtx.moveTo(-12, -15); latCtx.lineTo(-12, 15); latCtx.lineTo(12, 0); latCtx.closePath(); latCtx.fill(); latCtx.stroke();
+                    latCtx.beginPath(); latCtx.moveTo(12, -15); latCtx.lineTo(12, 15); latCtx.stroke(); latCtx.restore();
+                }
+                function drawZenerSym(x, y, angle, active) {
+                    drawDiodeSym(x, y, angle, active);
+                    latCtx.save(); latCtx.translate(x, y); latCtx.rotate(angle);
+                    latCtx.strokeStyle = active ? "#10b981" : "#475569"; latCtx.lineWidth = 2.5;
+                    latCtx.beginPath(); latCtx.moveTo(12, -15); latCtx.lineTo(18, -15); latCtx.stroke(); 
+                    latCtx.beginPath(); latCtx.moveTo(12, 15); latCtx.lineTo(6, 15); latCtx.stroke(); 
+                    latCtx.restore();
+                }
+                function drawResistorSym(x, y) {
+                    latCtx.save(); latCtx.translate(x, y); latCtx.strokeStyle = "#94a3b8"; latCtx.lineWidth = 2.5;
+                    latCtx.beginPath(); latCtx.moveTo(0, -20); latCtx.lineTo(-12, -15); latCtx.lineTo(12, -5); latCtx.lineTo(-12, 5); latCtx.lineTo(12, 15); latCtx.lineTo(0, 20); latCtx.stroke(); latCtx.restore();
+                }
+                function drawACSym(x, y) {
+                    latCtx.strokeStyle = "#fff"; latCtx.lineWidth = 2.5; latCtx.beginPath(); latCtx.arc(x, y, 20, 0, Math.PI*2); latCtx.stroke();
+                    latCtx.beginPath(); latCtx.moveTo(x-10, y); latCtx.bezierCurveTo(x-5, y-15, x+5, y+15, x+10, y); latCtx.stroke();
+                }
+                function drawDynText(ctx, main, sub, valStr, x, y, color, align="left") {
+                    ctx.save();
+                    ctx.textAlign = "left"; 
+                    ctx.textBaseline = "alphabetic";
+                    ctx.font = "italic bold 18px 'CMU Serif', Times, serif";
+                    let wMain = ctx.measureText(main).width;
+                    ctx.font = "italic bold 12px 'CMU Serif', Times, serif";
+                    let wSub = ctx.measureText(sub).width;
+                    ctx.font = "bold 14px Inter";
+                    let wVal = valStr ? ctx.measureText(" = " + valStr).width : 0;
+                    
+                    let totalW = wMain + wSub + wVal;
+                    let startX = align === "center" ? x - totalW/2 : (align === "right" ? x - totalW : x);
+                    
+                    ctx.fillStyle = color;
+                    ctx.font = "italic bold 18px 'CMU Serif', Times, serif"; 
+                    ctx.fillText(main, startX, y);
+                    ctx.font = "italic bold 12px 'CMU Serif', Times, serif"; 
+                    ctx.fillText(sub, startX + wMain, y + 6);
+                    if (valStr) { ctx.font = "bold 14px Inter"; ctx.fillText(" = " + valStr, startX + wMain + wSub, y); }
+                    ctx.restore();
+                }
+
+                if (state.type === 'zener-reg-line' || state.type === 'zener-reg-load') {
+                    let isLine = state.type === 'zener-reg-line';
+                    let vz = 6.0; let rs = 100; 
+                    let v_in = isLine ? Math.max(0, state.V_actual) : 12.0;
+                    let rl = isLine ? 400 : 0; 
+                    let i_l_sweep = isLine ? 0 : (Math.max(0, state.V_actual) / 10.0) * 100;
+                    let v_out = 0, i_s = 0, i_z = 0, i_l = 0;
+
+                    if (isLine) {
+                        let breakdown_vin = vz * (rs + rl) / rl; 
+                        v_out = (v_in < breakdown_vin) ? v_in * rl / (rs + rl) : vz;
+                        i_s = (v_in - v_out) / rs * 1000;
+                        i_l = v_out / rl * 1000;
+                        i_z = Math.max(0, i_s - i_l);
+                        if (i_z < 0.1) i_z = 0;
+                    } else {
+                        let il_min = 20.0; let il_max = 60.0; 
+                        if (i_l_sweep < il_min) {
+                            v_out = vz * (1 - Math.pow(1 - i_l_sweep/il_min, 2)); i_l = i_l_sweep; i_z = 0; i_s = i_l;
+                        } else if (i_l_sweep <= il_max) {
+                            v_out = vz; i_l = i_l_sweep; i_s = il_max; i_z = i_s - i_l; 
+                        } else {
+                            i_z = 0; i_l = i_l_sweep; i_s = i_l; v_out = Math.max(0, v_in - (i_s * rs / 1000)); 
+                        }
+                    }
+
+                    let activeAll = isLine ? (v_in > 0.1) : (i_l_sweep > 0); 
+                    let activeZ = i_z > 0.1;
+                    let lX = -240, mX = -20, rX = 160, farX = 250;
+                    let tY = -100, bY = 100;
+
+                    drawPath([[lX, tY], [lX, -20]], activeAll ? 1 : 0);
+                    drawPath([[lX, bY], [lX, 20]], activeAll ? 1 : 0);
+                    latCtx.strokeStyle = activeAll ? "#10b981" : "#fff";
+                    latCtx.lineWidth = 2; latCtx.beginPath(); latCtx.moveTo(lX-15, -20); latCtx.lineTo(lX+15, -20); latCtx.stroke(); 
+                    latCtx.lineWidth = 5; latCtx.beginPath(); latCtx.moveTo(lX-8, -6); latCtx.lineTo(lX+8, -6); latCtx.stroke();   
+                    latCtx.lineWidth = 2; latCtx.beginPath(); latCtx.moveTo(lX-15, 6); latCtx.lineTo(lX+15, 6); latCtx.stroke();   
+                    latCtx.lineWidth = 5; latCtx.beginPath(); latCtx.moveTo(lX-8, 20); latCtx.lineTo(lX+8, 20); latCtx.stroke();   
+
+                    latCtx.fillStyle = "#fff"; latCtx.font = "18px Inter"; latCtx.textAlign = "right";
+                    latCtx.fillText("+", lX - 25, -12); latCtx.fillText("-", lX - 25, 26);
+                    drawDynText(latCtx, "V", "in", isLine ? v_in.toFixed(1) + " V" : "12.0 V", lX - 45, 5, "#00e5ff", "right");
+                    
+                    if (isLine) {
+                        latCtx.strokeStyle = "#00e5ff"; latCtx.lineWidth = 2;
+                        latCtx.beginPath(); latCtx.moveTo(lX - 20, 15); latCtx.lineTo(lX + 20, -15); latCtx.stroke();
+                        latCtx.beginPath(); latCtx.moveTo(lX + 20, -15); latCtx.lineTo(lX + 10, -15); latCtx.moveTo(lX + 20, -15); latCtx.lineTo(lX + 20, -5); latCtx.stroke();
+                    }
+
+                    drawPath([[lX, tY], [lX+60, tY]], activeAll ? 1 : 0);
+                    latCtx.save(); latCtx.translate(lX+80, tY); latCtx.rotate(Math.PI/2); drawResistorSym(0,0); latCtx.restore();
+                    drawPath([[lX+100, tY], [rX, tY]], activeAll ? 1 : 0);
+                    drawPath([[lX, bY], [rX, bY]], activeAll ? 1 : 0);
+
+                    drawPath([[mX, tY], [mX, -20]], activeZ ? 1 : 0);
+                    drawZenerSym(mX, 0, -Math.PI/2, activeZ);
+                    drawPath([[mX, 20], [mX, bY]], activeZ ? 1 : 0);
+
+                    drawPath([[rX, tY], [rX, -20]], activeAll ? 1 : 0);
+                    drawResistorSym(rX, 0);
+                    drawPath([[rX, 20], [rX, bY]], activeAll ? 1 : 0);
+                    
+                    if (!isLine) {
+                        latCtx.strokeStyle = "#94a3b8"; latCtx.lineWidth = 2;
+                        latCtx.beginPath(); latCtx.moveTo(rX - 15, 15); latCtx.lineTo(rX + 15, -15); latCtx.stroke();
+                        latCtx.beginPath(); latCtx.moveTo(rX + 15, -15); latCtx.lineTo(rX + 5, -15); latCtx.moveTo(rX + 15, -15); latCtx.lineTo(rX + 15, -5); latCtx.stroke();
+                    }
+
+                    latCtx.fillStyle = "#fff";
+                    [[mX, tY], [mX, bY], [rX, tY], [rX, bY]].forEach(pt => { latCtx.beginPath(); latCtx.arc(pt[0], pt[1], 5, 0, Math.PI*2); latCtx.fill(); });
+
+                    function drawArrow(x, y, dir, label, sub, valStr) {
+                        latCtx.strokeStyle = "#ef4444"; latCtx.lineWidth = 2;
+                        latCtx.beginPath(); latCtx.moveTo(x, y);
+                        if(dir==='r') { latCtx.lineTo(x+25, y); latCtx.lineTo(x+18, y-5); latCtx.moveTo(x+25, y); latCtx.lineTo(x+18, y+5); }
+                        if(dir==='d') { latCtx.lineTo(x, y+25); latCtx.lineTo(x-5, y+18); latCtx.moveTo(x, y+25); latCtx.lineTo(x+5, y+18); }
+                        latCtx.stroke(); 
+                        if(dir==='r') drawDynText(latCtx, label, sub, valStr, x+35, y-8, "#ef4444", "left");
+                        if(dir==='d') drawDynText(latCtx, label, sub, valStr, x+15, y+15, "#ef4444", "left");
+                    }
+                    
+                    drawArrow(lX+110, tY-10, 'r', 'I', 'S', i_s.toFixed(1) + " mA"); 
+                    drawArrow(mX+15, tY+20, 'd', 'I', 'Z', i_z.toFixed(1) + " mA"); 
+                    drawArrow(rX+15, tY+20, 'd', 'I', 'L', i_l.toFixed(1) + " mA"); 
+
+                    drawDynText(latCtx, "R", "S", "100 Ω", lX+80, tY-25, "#94a3b8", "center");
+                    drawDynText(latCtx, "V", "Z", vz.toFixed(1) + " V", mX-25, 5, "#f59e0b", "right");
+                    drawDynText(latCtx, "R", "L", isLine ? "400 Ω" : "(Variable)", rX-20, 5, "#94a3b8", "right");
+
+                    latCtx.strokeStyle = "#10b981"; latCtx.lineWidth = 1.5;
+                    latCtx.beginPath(); latCtx.moveTo(farX, tY); latCtx.lineTo(farX, bY); latCtx.stroke();
+                    latCtx.beginPath(); latCtx.moveTo(farX, tY); latCtx.lineTo(farX-6, tY+12); latCtx.moveTo(farX, tY); latCtx.lineTo(farX+6, tY+12); latCtx.stroke();
+                    latCtx.beginPath(); latCtx.moveTo(farX, bY); latCtx.lineTo(farX-6, bY-12); latCtx.moveTo(farX, bY); latCtx.lineTo(farX+6, bY-12); latCtx.stroke();
+                    
+                    drawDynText(latCtx, "V", "O", v_out.toFixed(2) + " V", farX+15, 5, "#10b981", "left");
+                    
+                    latCtx.strokeStyle = "rgba(148,163,184,0.3)"; latCtx.lineWidth = 1;
+                    latCtx.beginPath(); latCtx.moveTo(rX, tY); latCtx.lineTo(farX, tY); latCtx.stroke();
+                    latCtx.beginPath(); latCtx.moveTo(rX, bY); latCtx.lineTo(farX, bY); latCtx.stroke();
+
+                } else if (state.type === 'bjt-ce-amp') {
+                    // --- CE AMPLIFIER CIRCUIT ---
+                    let v_in_peak = Math.abs(state.V_target);
+                    let phase = (state.simTime * 0.05) % (Math.PI * 4);
+                    let v_in = v_in_peak * Math.sin(phase);
+                    let gain = -100; let v_out = v_in * gain; 
+
+                    let lX = -200, cX = 0, rX = 200;
+                    let tY = -80, bY = 80;
+
+                    drawPath([[lX, bY], [rX, bY]], 1);
+                    drawPath([[cX + 10, 25], [cX + 10, bY]], 1);
+                    latCtx.fillStyle = "#fff"; latCtx.beginPath(); latCtx.arc(cX + 10, bY, 4, 0, Math.PI*2); latCtx.fill();
+
+                    drawPath([[cX + 10, -25], [cX + 10, tY + 40]], 1);
+                    latCtx.save(); latCtx.translate(cX + 10, tY + 20); drawResistorSym(0,0); latCtx.restore();
+                    drawPath([[cX + 10, tY], [cX + 10, -130]], 1);
+                    drawDynText(latCtx, "V", "CC", null, cX + 10, -145, "#ef4444", "center");
+                    drawDynText(latCtx, "R", "C", null, cX + 25, tY + 25, "#94a3b8", "left");
+
+                    let bx_t = cX - 10;
+                    drawPath([[bx_t, 0], [lX + 80, 0]], 1);
+                    drawPath([[lX + 80, 0], [lX + 80, tY + 40]], 1);
+                    latCtx.save(); latCtx.translate(lX + 80, tY + 20); drawResistorSym(0,0); latCtx.restore();
+                    drawPath([[lX + 80, tY], [lX + 80, -130]], 1);
+                    drawPath([[lX + 80, -130], [cX + 10, -130]], 1); 
+                    drawDynText(latCtx, "R", "B", null, lX + 60, tY + 25, "#94a3b8", "right");
+
+                    drawPath([[lX + 80, 0], [lX + 50, 0]], v_in > 0.1 ? 1 : (v_in < -0.1 ? -1 : 0));
+                    
+                    function drawCap(x, y) {
+                        latCtx.strokeStyle = "#00e5ff"; latCtx.lineWidth = 2.5;
+                        latCtx.beginPath(); latCtx.moveTo(x-4, y-12); latCtx.lineTo(x-4, y+12); latCtx.stroke();
+                        latCtx.beginPath(); latCtx.moveTo(x+4, y-12); latCtx.lineTo(x+4, y+12); latCtx.stroke();
+                    }
+                    drawCap(lX + 46, 0);
+                    drawDynText(latCtx, "C", "1", null, lX + 46, -20, "#00e5ff", "center");
+                    
+                    drawPath([[lX + 42, 0], [lX, 0]], v_in > 0.1 ? 1 : (v_in < -0.1 ? -1 : 0));
+                    drawACSym(lX, 30);
+                    drawPath([[lX, 0], [lX, 10]], 1);
+                    drawPath([[lX, 50], [lX, bY]], 1);
+                    drawDynText(latCtx, "V", "in", Math.abs(v_in).toFixed(1) + " mV", lX - 30, 35, "#10b981", "right");
+
+                    drawPath([[cX + 10, -25], [rX - 50, -25]], v_out > 100 ? 1 : (v_out < -100 ? -1 : 0));
+                    drawCap(rX - 46, -25);
+                    drawDynText(latCtx, "C", "2", null, rX - 46, -45, "#00e5ff", "center");
+                    drawPath([[rX - 42, -25], [rX, -25]], v_out > 100 ? 1 : (v_out < -100 ? -1 : 0));
+                    
+                    latCtx.fillStyle = "#fff";
+                    latCtx.beginPath(); latCtx.arc(rX, -25, 4, 0, Math.PI*2); latCtx.fill();
+                    latCtx.beginPath(); latCtx.arc(rX, bY, 4, 0, Math.PI*2); latCtx.fill();
+                    drawDynText(latCtx, "V", "out", (Math.abs(v_out)/1000).toFixed(2) + " V", rX + 15, -20, "#ef4444", "left");
+                    
+                    // PROPER TRANSISTOR CORE
+                    latCtx.strokeStyle = "#fff"; latCtx.lineWidth = 2;
+                    latCtx.beginPath(); latCtx.moveTo(bx_t, -15); latCtx.lineTo(bx_t, 15); latCtx.stroke(); 
+                    latCtx.beginPath(); latCtx.moveTo(bx_t, -5); latCtx.lineTo(cX + 10, -25); latCtx.stroke(); 
+                    latCtx.beginPath(); latCtx.moveTo(bx_t, 5); latCtx.lineTo(cX + 10, 25); latCtx.stroke(); 
+                    latCtx.beginPath(); latCtx.arc(cX, 0, 25, 0, Math.PI*2); latCtx.stroke(); 
+                    
+                    latCtx.fillStyle = "#fff"; latCtx.beginPath(); 
+                    latCtx.moveTo(cX + 10, 25); latCtx.lineTo(cX + 0, 22); latCtx.lineTo(cX + 7, 15); latCtx.fill();
+
+                    // Math Annotation Box (Educational Highlight with Proper Typography)
+                    latCtx.fillStyle = "rgba(15, 23, 42, 0.8)"; latCtx.strokeStyle = "#475569";
+                    latCtx.beginPath(); latCtx.roundRect(cX - 110, bY + 25, 220, 35, 4); latCtx.fill(); latCtx.stroke();
+                    
+                    // Measure text pieces for perfect centering
+latCtx.font = "italic bold 14px 'CMU Serif', serif"; let wA = latCtx.measureText("A").width; let wR1 = latCtx.measureText("R").width; let wR2 = latCtx.measureText("R").width;
+latCtx.font = "italic bold 10px 'CMU Serif', serif"; let wV = latCtx.measureText("v").width; let wC = latCtx.measureText("C").width; let wB = latCtx.measureText("B").width;
+latCtx.font = "bold 13px Inter"; let wEq = latCtx.measureText(" = -β (").width; let wDiv = latCtx.measureText(" / ").width; let wEnd = latCtx.measureText(") ≈ -100").width;
+
+// FIXED: Changed 'tY' to 'textY' to avoid redeclaration error
+let tX = cX - (wA + wV + wEq + wR1 + wC + wDiv + wR2 + wB + wEnd) / 2; let textY = bY + 47; 
+latCtx.fillStyle = "#cbd5e1"; latCtx.textAlign = "left";
+
+// Draw piece-by-piece, dropping the Y coordinate by +4 for subscripts
+latCtx.font = "italic bold 14px 'CMU Serif', serif"; latCtx.fillText("A", tX, textY); tX += wA;
+latCtx.font = "italic bold 10px 'CMU Serif', serif"; latCtx.fillText("v", tX, textY + 4); tX += wV;
+latCtx.font = "bold 13px Inter"; latCtx.fillText(" = -β (", tX, textY); tX += wEq;
+latCtx.font = "italic bold 14px 'CMU Serif', serif"; latCtx.fillText("R", tX, textY); tX += wR1;
+latCtx.font = "italic bold 10px 'CMU Serif', serif"; latCtx.fillText("C", tX, textY + 4); tX += wC;
+latCtx.font = "bold 13px Inter"; latCtx.fillText(" / ", tX, textY); tX += wDiv;
+latCtx.font = "italic bold 14px 'CMU Serif', serif"; latCtx.fillText("R", tX, textY); tX += wR2;
+latCtx.font = "italic bold 10px 'CMU Serif', serif"; latCtx.fillText("B", tX, textY + 4); tX += wB;
+latCtx.font = "bold 13px Inter"; latCtx.fillText(") ≈ -100", tX, textY);
+
+
+                } else if (state.type === 'rect-half') {
+                    drawACSym(-200, 0);
+                    drawPath([[-200,-25], [-200,-100], [-15,-100]], activePos ? 1 : (activeNeg ? -1 : 0));
+                    drawDiodeSym(0, -100, 0, activePos);
+                    drawPath([[15,-100], [150,-100], [150,-40]], activePos ? 1 : 0);
+                    drawResistorSym(150, 0);
+                    drawPath([[150,40], [150,100], [-200,100], [-200,25]], activePos ? 1 : (activeNeg ? -1 : 0));
+                    
+                } else if (state.type === 'rect-full') {
+                    drawACSym(-250, 0);
+                    let pState = activePos ? 1 : (activeNeg ? -1 : 0);
+                    drawPath([[-250,-25], [-250,-100], [-150,-100], [-150,0], [-100,0]], pState); 
+                    drawPath([[-250,25], [-250,100], [100,100], [100,0]], pState === 1 ? -1 : (pState === -1 ? 1 : 0)); 
+                    
+                    drawPath([[-100,0], [-60,-40]], activePos ? 1 : 0);
+                    drawDiodeSym(-50, -50, -Math.PI/4, activePos); // D1
+                    drawPath([[-40,-60], [0,-100]], activePos ? 1 : 0);
+
+                    drawPath([[100,0], [60,-40]], activeNeg ? 1 : 0);
+                    drawDiodeSym(50, -50, -Math.PI*0.75, activeNeg); // D2
+                    drawPath([[40,-60], [0,-100]], activeNeg ? 1 : 0);
+
+                    drawPath([[0,100], [-40,60]], activeNeg ? 1 : 0);
+                    drawDiodeSym(-50, 50, -Math.PI*0.75, activeNeg); // D3
+                    drawPath([[-60,40], [-100,0]], activeNeg ? 1 : 0);
+
+                    drawPath([[0,100], [40,60]], activePos ? 1 : 0);
+                    drawDiodeSym(50, 50, -Math.PI/4, activePos); // D4
+                    drawPath([[60,40], [100,0]], activePos ? 1 : 0);
+                    
+                    let loadActive = activePos || activeNeg;
+                    drawPath([[0,-100], [200,-100], [200,-40]], loadActive ? 1 : 0);
+                    drawResistorSym(200, 0);
+                    drawPath([[200,40], [200,150], [0,150], [0,100]], loadActive ? 1 : 0);
+
+                } else if (state.type === 'rect-full-ct') {
+                    drawACSym(-350, 0);
+                    latCtx.strokeStyle = "#475569"; latCtx.lineWidth = 4;
+                    latCtx.beginPath(); latCtx.moveTo(-300, -100); latCtx.lineTo(-300, -60); latCtx.stroke();
+                    for(let i=0; i<3; i++) { latCtx.beginPath(); latCtx.arc(-300, -40 + i*40, 20, -Math.PI/2, Math.PI/2, true); latCtx.stroke(); }
+                    latCtx.beginPath(); latCtx.moveTo(-300, 60); latCtx.lineTo(-300, 100); latCtx.stroke();
+                    latCtx.beginPath(); latCtx.moveTo(-270, -100); latCtx.lineTo(-270, 100); latCtx.stroke();
+                    latCtx.beginPath(); latCtx.moveTo(-260, -100); latCtx.lineTo(-260, 100); latCtx.stroke();
+                    latCtx.beginPath(); latCtx.moveTo(-230, -100); latCtx.lineTo(-230, -80); latCtx.stroke();
+                    for(let i=0; i<4; i++) { latCtx.beginPath(); latCtx.arc(-230, -60 + i*40, 20, Math.PI/2, -Math.PI/2, true); latCtx.stroke(); }
+                    latCtx.beginPath(); latCtx.moveTo(-230, 80); latCtx.lineTo(-230, 100); latCtx.stroke();
+
+                    drawPath([[-350,-25], [-350,-100], [-300,-100]], activePos ? 1 : (activeNeg ? -1 : 0));
+                    drawPath([[-350,25], [-350,100], [-300,100]], activePos ? -1 : (activeNeg ? 1 : 0));
+                    
+                    drawPath([[-230,-100], [-15,-100]], activePos ? 1 : 0);
+                    drawDiodeSym(0, -100, 0, activePos);
+                    drawPath([[15,-100], [100,-100], [100,0]], activePos ? 1 : 0);
+                    
+                    drawPath([[-230,100], [-15,100]], activeNeg ? 1 : 0);
+                    drawDiodeSym(0, 100, 0, activeNeg);
+                    drawPath([[15,100], [100,100], [100,0]], activeNeg ? 1 : 0);
+                    
+                    let loadActive = activePos || activeNeg;
+                    drawPath([[100,0], [20,0]], loadActive ? 1 : 0); 
+                    
+                    latCtx.save(); latCtx.translate(60, 0); latCtx.rotate(Math.PI/2); drawResistorSym(0, 0); latCtx.restore();
+                    drawPath([[20,0], [-230,0]], loadActive ? 1 : 0);
+
+                    latCtx.fillStyle = "#00e5ff"; latCtx.font = "bold 14px Inter"; latCtx.textAlign = "center";
+                    latCtx.fillText("D1", 0, -130); latCtx.fillText("D2", 0, 70);
+                    latCtx.fillStyle = "#10b981"; latCtx.fillText("R_Load", 60, -20);
+                }
+
+            } else if (isMacroDevice) {
+                if (state.type === 'bjt-npn') {
+                    // --- BJT LATTICE RENDER ---
+                    // Emitter (Heavy N)
+                    latCtx.fillStyle = "rgba(56, 189, 248, 0.25)"; latCtx.fillRect(-450, -150, 250, 300); 
+                    latCtx.fillStyle = "#00e5ff"; latCtx.font = "bold 32px Inter"; latCtx.textAlign="center"; latCtx.fillText("E (N+)", -325, -180);
+                    
+                    // Base (Thin P)
+                    latCtx.fillStyle = "rgba(239, 68, 68, 0.15)"; latCtx.fillRect(-200, -150, 100, 300);
+                    latCtx.fillStyle = "#ef4444"; latCtx.fillText("B (P)", -150, -180);
+                    
+                    // Collector (Moderate N)
+                    latCtx.fillStyle = "rgba(56, 189, 248, 0.1)"; latCtx.fillRect(-100, -150, 550, 300);
+                    latCtx.fillStyle = "#00e5ff"; latCtx.fillText("C (N)", 175, -180);
+                    
+                    // Terminal Connections
+                    latCtx.strokeStyle = "#475569"; latCtx.lineWidth = 6;
+                    latCtx.beginPath(); latCtx.moveTo(-450, 0); latCtx.lineTo(-490, 0); latCtx.stroke(); // Emitter GND
+                    
+                    // FIX: Moved Base Contact to the BOTTOM to keep top labels clean
+                    latCtx.beginPath(); latCtx.moveTo(-150, 150); latCtx.lineTo(-150, 210); latCtx.stroke(); 
+                    
+                    latCtx.beginPath(); latCtx.moveTo(450, 0); latCtx.lineTo(490, 0); latCtx.stroke(); // Collector Contact
+                    
+                    // Text Values
+                    latCtx.fillStyle = "#94a3b8"; 
+                    // FIX: Reset alignment to left so subscript measuring math works!
+                    latCtx.textAlign = "left"; 
+                    
+                    // Format V_CE (Shifted to sit perfectly above the right terminal wire)
+                    let vceX = 455; 
+                    let vceY = -10; 
+                    latCtx.font = "bold 16px Orbitron"; 
+                    latCtx.fillText("V", vceX, vceY);
+                    let vw = latCtx.measureText("V").width;
+                    latCtx.font = "bold 12px Orbitron";
+                    latCtx.fillText("CE", vceX + vw, vceY + 4); // Shift down for subscript
+                    let vw2 = latCtx.measureText("CE").width;
+                    latCtx.font = "bold 16px Orbitron";
+                    latCtx.fillText(` = ${Math.max(0, state.V_actual).toFixed(1)} V`, vceX + vw + vw2, vceY);
+
+                    // Format I_B (Moved next to the new bottom wire)
+                    let ibX = -135; 
+                    let ibY = 200;
+                    latCtx.font = "bold 16px Orbitron";
+                    latCtx.fillText("I", ibX, ibY);
+                    let iw = latCtx.measureText("I").width;
+                    latCtx.font = "bold 12px Orbitron";
+                    latCtx.fillText("B", ibX + iw, ibY + 4); // Shift down for subscript
+                    let iw2 = latCtx.measureText("B").width;
+                    latCtx.font = "bold 16px Orbitron";
+                    latCtx.fillText(` = ${state.Ib} µA`, ibX + iw + iw2, ibY);
+
+                    // Format I_C (Placed right below V_CE on the Collector wire)
+                    let icX = 455; 
+                    let icY = 20; // Situate it right below the wire
+                    latCtx.font = "bold 16px Orbitron";
+                    latCtx.fillText("I", icX, icY);
+                    let ic_w1 = latCtx.measureText("I").width;
+                    latCtx.font = "bold 12px Orbitron";
+                    latCtx.fillText("C", icX + ic_w1, icY + 4); // Subscript shift
+                    let ic_w2 = latCtx.measureText("C").width;
+                    latCtx.font = "bold 16px Orbitron";
+                    latCtx.fillText(` = ${Math.abs(currentI_mA).toFixed(2)} mA`, icX + ic_w1 + ic_w2, icY);
+
+                    // Format I_E (Placed above the left Emitter wire)
+                    // Physics: I_E = I_C + I_B (converting uA to mA)
+                    let ie_mA = Math.abs(currentI_mA) + (state.Ib / 1000);
+                    let ieX = -550; 
+                    let ieY = -10; 
+                    latCtx.font = "bold 16px Orbitron";
+                    latCtx.fillText("I", ieX, ieY);
+                    let ie_w1 = latCtx.measureText("I").width;
+                    latCtx.font = "bold 12px Orbitron";
+                    latCtx.fillText("E", ieX + ie_w1, ieY + 4); 
+                    let ie_w2 = latCtx.measureText("E").width;
+                    latCtx.font = "bold 16px Orbitron";
+                    latCtx.fillText(` = ${ie_mA.toFixed(2)} mA`, ieX + ie_w1 + ie_w2, ieY);
+                } 
+                else {
+                    // --- STANDARD PN LATTICE RENDER ---
+                    let p = getDeviceParams();
+                    
+                    latCtx.fillStyle = "rgba(239, 68, 68, 0.15)"; latCtx.fillRect(-500, -150, 500 + p.W_left, 300); latCtx.fillStyle = "#ef4444"; latCtx.font = "bold 32px Inter"; latCtx.textAlign="center"; latCtx.fillText("P-Type", -250, -180);
+                    latCtx.fillStyle = "rgba(56, 189, 248, 0.15)"; latCtx.fillRect(p.W_right, -150, 500 - p.W_right, 300); latCtx.fillStyle = "#00e5ff"; latCtx.fillText("N-Type", 250, -180);
+                    
+                    if (state.type === 'photodiode' && state.light > 0) {
+                        let lightAlpha = state.light / 100;
+                        let beamGrad = latCtx.createLinearGradient(0, -250, 0, -50);
+                        beamGrad.addColorStop(0, `rgba(245, 158, 11, ${lightAlpha * 0.8})`); beamGrad.addColorStop(1, `rgba(245, 158, 11, 0)`);
+                        latCtx.fillStyle = beamGrad; latCtx.fillRect(-150, -250, 300, 200);
+                        latCtx.fillStyle = `rgba(255, 255, 255, ${lightAlpha})`;
+                        for(let i=0; i<8; i++) {
+                            let px = -120 + i*34; let py = -250 + ((state.simTime * 8 + i * 45) % 200);
+                            latCtx.beginPath(); latCtx.arc(px, py, 3, 0, Math.PI*2); latCtx.fill(); latCtx.fillRect(px - 1, py - 15, 2, 15);
+                        }
+                        latCtx.fillStyle = "#f59e0b"; latCtx.font = "bold 14px Inter"; latCtx.textAlign = "center"; latCtx.fillText(`hν (PHOTONS): ${state.light}%`, 0, -220);
+                    }
+
+                    if (document.getElementById('chkDepletion') && document.getElementById('chkDepletion').checked) {
+                        latCtx.fillStyle = "rgba(148, 163, 184, 0.2)"; latCtx.fillRect(p.W_left, -150, p.W, 300); latCtx.lineWidth = 2;
+                        for(let yy = -120; yy < 150; yy += 60) { 
+                            for (let xx = p.W_left + 15; xx < p.W_right; xx += 30) { 
+                                if (xx < 0) { latCtx.fillStyle = "rgba(239, 68, 68, 0.2)"; latCtx.strokeStyle = "rgba(239, 68, 68, 0.5)"; latCtx.beginPath(); latCtx.arc(xx, yy, 12, 0, Math.PI*2); latCtx.fill(); latCtx.stroke(); latCtx.fillStyle = "#ef4444"; latCtx.font = "bold 16px Inter"; latCtx.fillText("-", xx, yy); } 
+                                else { latCtx.fillStyle = "rgba(56, 189, 248, 0.2)"; latCtx.strokeStyle = "rgba(56, 189, 248, 0.5)"; latCtx.beginPath(); latCtx.arc(xx, yy, 12, 0, Math.PI*2); latCtx.fill(); latCtx.stroke(); latCtx.fillStyle = "#00e5ff"; latCtx.fillText("+", xx, yy); } 
+                            } 
+                        }
+                    }
+                    
+                    let batY = 220; latCtx.strokeStyle = "#475569"; latCtx.lineWidth = 6; latCtx.beginPath(); latCtx.moveTo(-400, -150); latCtx.lineTo(-400, batY); latCtx.stroke(); latCtx.beginPath(); latCtx.moveTo(400, -150); latCtx.lineTo(400, batY); latCtx.stroke(); latCtx.beginPath(); latCtx.moveTo(-400, batY); latCtx.lineTo(-40, batY); latCtx.stroke(); latCtx.beginPath(); latCtx.moveTo(400, batY); latCtx.lineTo(40, batY); latCtx.stroke();
+                    
+                    if (state.V_actual !== 0) { 
+                        let isFwd = state.V_actual > 0; latCtx.strokeStyle = isFwd ? "#ef4444" : "#00e5ff"; latCtx.lineWidth = isFwd ? 4 : 12; latCtx.beginPath(); latCtx.moveTo(-40, batY - (isFwd?30:15)); latCtx.lineTo(-40, batY + (isFwd?30:15)); latCtx.stroke(); latCtx.strokeStyle = isFwd ? "#00e5ff" : "#ef4444"; latCtx.lineWidth = isFwd ? 12 : 4; latCtx.beginPath(); latCtx.moveTo(40, batY - (isFwd?15:30)); latCtx.lineTo(40, batY + (isFwd?15:30)); latCtx.stroke(); latCtx.fillStyle = isFwd ? "#10b981" : "#f59e0b"; latCtx.font = "bold 20px Orbitron"; latCtx.fillText(state.signal==='AC' ? "AC SIGNAL ACTIVE" : (isFwd ? "FORWARD BIAS" : "REVERSE BIAS"), 0, batY - 50); latCtx.fillStyle = isFwd ? "#ef4444" : "#00e5ff"; latCtx.font = "bold 28px Inter"; latCtx.fillText(isFwd ? "+" : "-", -70, batY); latCtx.fillStyle = isFwd ? "#00e5ff" : "#ef4444"; latCtx.fillText(isFwd ? "-" : "+", 70, batY);
+                    } else { latCtx.beginPath(); latCtx.moveTo(-40, batY); latCtx.lineTo(-10, batY - 25); latCtx.stroke(); latCtx.fillStyle = "#94a3b8"; latCtx.beginPath(); latCtx.arc(40, batY, 6, 0, Math.PI*2); latCtx.fill(); latCtx.fillStyle = "#94a3b8"; latCtx.font = "bold 20px Orbitron"; latCtx.fillText("EQUILIBRIUM", 0, batY - 50); }
+                }
+                
+                // Draw Global Macro Particles
+                latCtx.fillStyle = "#00e5ff"; freeElectrons.forEach(fe => { latCtx.beginPath(); latCtx.arc(fe.x, fe.y, 6, 0, Math.PI*2); latCtx.fill(); }); 
+                latCtx.strokeStyle = "#f59e0b"; latCtx.lineWidth = 2; pnHoles.forEach(fh => { latCtx.beginPath(); latCtx.arc(fh.x, fh.y, 6, 0, Math.PI*2); latCtx.stroke(); });
+                
+                animations.forEach(anim => { let prog = 1 - anim.life; if (anim.type === 'gen') { latCtx.strokeStyle = `rgba(255, 255, 255, ${anim.life})`; latCtx.lineWidth = 2; latCtx.beginPath(); latCtx.arc(anim.x, anim.y, prog*20, 0, Math.PI*2); latCtx.stroke(); } else if (anim.type === 'rec') { latCtx.strokeStyle = `rgba(16, 185, 129, ${anim.life})`; latCtx.lineWidth = 2; latCtx.beginPath(); latCtx.arc(anim.x, anim.y, anim.life*20, 0, Math.PI*2); latCtx.stroke(); } });
+                photons.forEach(pt => { 
+                    let pColor = state.mat === 'GaAs' ? '255, 60, 60' : (state.mat === 'Ge' ? '255, 255, 255' : '100, 255, 100');
+                    latCtx.strokeStyle = `rgba(${pColor}, ${pt.life})`; latCtx.lineWidth = 4; latCtx.beginPath(); latCtx.moveTo(pt.x, pt.y); latCtx.lineTo(pt.x - pt.vx*1.5, pt.y - pt.vy*1.5); latCtx.stroke(); latCtx.fillStyle = `rgba(255, 255, 255, ${pt.life})`; latCtx.beginPath(); latCtx.arc(pt.x, pt.y, 2, 0, Math.PI*2); latCtx.fill(); 
+                });
+            } else {
+                let isMacroCam = camera.scale < 0.35;
+                latCtx.lineWidth = isMacroCam ? 6 : 15; latCtx.lineCap = "round"; let vLeft = -camera.x/camera.scale - SPACING; let vRight = (cwL*dpr - camera.x)/camera.scale + SPACING; let vTop = -camera.y/camera.scale - SPACING; let vBot = (chL*dpr - camera.y)/camera.scale + SPACING;
+                bonds.forEach(b => { if (b.a1.x < vLeft && b.a2.x < vLeft) return; if (b.a1.x > vRight && b.a2.x > vRight) return; if (b.a1.y < vTop && b.a2.y < vTop) return; if (b.a1.y > vBot && b.a2.y > vBot) return; let dx = b.a2.x - b.a1.x; let dy = b.a2.y - b.a1.y; let dist = Math.hypot(dx, dy); let angle = Math.atan2(dy, dx); let cx = b.a1.x + dx/2; let cy = b.a1.y + dy/2; latCtx.save(); latCtx.translate(cx, cy); latCtx.rotate(angle); latCtx.fillStyle = "rgba(255, 255, 255, 0.05)"; latCtx.strokeStyle = "rgba(255, 255, 255, 0.15)"; latCtx.beginPath(); latCtx.moveTo(-dist/2 + 30, 0); latCtx.lineTo(dist/2 - 30, 0); latCtx.stroke(); if (!isMacroCam) { if (b.isAcceptor1 || !b.e1.active) { latCtx.strokeStyle = "#f59e0b"; latCtx.lineWidth = 2; latCtx.beginPath(); latCtx.arc(-15, 0, 6, 0, Math.PI*2); latCtx.stroke(); } else { latCtx.fillStyle = "#00e5ff"; latCtx.beginPath(); latCtx.arc(-15, 0, 5, 0, Math.PI*2); latCtx.fill(); } if (b.isAcceptor2 || !b.e2.active) { latCtx.strokeStyle = "#f59e0b"; latCtx.lineWidth = 2; latCtx.beginPath(); latCtx.arc(15, 0, 6, 0, Math.PI*2); latCtx.stroke(); } else { latCtx.fillStyle = "#00e5ff"; latCtx.beginPath(); latCtx.arc(15, 0, 5, 0, Math.PI*2); latCtx.fill(); } } else if (b.isBroken || b.isAcceptor1 || b.isAcceptor2) { latCtx.strokeStyle = "#f59e0b"; latCtx.lineWidth = 4; latCtx.beginPath(); latCtx.arc(0, 0, 10, 0, Math.PI*2); latCtx.stroke(); } latCtx.restore(); });
+                atoms.forEach(a => { if (a.x < vLeft || a.x > vRight || a.y < vTop || a.y > vBot) return; let color = a.type === 'intrinsic' ? '#94a3b8' : (a.type === 'n-type' ? '#10b981' : '#ef4444'); let radius = isMacroCam ? 35 : 24; latCtx.fillStyle = isMacroCam ? color : "#0f172a"; latCtx.beginPath(); latCtx.arc(a.x, a.y, radius, 0, Math.PI*2); latCtx.fill(); if (!isMacroCam) { latCtx.strokeStyle = color; latCtx.lineWidth = 3; latCtx.stroke(); latCtx.fillStyle = color; latCtx.font = "bold 16px 'Orbitron'"; latCtx.textAlign = "center"; latCtx.textBaseline = "middle"; latCtx.fillText(a.type === 'intrinsic' ? 'Si' : (a.type === 'n-type' ? 'P' : 'B'), a.x, a.y); } });
+                
+                latCtx.fillStyle = "#00e5ff"; freeElectrons.forEach(fe => { if (fe.isHidden || fe.x < vLeft || fe.x > vRight || fe.y < vTop || fe.y > vBot) return; latCtx.beginPath(); latCtx.arc(fe.x, fe.y, isMacroCam ? 12 : 5, 0, Math.PI*2); latCtx.fill(); });
+                animations.forEach(anim => { if (anim.x < vLeft || anim.x > vRight || anim.y < vTop || anim.y > vBot) return; let prog = 1 - anim.life; if (anim.type === 'gen') { latCtx.strokeStyle = `rgba(255, 255, 255, ${anim.life})`; latCtx.lineWidth = 4; latCtx.beginPath(); latCtx.arc(anim.x, anim.y, prog*40, 0, Math.PI*2); latCtx.stroke(); let ejectX = anim.x + prog*35; let ejectY = anim.y - prog*35; latCtx.fillStyle = `rgba(0, 229, 255, ${anim.life})`; latCtx.beginPath(); latCtx.arc(ejectX, ejectY, isMacroCam?12:5, 0, Math.PI*2); latCtx.fill(); latCtx.strokeStyle = `rgba(0, 229, 255, ${anim.life * 0.5})`; latCtx.lineWidth = 2; latCtx.beginPath(); latCtx.moveTo(anim.x, anim.y); latCtx.lineTo(ejectX, ejectY); latCtx.stroke(); } });
+            }
+            latCtx.restore();
+            
+            // Trigger the new Circuit HUD Overlay ONLY if we aren't showing a full-screen schematic
+            if (!isCircuitFocus) {
+                drawCircuitHUD(latCtx, latCanvas.width, latCanvas.height);
+            }
+            // --- 2. RENDER MULTI-GRAPH & HUD ---
+            bandCtx.setTransform(1, 0, 0, 1, 0, 0); bandCtx.clearRect(0, 0, bandCanvas.width, bandCanvas.height);
+            let pad = 50 * dpr; let bandW = cwB * dpr - pad*2; let bH = chB * dpr;
+            bandCtx.translate(pad, 0); 
+            let cx = bandW / 2;
+
+            function drawGridAndAxes(xLabel, yLabel, equationStr) {
+                bandCtx.strokeStyle = "rgba(255, 255, 255, 0.04)"; bandCtx.lineWidth = 1;
+                for(let i=0; i<bandW; i+= 40*dpr) { bandCtx.beginPath(); bandCtx.moveTo(i, 0); bandCtx.lineTo(i, bH); bandCtx.stroke(); }
+                for(let j=0; j<bH; j+= 40*dpr) { bandCtx.beginPath(); bandCtx.moveTo(0, j); bandCtx.lineTo(bandW, j); bandCtx.stroke(); }
+                
+                bandCtx.strokeStyle = "#475569"; bandCtx.lineWidth = 1.5;
+                if(state.graph !== 'iv' && state.graph !== 'cv' && state.graph !== 'ce-output' && !(state.type === 'photodiode')) {
+                    bandCtx.beginPath(); bandCtx.moveTo(0, bH/2); bandCtx.lineTo(bandW, bH/2); bandCtx.stroke();
+                    bandCtx.beginPath(); bandCtx.moveTo(bandW, bH/2); bandCtx.lineTo(bandW-8*dpr, bH/2-4*dpr); bandCtx.moveTo(bandW, bH/2); bandCtx.lineTo(bandW-8*dpr, bH/2+4*dpr); bandCtx.stroke();
+                    bandCtx.beginPath(); bandCtx.moveTo(cx, 0); bandCtx.lineTo(cx, bH); bandCtx.stroke();
+                    bandCtx.beginPath(); bandCtx.moveTo(cx, 0); bandCtx.lineTo(cx-4*dpr, 8*dpr); bandCtx.moveTo(cx, 0); bandCtx.lineTo(cx+4*dpr, 8*dpr); bandCtx.stroke();
+                    bandCtx.fillStyle = "#94a3b8"; bandCtx.font = `${11*dpr}px Inter`; bandCtx.textAlign = "right"; bandCtx.fillText(xLabel, bandW, bH/2 - 10*dpr);
+                    bandCtx.textAlign = "left"; bandCtx.fillText(yLabel, cx + 10*dpr, 15*dpr);
+                }
+                if (equationStr) { bandCtx.fillStyle = "#f59e0b"; bandCtx.textAlign = "right"; bandCtx.font = `${14*dpr}px 'CMU Serif', Times, serif`; bandCtx.fillText(equationStr, bandW, 30*dpr); }
+            }
+
+            let hudText = "";
+            if (state.graph === 'ce-amp' || state.type === 'bjt-ce-amp') {
+                // --- PHASE REVERSAL GRAPH (Split Dual Axis) ---
+                let ox = 80 * dpr; 
+                let plotW = bandW - 120 * dpr;
+                
+                let h1 = bH * 0.35; let oy1 = bH * 0.28; 
+                let h2 = bH * 0.35; let oy2 = bH * 0.75; 
+                
+                // Titles with Proper Subscripts
+                bandCtx.textAlign = "left";
+                
+                // Input Title
+                bandCtx.fillStyle = "#10b981"; 
+                let tX = ox; let tY1 = oy1 - h1/2 - 10*dpr;
+                bandCtx.font = `bold ${12*dpr}px Inter`; bandCtx.fillText("INPUT (Base): Small Signal V", tX, tY1); tX += bandCtx.measureText("INPUT (Base): Small Signal V").width;
+                bandCtx.font = `bold ${9*dpr}px Inter`; bandCtx.fillText("in", tX, tY1 + 4*dpr); tX += bandCtx.measureText("in").width;
+                bandCtx.font = `bold ${12*dpr}px Inter`; bandCtx.fillText(" (mV)", tX, tY1);
+
+                // Output Title
+                bandCtx.fillStyle = "#ef4444"; 
+                tX = ox; let tY2 = oy2 - h2/2 - 10*dpr;
+                bandCtx.font = `bold ${12*dpr}px Inter`; bandCtx.fillText("OUTPUT (Collector): Amplified & Inverted V", tX, tY2); tX += bandCtx.measureText("OUTPUT (Collector): Amplified & Inverted V").width;
+                bandCtx.font = `bold ${9*dpr}px Inter`; bandCtx.fillText("out", tX, tY2 + 4*dpr); tX += bandCtx.measureText("out").width;
+                bandCtx.font = `bold ${12*dpr}px Inter`; bandCtx.fillText(" (V)", tX, tY2);
+
+                // Axes
+                bandCtx.strokeStyle = "#475569"; bandCtx.lineWidth = 1.5*dpr;
+                bandCtx.beginPath(); bandCtx.moveTo(ox, oy1); bandCtx.lineTo(ox + plotW, oy1); bandCtx.stroke();
+                bandCtx.beginPath(); bandCtx.moveTo(ox, oy1 - h1/2); bandCtx.lineTo(ox, oy1 + h1/2); bandCtx.stroke();
+                
+                bandCtx.beginPath(); bandCtx.moveTo(ox, oy2); bandCtx.lineTo(ox + plotW, oy2); bandCtx.stroke();
+                bandCtx.beginPath(); bandCtx.moveTo(ox, oy2 - h2/2); bandCtx.lineTo(ox, oy2 + h2/2); bandCtx.stroke();
+
+                // Labels
+                bandCtx.fillStyle = "#94a3b8"; bandCtx.font = `${10*dpr}px Inter`; bandCtx.textAlign = "right";
+                bandCtx.fillText("+50", ox - 8*dpr, oy1 - h1/2 + 5*dpr);
+                bandCtx.fillText("-50", ox - 8*dpr, oy1 + h1/2 + 5*dpr);
+                bandCtx.fillText("+5", ox - 8*dpr, oy2 - h2/2 + 5*dpr);
+                bandCtx.fillText("-5", ox - 8*dpr, oy2 + h2/2 + 5*dpr);
+
+                let v_in_peak = Math.abs(state.V_target);
+                let gain = -100;
+                let timeScale = plotW / (4 * Math.PI); // Exactly 2 full sine cycles
+                
+                // Alignment Lines (Visually proving the 180 degree shift)
+                bandCtx.strokeStyle = "rgba(148, 163, 184, 0.2)"; bandCtx.setLineDash([4, 4]); bandCtx.lineWidth = 1;
+                for (let i=0; i<=4; i++) {
+                    let px = ox + i * Math.PI * timeScale;
+                    bandCtx.beginPath(); bandCtx.moveTo(px, oy1 - h1/2); bandCtx.lineTo(px, oy2 + h2/2); bandCtx.stroke();
+                }
+                bandCtx.setLineDash([]);
+
+                // Plot V_in
+                bandCtx.strokeStyle = "#10b981"; bandCtx.lineWidth = 2.5*dpr; bandCtx.beginPath();
+                for(let x = 0; x <= plotW; x += 2) {
+                    let t = x / timeScale;
+                    let val = v_in_peak * Math.sin(t);
+                    let y = oy1 - (val / 50.0) * (h1/2);
+                    if (x === 0) bandCtx.moveTo(ox + x, y); else bandCtx.lineTo(ox + x, y);
+                }
+                bandCtx.stroke();
+
+                // Plot V_out (Notice the gain multiplier instantly inverts it)
+                bandCtx.strokeStyle = "#ef4444"; bandCtx.lineWidth = 2.5*dpr; bandCtx.beginPath();
+                for(let x = 0; x <= plotW; x += 2) {
+                    let t = x / timeScale;
+                    let val = v_in_peak * gain * Math.sin(t) / 1000; // Converted to Volts
+                    let y = oy2 - (val / 5.0) * (h2/2);
+                    if (x === 0) bandCtx.moveTo(ox + x, y); else bandCtx.lineTo(ox + x, y);
+                }
+                bandCtx.stroke();
+
+                // Live Sweeping Dots
+                let currentPhase = (state.simTime * 0.05) % (4 * Math.PI);
+                let trackX = currentPhase * timeScale;
+                let v_in_now = v_in_peak * Math.sin(currentPhase);
+                let v_out_now = v_in_peak * gain * Math.sin(currentPhase) / 1000;
+
+                let dotY1 = oy1 - (v_in_now / 50.0) * (h1/2);
+                let dotY2 = oy2 - (v_out_now / 5.0) * (h2/2);
+
+                bandCtx.strokeStyle = "rgba(255,255,255,0.4)"; bandCtx.setLineDash([4,4]); bandCtx.beginPath();
+                bandCtx.moveTo(ox + trackX, oy1 - h1/2); bandCtx.lineTo(ox + trackX, oy2 + h2/2); bandCtx.stroke(); bandCtx.setLineDash([]);
+                
+                bandCtx.fillStyle = "#fff";
+                bandCtx.beginPath(); bandCtx.arc(ox + trackX, dotY1, 5*dpr, 0, Math.PI*2); bandCtx.fill();
+                bandCtx.beginPath(); bandCtx.arc(ox + trackX, dotY2, 5*dpr, 0, Math.PI*2); bandCtx.fill();
+
+                hudText = `<span class="lbl">Instant V<sub>in</sub>:</span> ${v_in_now.toFixed(1)} mV<br><span class="lbl">Instant V<sub>out</sub>:</span> ${v_out_now.toFixed(2)} V`;
+                if (isHoveringGraph && hoverX > pad/dpr && hoverX < (bandW + pad)/dpr) { hudData.innerHTML = hudText; } else { hudProbe.style.opacity = 0; }
+
+            } else if (state.graph === 'ce-output') {
+                // --- BJT OUTPUT CHARACTERISTICS GRAPH ---
+        let ox = 0; let oy = bH - 30*dpr; 
+        // Divide the max limits by the scale multipliers
+        let vMax = 10 / state.scaleX; 
+        let iMax = 12 / state.scaleY; 
+        let vScale = bandW / vMax; let iScale = (oy - 20*dpr) / iMax;
+                
+                // 1. Remove the equation from the helper so we can draw it manually
+                drawGridAndAxes("", "", ""); 
+                
+                // Axes specific for CE
+                bandCtx.strokeStyle = "#475569"; bandCtx.lineWidth = 2; bandCtx.beginPath(); 
+                bandCtx.moveTo(ox, oy); bandCtx.lineTo(ox + bandW, oy); bandCtx.stroke(); 
+                bandCtx.beginPath(); bandCtx.moveTo(ox, oy); bandCtx.lineTo(ox, 20*dpr); bandCtx.stroke();
+                
+                // --- SMART REGION HIGHLIGHTS ---
+                let vSat = 0.6; // Saturation mathematical boundary ~0.6V
+                let satW = vSat * vScale;
+                let cutoffH = 15*dpr; // Cutoff band height
+
+                // 1. Saturation Region
+                bandCtx.fillStyle = "rgba(245, 158, 11, 0.08)";
+                bandCtx.fillRect(ox, 20*dpr, satW, oy - 20*dpr);
+                bandCtx.strokeStyle = "rgba(245, 158, 11, 0.3)";
+                bandCtx.beginPath(); bandCtx.moveTo(ox + satW, 20*dpr); bandCtx.lineTo(ox + satW, oy); bandCtx.stroke();
+                bandCtx.fillStyle = "rgba(245, 158, 11, 0.7)";
+                bandCtx.textAlign = "center"; bandCtx.font = `bold ${10*dpr}px Inter`;
+                bandCtx.fillText("SATURATION", ox + satW/2, 35*dpr);
+
+                // 2. Cutoff Region
+                bandCtx.fillStyle = "rgba(239, 68, 68, 0.08)";
+                bandCtx.fillRect(ox, oy - cutoffH, bandW, cutoffH);
+                bandCtx.fillStyle = "rgba(239, 68, 68, 0.7)";
+                bandCtx.textAlign = "left";
+                bandCtx.fillText("CUTOFF REGION", ox + satW + 15*dpr, oy - 4*dpr);
+
+                // 3. Active Region
+                bandCtx.fillStyle = "rgba(16, 185, 129, 0.03)";
+                bandCtx.fillRect(ox + satW, 20*dpr, bandW - satW, oy - 20*dpr - cutoffH);
+                bandCtx.fillStyle = "rgba(16, 185, 129, 0.6)";
+                bandCtx.fillText("ACTIVE REGION", ox + satW + 15*dpr, 35*dpr);
+
+                // --- Subscript Formatting for Y-Axis ---
+                bandCtx.fillStyle = "#94a3b8"; bandCtx.textAlign="left"; 
+                bandCtx.font = `${12*dpr}px Inter`;
+                let yStr = "Collector Current I";
+                bandCtx.fillText(yStr, ox + 15*dpr, 15*dpr);
+                let yw1 = bandCtx.measureText(yStr).width;
+                
+                bandCtx.font = `${9*dpr}px Inter`;
+                bandCtx.fillText("C", ox + 15*dpr + yw1, 19*dpr); // Subscript
+                let yw2 = bandCtx.measureText("C").width;
+                
+                bandCtx.font = `${12*dpr}px Inter`;
+                bandCtx.fillText(" (mA)", ox + 15*dpr + yw1 + yw2, 15*dpr);
+
+                // --- Subscript Formatting for X-Axis ---
+                let xStr = "Collector-Emitter Voltage V";
+                let xbBase = bandW - 215*dpr; // Anchor point
+                bandCtx.fillText(xStr, xbBase, oy - 15*dpr);
+                let xw1 = bandCtx.measureText(xStr).width;
+
+                bandCtx.font = `${9*dpr}px Inter`;
+                bandCtx.fillText("CE", xbBase + xw1, oy - 11*dpr); // Subscript
+                let xw2 = bandCtx.measureText("CE").width;
+
+                bandCtx.font = `${12*dpr}px Inter`;
+                bandCtx.fillText(" (V)", xbBase + xw1 + xw2, oy - 15*dpr);
+
+                // --- DYNAMIC EQUATION & STATE DETECTION ---
+                let vce_actual = Math.max(0, state.V_actual);
+                let opMode = "Active";
+                let modeColor = "#10b981"; // Green
+                
+                // Determine current operating state mathematically
+                if (state.Ib === 0) { 
+                    opMode = "Cutoff"; 
+                    modeColor = "#ef4444"; // Red
+                } else if (vce_actual < vSat) { 
+                    opMode = "Saturation"; 
+                    modeColor = "#f59e0b"; // Amber
+                }
+
+                bandCtx.fillStyle = modeColor;
+                let eqBase = bandW - 190*dpr; // Anchor point
+                
+                bandCtx.font = `italic ${14*dpr}px 'CMU Serif', serif`; 
+                bandCtx.fillText("I", eqBase, 30*dpr);
+                let ew1 = bandCtx.measureText("I").width;
+                
+                bandCtx.font = `italic ${10*dpr}px 'CMU Serif', serif`;
+                bandCtx.fillText("C", eqBase + ew1, 34*dpr); 
+                let ew2 = bandCtx.measureText("C").width;
+                
+                bandCtx.font = `italic ${14*dpr}px 'CMU Serif', serif`;
+                let relText = (opMode === "Active") ? " = β I" : ((opMode === "Saturation") ? " < β I" : " ≈ 0");
+                bandCtx.fillText(relText, eqBase + ew1 + ew2, 30*dpr);
+                let ew3 = bandCtx.measureText(relText).width;
+                
+                let subB = (opMode === "Cutoff") ? "" : "B"; 
+                bandCtx.font = `italic ${10*dpr}px 'CMU Serif', serif`;
+                bandCtx.fillText(subB, eqBase + ew1 + ew2 + ew3, 34*dpr); 
+                let ew4 = bandCtx.measureText(subB).width;
+                
+                bandCtx.font = `bold italic ${12*dpr}px 'CMU Serif', serif`;
+                bandCtx.fillText(`  (${opMode})`, eqBase + ew1 + ew2 + ew3 + ew4, 30*dpr);
+
+                let beta = 100;
+                // Draw Family of curves
+                for(let ib_step = 0; ib_step <= 100; ib_step += 20) {
+                    let isCurrentCurve = (ib_step === state.Ib);
+                    bandCtx.strokeStyle = isCurrentCurve ? "#10b981" : "rgba(148, 163, 184, 0.3)";
+                    bandCtx.lineWidth = isCurrentCurve ? 3 * dpr : 2 * dpr;
+                    bandCtx.beginPath();
+                    
+                    for(let v = 0; v <= vMax; v += 0.2) {
+                        let ic = (beta * ib_step / 1000) * (1 - Math.exp(-v / 0.15)) * (1 + v * 0.02); 
+                        let px = ox + v * vScale; let py = oy - ic * iScale;
+                        if (v === 0) bandCtx.moveTo(px, py); else bandCtx.lineTo(px, py);
+                    }
+                    bandCtx.stroke();
+                    
+                    let finalIc = (beta * ib_step / 1000) * (1 - Math.exp(-vMax / 0.15)) * (1 + vMax * 0.02);
+                    bandCtx.fillStyle = isCurrentCurve ? "#10b981" : "#94a3b8";
+                    bandCtx.font = `bold ${10*dpr}px Inter`; bandCtx.textAlign = "right";
+                    bandCtx.fillText(`${ib_step} µA`, bandW, oy - finalIc * iScale - 5*dpr);
+                }
+                
+                // Draw Operating Q-Point
+                vce_actual = Math.max(0, state.V_actual); 
+                let ic_actual = (beta * state.Ib / 1000) * (1 - Math.exp(-vce_actual / 0.15)) * (1 + vce_actual * 0.02);
+                let qx = ox + vce_actual * vScale; let qy = oy - ic_actual * iScale;
+                bandCtx.fillStyle = "#ef4444"; bandCtx.beginPath(); bandCtx.arc(qx, qy, 6*dpr, 0, Math.PI*2); bandCtx.fill(); bandCtx.strokeStyle = "#fff"; bandCtx.lineWidth = 2; bandCtx.stroke();
+                
+                // Dropdown lines for Q-Point
+                bandCtx.strokeStyle = "rgba(239, 68, 68, 0.4)"; bandCtx.setLineDash([5, 5]); bandCtx.beginPath();
+                bandCtx.moveTo(qx, qy); bandCtx.lineTo(qx, oy); bandCtx.moveTo(qx, qy); bandCtx.lineTo(ox, qy); bandCtx.stroke(); bandCtx.setLineDash([]);
+
+                let probeV = ((hoverX * dpr) - pad - ox) / vScale; 
+                let probeIc = (beta * state.Ib / 1000) * (1 - Math.exp(-Math.max(0, probeV) / 0.15)) * (1 + Math.max(0, probeV) * 0.02);
+                hudText = `<span class="lbl">Probe V<sub>CE</sub>:</span> ${Math.max(0, probeV).toFixed(2)} V<br><span class="lbl">Curve I<sub>C</sub>:</span> ${probeIc.toFixed(2)} mA`;
+                if (isHoveringGraph && hoverX > pad/dpr && hoverX < (bandW + pad)/dpr) { hudData.innerHTML = hudText; } else { hudProbe.style.opacity = 0; }
+            } 
+            
+            else if (isMacroDevice) {
+                let p = getDeviceParams();
+                let normX = ((hoverX * dpr) - pad - cx) / (bandW * 0.15); 
+
+                if (state.type === 'photodiode' && state.light > 0 && state.graph !== 'iv' && state.graph !== 'cv') {
+                    drawGridAndAxes("Light Intensity", "Generated Power", "Photovoltaic Analytics");
+                    let voc = p.Vbi * (state.light / 100); let isc = state.light * 0.2; let ff = 0.75;
+                    bandCtx.fillStyle = "#10b981"; bandCtx.font = `bold ${20*dpr}px Inter`; bandCtx.textAlign="center";
+                    bandCtx.fillText(`Open Circuit Voltage (Voc): ${voc.toFixed(2)} V`, cx, bH/2 - 20*dpr);
+                    bandCtx.fillText(`Short Circuit Current (Isc): ${isc.toFixed(2)} mA`, cx, bH/2 + 20*dpr);
+                    bandCtx.fillStyle = "#f59e0b"; bandCtx.fillText(`Fill Factor: ${(ff*100).toFixed(0)}%`, cx, bH/2 + 60*dpr);
+                    hudText = "Solar metrics are global.";
+                } else if (state.graph === 'energy') {
+                    drawGridAndAxes("Position x", "Energy E", "d²ϕ/dx² = -ρ/ε");
+                    let cb_bot = bH * 0.30 - (p.m.eg - 1.12)*20*dpr; 
+                    let vb_top = bH * 0.70 + (p.m.eg - 1.12)*20*dpr; 
+                    let barrierShift = (p.Vbi - state.V_actual) * 80 * dpr; 
+                    let p_cb = cb_bot; let p_vb = vb_top; 
+                    let n_cb = cb_bot + barrierShift; let n_vb = vb_top + barrierShift;
+
+                    bandCtx.fillStyle = "rgba(56, 189, 248, 0.15)";
+                    bandCtx.beginPath(); bandCtx.moveTo(0, 0); bandCtx.lineTo(bandW, 0); bandCtx.lineTo(bandW, n_cb); bandCtx.lineTo(cx + p.W_right, n_cb); bandCtx.bezierCurveTo(cx, n_cb, cx, p_cb, cx + p.W_left, p_cb); bandCtx.lineTo(0, p_cb); bandCtx.fill();
+                    bandCtx.strokeStyle = "#00e5ff"; bandCtx.lineWidth = 2*dpr; bandCtx.beginPath(); bandCtx.moveTo(0, p_cb); bandCtx.lineTo(cx + p.W_left, p_cb); bandCtx.bezierCurveTo(cx, p_cb, cx, n_cb, cx + p.W_right, n_cb); bandCtx.lineTo(bandW, n_cb); bandCtx.stroke();
+
+                    bandCtx.fillStyle = "rgba(239, 68, 68, 0.15)";
+                    bandCtx.beginPath(); bandCtx.moveTo(0, bH); bandCtx.lineTo(bandW, bH); bandCtx.lineTo(bandW, n_vb); bandCtx.lineTo(cx + p.W_right, n_vb); bandCtx.bezierCurveTo(cx, n_vb, cx, p_vb, cx + p.W_left, p_vb); bandCtx.lineTo(0, p_vb); bandCtx.fill();
+                    bandCtx.strokeStyle = "#ef4444"; bandCtx.beginPath(); bandCtx.moveTo(0, p_vb); bandCtx.lineTo(cx + p.W_left, p_vb); bandCtx.bezierCurveTo(cx, p_vb, cx, n_vb, cx + p.W_right, n_vb); bandCtx.lineTo(bandW, n_vb); bandCtx.stroke();
+
+                    let gapP = Math.max(0, 45*dpr - (state.Na - 14) * 10 * dpr); 
+                    let gapN = Math.max(0, 45*dpr - (state.Nd - 14) * 10 * dpr); 
+                    let eF_p = p_vb - gapP; let eF_n = n_cb + gapN; 
+
+                    bandCtx.strokeStyle = "#94a3b8"; bandCtx.setLineDash([5, 5]); bandCtx.lineWidth = 1.5; 
+                    bandCtx.beginPath(); bandCtx.moveTo(0, eF_p); bandCtx.lineTo(cx, eF_p); bandCtx.stroke(); 
+                    bandCtx.beginPath(); bandCtx.moveTo(cx, eF_n); bandCtx.lineTo(bandW, eF_n); bandCtx.stroke(); bandCtx.setLineDash([]);
+                    
+                    if(state.V_actual !== 0) { bandCtx.fillStyle="#f59e0b"; bandCtx.fillText(`Split: qV = ${(state.V_actual).toFixed(2)} eV`, bandW - 10, 55*dpr); }
+                    let bandE = "Flatband"; if(normX > -Math.sqrt(p.barrier)*p.dopingRatioP && normX < Math.sqrt(p.barrier)*p.dopingRatioN) bandE = "Depletion Region";
+                    hudText = `<span class="lbl">Material:</span> ${state.mat} (Eg: ${p.m.eg}eV)<br><span class="lbl">Region:</span> ${normX < 0 ? 'P-Type' : 'N-Type'}<br><span class="lbl">State:</span> ${bandE}`;
+
+                } else if (state.graph === 'carrier') {
+                    drawGridAndAxes("Position x", "log(p, n)", "p·n = n_i² exp(qV/kT)");
+                    bandCtx.strokeStyle = "#ef4444"; bandCtx.lineWidth = 3*dpr; bandCtx.beginPath(); bandCtx.moveTo(0, 40*dpr); bandCtx.lineTo(cx + p.W_left, 40*dpr); bandCtx.bezierCurveTo(cx, 40*dpr, cx, bH - 40*dpr, cx + p.W_right, bH - 40*dpr); bandCtx.lineTo(bandW, bH - 40*dpr); bandCtx.stroke(); bandCtx.fillStyle = "#ef4444"; bandCtx.textAlign="left"; bandCtx.fillText("Holes p(x)", 20*dpr, bH - 50*dpr); 
+                    bandCtx.strokeStyle = "#00e5ff"; bandCtx.beginPath(); bandCtx.moveTo(bandW, 40*dpr); bandCtx.lineTo(cx + p.W_right, 40*dpr); bandCtx.bezierCurveTo(cx, 40*dpr, cx, bH - 40*dpr, cx + p.W_left, bH - 40*dpr); bandCtx.lineTo(0, bH - 40*dpr); bandCtx.stroke(); bandCtx.fillStyle = "#00e5ff"; bandCtx.textAlign="right"; bandCtx.fillText("Electrons n(x)", bandW - 20*dpr, bH - 50*dpr);
+
+                    let pVal = normX < 0 ? `1e${state.Na.toFixed(1)} (Majority)` : "1e4 (Minority)"; let nVal = normX > 0 ? `1e${state.Nd.toFixed(1)} (Majority)` : "1e4 (Minority)"; 
+                    hudText = `<span class="lbl">x:</span> ${(normX*100).toFixed(1)} nm<br><span class="lbl">p(x):</span> ${pVal} cm⁻³<br><span class="lbl">n(x):</span> ${nVal} cm⁻³`;
+
+                } else if (state.graph === 'efield') {
+                    drawGridAndAxes("Position x", "E(x)", "dE/dx = ρ/ε");
+                    bandCtx.fillStyle = "rgba(0, 229, 255, 0.15)"; bandCtx.strokeStyle = "#00e5ff"; bandCtx.lineWidth = 3*dpr;
+
+                    let ePeakValue = 6000 * dpr * (p.barrier / Math.max(5, p.W));
+                    let ePeak = bH/2 + ePeakValue;
+
+                    bandCtx.beginPath(); bandCtx.moveTo(cx + p.W_left, bH/2); bandCtx.lineTo(cx, ePeak); bandCtx.lineTo(cx + p.W_right, bH/2); bandCtx.closePath(); bandCtx.fill(); bandCtx.stroke();
+
+                    let eVal = 0; if(normX > -Math.sqrt(p.barrier)*p.dopingRatioP && normX <= 0) eVal = (normX + Math.sqrt(p.barrier)*p.dopingRatioP) / (Math.sqrt(p.barrier)*p.dopingRatioP); else if(normX > 0 && normX < Math.sqrt(p.barrier)*p.dopingRatioN) eVal = (Math.sqrt(p.barrier)*p.dopingRatioN - normX) / (Math.sqrt(p.barrier)*p.dopingRatioN);
+                    hudText = `<span class="lbl">x:</span> ${(normX*100).toFixed(1)} nm<br><span class="lbl">E(x):</span> ${(eVal * 3.5e5 * Math.sqrt(p.barrier)).toExponential(2)} V/cm`;
+
+                } else if (state.graph === 'potential') {
+                   drawGridAndAxes("Position x", "φ(x)", "V_bi = (kT/q) ln(N_a N_d / n_i²)");
+                    bandCtx.strokeStyle = "#f59e0b"; bandCtx.lineWidth = 4*dpr; 
+                    let vH = 150*dpr * p.barrier; 
+                    bandCtx.beginPath(); bandCtx.moveTo(0, bH/2 + vH/2); bandCtx.lineTo(cx + p.W_left, bH/2 + vH/2); bandCtx.bezierCurveTo(cx, bH/2 + vH/2, cx, bH/2 - vH/2, cx + p.W_right, bH/2 - vH/2); bandCtx.lineTo(bandW, bH/2 - vH/2); bandCtx.stroke();
+
+                    let phi = 0; if(normX <= -Math.sqrt(p.barrier)*p.dopingRatioP) phi = 0; else if(normX >= Math.sqrt(p.barrier)*p.dopingRatioN) phi = p.barrier; else phi = p.barrier * (0.5 + normX / (2*Math.sqrt(p.barrier)));
+                    hudText = `<span class="lbl">x:</span> ${(normX*100).toFixed(1)} nm<br><span class="lbl">φ(x):</span> ${phi.toFixed(3)} V`;
+
+                } else if (state.graph === 'charge') {
+                    drawGridAndAxes("Position x", "ρ(x)", "ρ(x) = q(N_d - N_a + p - n)");
+                    let hP = 15 * dpr * Math.pow(1.5, state.Na - 14);
+                    let hN = 15 * dpr * Math.pow(1.5, state.Nd - 14);
+
+                    bandCtx.fillStyle = "rgba(239, 68, 68, 0.4)"; bandCtx.strokeStyle = "#ef4444"; 
+                    bandCtx.beginPath(); bandCtx.moveTo(cx + p.W_left, bH/2); bandCtx.lineTo(cx + p.W_left, bH/2 + hP); bandCtx.lineTo(cx, bH/2 + hP); bandCtx.lineTo(cx, bH/2); bandCtx.fill(); bandCtx.stroke();
+
+                    bandCtx.fillStyle = "rgba(56, 189, 248, 0.4)"; bandCtx.strokeStyle = "#00e5ff"; 
+                    bandCtx.beginPath(); bandCtx.moveTo(cx, bH/2); bandCtx.lineTo(cx, bH/2 - hN); bandCtx.lineTo(cx + p.W_right, bH/2 - hN); bandCtx.lineTo(cx + p.W_right, bH/2); bandCtx.fill(); bandCtx.stroke();
+                    let rho = "0"; if(normX > -Math.sqrt(p.barrier)*p.dopingRatioP && normX <= 0) rho = `-q(1e${state.Na.toFixed(1)})`; else if(normX > 0 && normX < Math.sqrt(p.barrier)*p.dopingRatioN) rho = `+q(1e${state.Nd.toFixed(1)})`;
+                    hudText = `<span class="lbl">x:</span> ${(normX*100).toFixed(1)} nm<br><span class="lbl">ρ(x):</span> ${rho}`;
+
+                } else if (state.graph === 'iv') {
+                    let Is = 0.01; let nVt = 0.12; let Rs = 0.15; let iScale = 8.0;
+
+                    if (state.signal === 'AC') {
+                        let isFullWave = (state.type === 'rect-full' || state.type === 'rect-full-ct');
+                        let isRectifier = ['rect-half', 'rect-full', 'rect-full-ct'].includes(state.type);
+                        
+                        if (isRectifier) {
+                            // --- STACKED TEXTBOOK RECTIFIER GRAPH ---
+                            let oy1 = bH * 0.28; let oy2 = bH * 0.72;
+                            let startX = 60 * dpr; let plotW = bandW - startX - 20 * dpr;
+                            let timeScale = plotW / (4 * Math.PI);
+                            let vMax = Math.max(1, state.V_target);
+                            let vAmp = bH * 0.15; 
+                            
+                            // Draw Grid & Axes
+                            bandCtx.strokeStyle = "rgba(255, 255, 255, 0.03)"; bandCtx.lineWidth = 1;
+                            for(let i=0; i<bandW; i+= 40*dpr) { bandCtx.beginPath(); bandCtx.moveTo(i, 0); bandCtx.lineTo(i, bH); bandCtx.stroke(); }
+                            for(let j=0; j<bH; j+= 40*dpr) { bandCtx.beginPath(); bandCtx.moveTo(0, j); bandCtx.lineTo(bandW, j); bandCtx.stroke(); }
+
+                            bandCtx.strokeStyle = "#475569"; bandCtx.lineWidth = 1.5 * dpr;
+                            bandCtx.beginPath(); bandCtx.moveTo(startX, oy1); bandCtx.lineTo(startX + plotW + 20*dpr, oy1); bandCtx.stroke(); // Input X
+                            bandCtx.beginPath(); bandCtx.moveTo(startX, oy2); bandCtx.lineTo(startX + plotW + 20*dpr, oy2); bandCtx.stroke(); // Output X
+                            bandCtx.beginPath(); bandCtx.moveTo(startX, oy1 - vAmp - 10*dpr); bandCtx.lineTo(startX, oy1 + vAmp + 10*dpr); bandCtx.stroke(); // Input Y
+                            bandCtx.beginPath(); bandCtx.moveTo(startX, oy2 - vAmp - 10*dpr); bandCtx.lineTo(startX, oy2 + 10*dpr); bandCtx.stroke(); // Output Y
+
+                            // Axis Limits
+                            bandCtx.fillStyle = "#94a3b8"; bandCtx.font = `${10*dpr}px Inter`; bandCtx.textAlign = "right";
+                            bandCtx.fillText("0", startX - 8*dpr, oy1 + 4*dpr); bandCtx.fillText("0", startX - 8*dpr, oy2 + 4*dpr);
+                            bandCtx.fillText("+V_m", startX - 8*dpr, oy1 - vAmp + 4*dpr); bandCtx.fillText("-V_m", startX - 8*dpr, oy1 + vAmp + 4*dpr);
+                            bandCtx.fillText("+V_m", startX - 8*dpr, oy2 - vAmp + 4*dpr);
+
+                            // Vertical Alignment Lines & Pi Labels
+                            bandCtx.strokeStyle = "rgba(148, 163, 184, 0.3)"; bandCtx.setLineDash([4, 4]); bandCtx.lineWidth = 1;
+                            let piLabels = ["π/2", "π", "3π/2", "2π", "5π/2", "3π", "7π/2", "4π"];
+                            for(let i=1; i<=8; i++) {
+                                let px = startX + (i * Math.PI/2) * timeScale;
+                                bandCtx.beginPath(); bandCtx.moveTo(px, oy1 - vAmp); bandCtx.lineTo(px, oy2); bandCtx.stroke();
+                                bandCtx.textAlign = "center";
+                                bandCtx.fillText(piLabels[i-1], px, oy1 + 18*dpr); bandCtx.fillText(piLabels[i-1], px, oy2 + 18*dpr);
+                            }
+                            bandCtx.setLineDash([]);
+
+                            // Titles
+                            bandCtx.fillStyle = "#00e5ff"; bandCtx.textAlign = "left"; bandCtx.font = `bold ${12*dpr}px Inter`;
+                            bandCtx.fillText("(i) INPUT WAVEFORM (AC)", startX + 10*dpr, oy1 - vAmp - 15*dpr);
+                            bandCtx.fillStyle = "#ef4444";
+                            bandCtx.fillText(`(ii) OUTPUT WAVEFORM (${isFullWave ? 'FULL-WAVE' : 'HALF-WAVE'} RECTIFIED)`, startX + 10*dpr, oy2 - vAmp - 15*dpr);
+
+                            // Plot Input Trace (Top Graph)
+                            bandCtx.strokeStyle = "#00e5ff"; bandCtx.lineWidth = 2.5*dpr; bandCtx.beginPath();
+                            for(let x = startX; x <= startX + plotW; x += 1) {
+                                let t = (x - startX) / timeScale; let y = oy1 - Math.sin(t) * vAmp;
+                                if(x === startX) bandCtx.moveTo(x, y); else bandCtx.lineTo(x, y);
+                            }
+                            bandCtx.stroke();
+
+                            // Plot Output Trace (Bottom Graph)
+                            bandCtx.strokeStyle = "#ef4444"; bandCtx.beginPath();
+                            for(let x = startX; x <= startX + plotW; x += 1) {
+                                let t = (x - startX) / timeScale; let val = Math.sin(t);
+                                let out_val = state.type === 'rect-half' ? Math.max(0, val) : Math.abs(val);
+                                let y = oy2 - out_val * vAmp;
+                                if(x === startX) bandCtx.moveTo(x, y); else bandCtx.lineTo(x, y);
+                            }
+                            bandCtx.stroke();
+
+                            // Educational Note Box
+                            if (isFullWave) {
+                                bandCtx.fillStyle = "rgba(15, 23, 42, 0.8)"; bandCtx.strokeStyle = "#475569";
+                                bandCtx.beginPath(); bandCtx.roundRect(startX + plotW/2 - 140*dpr, bH - 35*dpr, 280*dpr, 25*dpr, 4*dpr);
+                                bandCtx.fill(); bandCtx.stroke();
+                                bandCtx.fillStyle = "#cbd5e1"; bandCtx.textAlign = "center"; bandCtx.font = `${11*dpr}px Inter`;
+                                bandCtx.fillText("Note: Output frequency = 2 × Input frequency", startX + plotW/2, bH - 18*dpr);
+                            }
+
+                            // Live Animation Dots
+                            let currentPhase = (state.simTime * 0.05) % (4 * Math.PI);
+                            let currX = startX + currentPhase * timeScale;
+                            let currInY = oy1 - Math.sin(currentPhase) * vAmp;
+                            let currOutVal = state.type === 'rect-half' ? Math.max(0, Math.sin(currentPhase)) : Math.abs(Math.sin(currentPhase));
+                            
+                            bandCtx.fillStyle = "#fff";
+                            bandCtx.beginPath(); bandCtx.arc(currX, currInY, 4*dpr, 0, Math.PI*2); bandCtx.fill();
+                            bandCtx.beginPath(); bandCtx.arc(currX, oy2 - currOutVal * vAmp, 4*dpr, 0, Math.PI*2); bandCtx.fill();
+                            bandCtx.strokeStyle = "rgba(255,255,255,0.4)"; bandCtx.beginPath(); bandCtx.moveTo(currX, currInY); bandCtx.lineTo(currX, oy2 - currOutVal * vAmp); bandCtx.stroke();
+
+                        } else {
+                            // --- STANDARD AC TRANSIENT GRAPH (Non-Rectifiers) ---
+                            drawGridAndAxes("Time (ms)", "Voltage / Current", "AC Transient Analysis");
+                            let oy = bH/2; let timeScale = bandW / (2 * Math.PI);
+                            
+                            bandCtx.strokeStyle = "rgba(0, 229, 255, 0.4)"; bandCtx.lineWidth = 2*dpr; bandCtx.beginPath();
+                            for(let x=0; x<bandW; x++) { let t = x/timeScale; let v = state.V_target * Math.sin(t - state.simTime*0.05); let y = oy - (v * 15*dpr); if(x===0) bandCtx.moveTo(x,y); else bandCtx.lineTo(x,y); } bandCtx.stroke();
+                            
+                            bandCtx.strokeStyle = "#10b981"; bandCtx.lineWidth = 3*dpr; bandCtx.beginPath();
+                            for(let x=0; x<bandW; x++) { 
+                                let t = x/timeScale; let v = state.V_target * Math.sin(t - state.simTime*0.05); let i = 0;
+                                if (v > 0) { 
+                                    let i_ideal = Is * (Math.exp(v/nVt) - 1);
+                                    i = i_ideal / (1 + Rs * i_ideal); 
+                                }
+                                let y = oy - (i * 2*dpr); if(x===0) bandCtx.moveTo(x,y); else bandCtx.lineTo(x,y); 
+                            } bandCtx.stroke();
+
+                            bandCtx.fillStyle="#00e5ff"; bandCtx.textAlign="left"; bandCtx.fillText("Input V_ac", 10, 30*dpr);
+                            bandCtx.fillStyle="#10b981"; bandCtx.fillText("Output I_rectified", 10, 50*dpr);
+                            hudText = `<span class="lbl">Mode:</span> AC Transient Analysis<br><span class="lbl">V_peak:</span> ${state.V_target.toFixed(1)} V`;
+                        }
+                    } else {
+                        if (state.type === 'zener-reg-line' || state.type === 'zener-reg-load') {
+                            let isLine = state.type === 'zener-reg-line';
+                            
+                            // Unified layout bounds for both graphs
+                            let ox = 70 * dpr; let oy = bH - 45 * dpr;
+                            let plotW = bandW - 100 * dpr; let plotH = bH - 75 * dpr;
+
+                            // Dedicated Graph Subtext Helper
+                            function drawGSubText(ctx, main, sub, x, y, align="left") {
+                                ctx.save();
+                                ctx.textAlign = "left";
+                                ctx.textBaseline = "alphabetic";
+                                ctx.font = `italic bold ${14*dpr}px 'CMU Serif', Times, serif`;
+                                let wMain = ctx.measureText(main).width;
+                                ctx.font = `italic bold ${10*dpr}px 'CMU Serif', Times, serif`;
+                                let wSub = ctx.measureText(sub).width;
+                                let startX = align === "center" ? x - (wMain+wSub)/2 : (align === "right" ? x - (wMain+wSub) : x);
+                                
+                                ctx.font = `italic bold ${14*dpr}px 'CMU Serif', Times, serif`; ctx.fillText(main, startX, y);
+                                ctx.font = `italic bold ${10*dpr}px 'CMU Serif', Times, serif`; ctx.fillText(sub, startX + wMain, y + 5*dpr);
+                                ctx.restore();
+                            }
+
+                            // Axes
+                            bandCtx.strokeStyle = "#fff"; bandCtx.lineWidth = 2*dpr;
+                            bandCtx.beginPath(); bandCtx.moveTo(ox, oy); bandCtx.lineTo(ox + plotW, oy); bandCtx.stroke(); // X
+                            bandCtx.beginPath(); bandCtx.moveTo(ox, oy); bandCtx.lineTo(ox, oy - plotH); bandCtx.stroke(); // Y
+                            // Arrows
+                            bandCtx.beginPath(); bandCtx.moveTo(ox + plotW, oy); bandCtx.lineTo(ox + plotW - 8*dpr, oy - 5*dpr); bandCtx.moveTo(ox + plotW, oy); bandCtx.lineTo(ox + plotW - 8*dpr, oy + 5*dpr); bandCtx.stroke();
+                            bandCtx.beginPath(); bandCtx.moveTo(ox, oy - plotH); bandCtx.lineTo(ox - 5*dpr, oy - plotH + 8*dpr); bandCtx.moveTo(ox, oy - plotH); bandCtx.lineTo(ox + 5*dpr, oy - plotH + 8*dpr); bandCtx.stroke();
+
+                            bandCtx.font = `italic bold ${14*dpr}px 'CMU Serif'`; bandCtx.textAlign = "right"; bandCtx.fillStyle = "#00e5ff"; bandCtx.fillText("O", ox - 8*dpr, oy + 12*dpr);
+
+                            if (isLine) {
+                                // --- (1) LINE REGULATION GRAPH ---
+                                bandCtx.fillStyle = "#ef4444";
+                                bandCtx.textAlign = "left"; 
+                                
+                                // Smart Title Placement with proper Physics Subscripts
+                                bandCtx.font = `bold ${12*dpr}px Inter`;
+                                let w1 = bandCtx.measureText("LINE REGULATION CHARACTERISTIC (V").width;
+                                let w2 = bandCtx.measureText(" vs V").width;
+                                let w3 = bandCtx.measureText(")").width;
+                                
+                                bandCtx.font = `bold ${9*dpr}px Inter`;
+                                let wO = bandCtx.measureText("out").width;
+                                let wIN = bandCtx.measureText("in").width;
+                                
+                                let totalW = w1 + wO + w2 + wIN + w3;
+                                let tX = ox + plotW - totalW; 
+                                let tY = 15*dpr;
+                                
+                                bandCtx.font = `bold ${12*dpr}px Inter`;
+                                bandCtx.fillText("LINE REGULATION CHARACTERISTIC (V", tX, tY); tX += w1;
+                                bandCtx.font = `bold ${9*dpr}px Inter`;
+                                bandCtx.fillText("out", tX, tY + 4*dpr); tX += wO; 
+                                bandCtx.font = `bold ${12*dpr}px Inter`;
+                                bandCtx.fillText(" vs V", tX, tY); tX += w2;
+                                bandCtx.font = `bold ${9*dpr}px Inter`;
+                                bandCtx.fillText("in", tX, tY + 4*dpr); tX += wIN; 
+                                bandCtx.font = `bold ${12*dpr}px Inter`;
+                                bandCtx.fillText(")", tX, tY);
+
+                                // Axis Labels
+                                bandCtx.fillStyle = "#00e5ff";
+                                drawGSubText(bandCtx, "V", "out", ox + 10*dpr, oy - plotH + 10*dpr);
+                                bandCtx.font = `${11*dpr}px Inter`; bandCtx.textAlign = "left"; bandCtx.fillText("(Output Voltage)", ox + 45*dpr, oy - plotH + 10*dpr);
+                                
+                                drawGSubText(bandCtx, "V", "in", ox + plotW - 10*dpr, oy + 22*dpr, "right");
+                                bandCtx.font = `${11*dpr}px Inter`; bandCtx.textAlign = "right"; bandCtx.fillText("(Input Voltage)", ox + plotW - 10*dpr, oy + 38*dpr);
+
+                                // True Physics Mathematics (Stretched Y-Axis!)
+                                let vInMax = 15.0; let vOutMax = 8.0; 
+                                let vz = 6.0; let rs = 100; let rl = 400; 
+                                let breakdown_vin = vz * (rs + rl) / rl; // 7.5V
+                                
+                                let scaleX = (plotW - 40*dpr) / vInMax;
+                                let scaleY = plotH / vOutMax;
+                                let vZ_y = oy - vz * scaleY; 
+                                let vIn_break_x = ox + breakdown_vin * scaleX;
+
+                                // Dashed Guidelines
+                                bandCtx.strokeStyle = "rgba(148, 163, 184, 0.6)"; bandCtx.setLineDash([5, 5]); bandCtx.lineWidth = 1.5;
+                                bandCtx.beginPath(); bandCtx.moveTo(ox, vZ_y); bandCtx.lineTo(ox + plotW, vZ_y); bandCtx.stroke(); 
+                                bandCtx.beginPath(); bandCtx.moveTo(vIn_break_x, vZ_y); bandCtx.lineTo(vIn_break_x, oy); bandCtx.stroke(); 
+                                bandCtx.setLineDash([]);
+
+                                // Guideline Texts
+                                bandCtx.fillStyle = "#94a3b8"; 
+                                drawGSubText(bandCtx, "V", "in(min)", vIn_break_x, oy + 20*dpr, "center");
+                                bandCtx.fillStyle = "#f59e0b";
+                                drawGSubText(bandCtx, "V", "Z", ox - 10*dpr, vZ_y + 4*dpr, "right");
+
+                                // Regulation Region Annotation
+                                bandCtx.fillStyle = "#10b981"; bandCtx.font = `${11*dpr}px Inter`; bandCtx.textAlign = "center";
+                                bandCtx.fillText("REGULATION REGION", (vIn_break_x + ox + plotW)/2, vZ_y - 20*dpr);
+                                bandCtx.strokeStyle = "#10b981"; bandCtx.lineWidth = 1;
+                                bandCtx.beginPath(); bandCtx.moveTo(vIn_break_x, vZ_y - 12*dpr); bandCtx.lineTo(ox + plotW - 20*dpr, vZ_y - 12*dpr); bandCtx.stroke();
+                                bandCtx.beginPath(); bandCtx.moveTo(vIn_break_x, vZ_y - 12*dpr); bandCtx.lineTo(vIn_break_x+6*dpr, vZ_y - 16*dpr); bandCtx.moveTo(vIn_break_x, vZ_y - 12*dpr); bandCtx.lineTo(vIn_break_x+6*dpr, vZ_y - 8*dpr); bandCtx.stroke();
+                                bandCtx.beginPath(); bandCtx.moveTo(ox + plotW - 20*dpr, vZ_y - 12*dpr); bandCtx.lineTo(ox + plotW - 26*dpr, vZ_y - 16*dpr); bandCtx.moveTo(ox + plotW - 20*dpr, vZ_y - 12*dpr); bandCtx.lineTo(ox + plotW - 26*dpr, vZ_y - 8*dpr); bandCtx.stroke();
+
+                                // --- TRUE PHYSICS CYAN CURVE --- 
+                                bandCtx.strokeStyle = "#00e5ff"; bandCtx.lineWidth = 3*dpr;
+                                bandCtx.beginPath();
+                                for (let v = 0; v <= vInMax; v += 0.2) {
+                                    let vo = (v < breakdown_vin) ? v * rl / (rs + rl) : vz;
+                                    let px = ox + v * scaleX;
+                                    let py = oy - vo * scaleY;
+                                    if (v === 0) bandCtx.moveTo(px, py);
+                                    else bandCtx.lineTo(px, py);
+                                }
+                                bandCtx.stroke();
+
+                                // Live Animation Dot (Follows exact same algebra)
+                                let curr_vin = Math.max(0, state.V_actual);
+                                let curr_vo = (curr_vin < breakdown_vin) ? curr_vin * rl / (rs + rl) : vz;
+                                
+                                let dotX = ox + curr_vin * scaleX;
+                                let dotY = oy - curr_vo * scaleY;
+
+                                bandCtx.strokeStyle = "rgba(239, 68, 68, 0.4)"; bandCtx.setLineDash([5, 5]); bandCtx.beginPath();
+                                bandCtx.moveTo(dotX, dotY); bandCtx.lineTo(dotX, oy); bandCtx.moveTo(dotX, dotY); bandCtx.lineTo(ox, dotY); bandCtx.stroke(); bandCtx.setLineDash([]);
+
+                                bandCtx.fillStyle = "#ef4444"; bandCtx.beginPath(); bandCtx.arc(dotX, dotY, 6*dpr, 0, Math.PI*2); bandCtx.fill(); 
+                                bandCtx.strokeStyle = "#fff"; bandCtx.lineWidth = 2; bandCtx.stroke();
+
+                                hudText = `<span class="lbl">V_in:</span> ${curr_vin.toFixed(2)} V<br><span class="lbl">V_out:</span> ${curr_vo.toFixed(2)} V`;
+
+                            } else {
+                                // --- (2) LOAD REGULATION GRAPH ---
+                                bandCtx.fillStyle = "#ef4444";
+                                bandCtx.textAlign = "left"; 
+                                
+                                bandCtx.font = `bold ${12*dpr}px Inter`;
+                                let w1 = bandCtx.measureText("LOAD REGULATION CHARACTERISTIC (V").width;
+                                let w2 = bandCtx.measureText(" vs I").width;
+                                let w3 = bandCtx.measureText(")").width;
+                                
+                                bandCtx.font = `bold ${9*dpr}px Inter`;
+                                let wO = bandCtx.measureText("O").width;
+                                let wL = bandCtx.measureText("L").width;
+                                
+                                let totalW = w1 + wO + w2 + wL + w3;
+                                let tX = ox + plotW - totalW; 
+                                let tY = 15*dpr;
+                                
+                                bandCtx.font = `bold ${12*dpr}px Inter`;
+                                bandCtx.fillText("LOAD REGULATION CHARACTERISTIC (V", tX, tY); tX += w1;
+                                bandCtx.font = `bold ${9*dpr}px Inter`;
+                                bandCtx.fillText("O", tX, tY + 4*dpr); tX += wO; 
+                                bandCtx.font = `bold ${12*dpr}px Inter`;
+                                bandCtx.fillText(" vs I", tX, tY); tX += w2;
+                                bandCtx.font = `bold ${9*dpr}px Inter`;
+                                bandCtx.fillText("L", tX, tY + 4*dpr); tX += wL; 
+                                bandCtx.font = `bold ${12*dpr}px Inter`;
+                                bandCtx.fillText(")", tX, tY);
+
+                                // Axis Labels
+                                bandCtx.fillStyle = "#00e5ff";
+                                drawGSubText(bandCtx, "V", "O", ox + 10*dpr, oy - plotH + 10*dpr);
+                                bandCtx.font = `${11*dpr}px Inter`; bandCtx.textAlign = "left"; bandCtx.fillText("(Output Voltage)", ox + 35*dpr, oy - plotH + 10*dpr);
+                                
+                                drawGSubText(bandCtx, "I", "L", ox + plotW - 10*dpr, oy + 22*dpr, "right");
+                                bandCtx.font = `${11*dpr}px Inter`; bandCtx.textAlign = "right"; bandCtx.fillText("(Load Current)", ox + plotW - 10*dpr, oy + 38*dpr);
+
+                                // True Physics Mathematics
+                                let iLMax = 100.0; let vOutMax = 8.0; 
+                                let vz = 6.0; let il_min = 20.0; let il_max = 60.0; 
+                                
+                                let scaleX = (plotW - 40*dpr) / iLMax;
+                                let scaleY = plotH / vOutMax;
+                                let vZ_y = oy - vz * scaleY; 
+                                let il_min_x = ox + il_min * scaleX;
+                                let il_max_x = ox + il_max * scaleX;
+
+                                // Dashed Guidelines
+                                bandCtx.strokeStyle = "rgba(148, 163, 184, 0.6)"; bandCtx.setLineDash([5, 5]); bandCtx.lineWidth = 1.5;
+                                bandCtx.beginPath(); bandCtx.moveTo(ox, vZ_y); bandCtx.lineTo(il_max_x, vZ_y); bandCtx.stroke(); 
+                                bandCtx.beginPath(); bandCtx.moveTo(il_min_x, vZ_y); bandCtx.lineTo(il_min_x, oy); bandCtx.stroke(); 
+                                bandCtx.beginPath(); bandCtx.moveTo(il_max_x, vZ_y); bandCtx.lineTo(il_max_x, oy); bandCtx.stroke(); 
+                                bandCtx.setLineDash([]);
+
+                                // Guideline Texts
+                                bandCtx.fillStyle = "#94a3b8"; 
+                                drawGSubText(bandCtx, "I", "L(min)", il_min_x, oy + 20*dpr, "center");
+                                drawGSubText(bandCtx, "I", "L(max)", il_max_x, oy + 20*dpr, "center");
+                                bandCtx.fillStyle = "#f59e0b";
+                                drawGSubText(bandCtx, "V", "Z", ox - 10*dpr, vZ_y + 4*dpr, "right");
+
+                                // Regulation Region Annotation
+                                bandCtx.fillStyle = "#10b981"; bandCtx.font = `${11*dpr}px Inter`; bandCtx.textAlign = "center";
+                                bandCtx.fillText("REGULATION REGION", (il_min_x + il_max_x)/2, vZ_y - 20*dpr);
+                                bandCtx.strokeStyle = "#10b981"; bandCtx.lineWidth = 1;
+                                bandCtx.beginPath(); bandCtx.moveTo(il_min_x, vZ_y - 12*dpr); bandCtx.lineTo(il_max_x, vZ_y - 12*dpr); bandCtx.stroke();
+                                bandCtx.beginPath(); bandCtx.moveTo(il_min_x, vZ_y - 12*dpr); bandCtx.lineTo(il_min_x+6*dpr, vZ_y - 16*dpr); bandCtx.moveTo(il_min_x, vZ_y - 12*dpr); bandCtx.lineTo(il_min_x+6*dpr, vZ_y - 8*dpr); bandCtx.stroke();
+                                bandCtx.beginPath(); bandCtx.moveTo(il_max_x, vZ_y - 12*dpr); bandCtx.lineTo(il_max_x-6*dpr, vZ_y - 16*dpr); bandCtx.moveTo(il_max_x, vZ_y - 12*dpr); bandCtx.lineTo(il_max_x-6*dpr, vZ_y - 8*dpr); bandCtx.stroke();
+
+                                // --- TRUE PHYSICS RED CURVE ---
+                                bandCtx.strokeStyle = "#ef4444"; bandCtx.lineWidth = 3*dpr;
+                                bandCtx.beginPath();
+                                for (let il = 0; il <= iLMax; il += 0.5) {
+                                    let vo = 0;
+                                    if (il < il_min) vo = vz * (1 - Math.pow(1 - il/il_min, 2));
+                                    else if (il <= il_max) vo = vz;
+                                    else vo = Math.max(0, 12.0 - (il * 100 / 1000));
+                                    
+                                    let px = ox + il * scaleX;
+                                    let py = oy - vo * scaleY;
+                                    if (il === 0) bandCtx.moveTo(px, py);
+                                    else bandCtx.lineTo(px, py);
+                                }
+                                bandCtx.stroke();
+
+                                // Live Animation Dot
+                                let i_l_sweep = (Math.max(0, state.V_actual) / 10.0) * 100; 
+                                let curr_vo = 0;
+                                if (i_l_sweep < il_min) curr_vo = vz * (1 - Math.pow(1 - i_l_sweep/il_min, 2));
+                                else if (i_l_sweep <= il_max) curr_vo = vz;
+                                else curr_vo = Math.max(0, 12.0 - (i_l_sweep * 100 / 1000));
+                                
+                                let dotX = ox + i_l_sweep * scaleX;
+                                let dotY = oy - curr_vo * scaleY;
+
+                                bandCtx.strokeStyle = "rgba(239, 68, 68, 0.4)"; bandCtx.setLineDash([5, 5]); bandCtx.beginPath();
+                                bandCtx.moveTo(dotX, dotY); bandCtx.lineTo(dotX, oy); bandCtx.moveTo(dotX, dotY); bandCtx.lineTo(ox, dotY); bandCtx.stroke(); bandCtx.setLineDash([]);
+
+                                bandCtx.fillStyle = "#ef4444"; bandCtx.beginPath(); bandCtx.arc(dotX, dotY, 6*dpr, 0, Math.PI*2); bandCtx.fill(); 
+                                bandCtx.strokeStyle = "#fff"; bandCtx.lineWidth = 2; bandCtx.stroke();
+
+                                hudText = `<span class="lbl">I_L:</span> ${i_l_sweep.toFixed(1)} mA<br><span class="lbl">V_O:</span> ${curr_vo.toFixed(2)} V`;
+                            }
+                            if (isHoveringGraph && hoverX > pad/dpr && hoverX < (bandW + pad)/dpr) { hudData.innerHTML = hudText; } else { hudProbe.style.opacity = 0; }
+                        } else {
+                            // --- STANDARD DC DIODE I-V GRAPH ---
+        let ox = bandW / 2; let oy = bH / 2 + 30*dpr; 
+        // Multiply by scaleX and scaleY to instantly zoom in or out!
+        let vScale = (bandW / 22) * state.scaleX; 
+        let iScale = 8.0 * state.scaleY;
+        
+        // Draw Grid, Axes & LOW INTENSITY VALUES
+        bandCtx.strokeStyle = "rgba(255, 255, 255, 0.04)"; bandCtx.lineWidth = 1; 
+        bandCtx.fillStyle = "rgba(255, 255, 255, 0.25)"; // Low intensity text
+        bandCtx.font = `${9*dpr}px 'JetBrains Mono', monospace`;
+
+        for(let i=0; i<bandW; i+= 40*dpr) { 
+            bandCtx.beginPath(); bandCtx.moveTo(i, 0); bandCtx.lineTo(i, bH); bandCtx.stroke(); 
+            let vVal = (i - ox) / vScale;
+            if(Math.abs(vVal) >= 0.5) { // X-Axis values
+                bandCtx.textAlign = "center";
+                bandCtx.fillText(vVal.toFixed(1), i, oy + 14*dpr);
+            }
+        } 
+        for(let j=0; j<bH; j+= 40*dpr) { 
+            bandCtx.beginPath(); bandCtx.moveTo(0, j); bandCtx.lineTo(bandW, j); bandCtx.stroke(); 
+            let iVal = (oy - j) / iScale;
+            if(Math.abs(iVal) >= 0.5) { // Y-Axis values
+                bandCtx.textAlign = "right";
+                bandCtx.fillText(iVal.toFixed(1), ox - 6*dpr, j + 3*dpr);
+            }
+        }
+        
+        bandCtx.strokeStyle = "#475569"; bandCtx.lineWidth = 2; bandCtx.beginPath(); 
+        bandCtx.moveTo(0, oy); bandCtx.lineTo(bandW, oy); bandCtx.stroke(); 
+        bandCtx.beginPath(); bandCtx.moveTo(ox, 0); bandCtx.lineTo(ox, bH); bandCtx.stroke();
+
+        // Labels & Typography
+        bandCtx.fillStyle = "#94a3b8"; bandCtx.font = `${12*dpr}px Inter`; bandCtx.textAlign="left"; 
+        bandCtx.fillText("Current (I)", ox + 15*dpr, 15*dpr); 
+        bandCtx.fillText("Voltage (V)", bandW - 80*dpr, oy - 15*dpr);
+
+        let photoCurrent = (state.type === 'photodiode') ? (state.light / 10) : 0;
+
+                        if (state.type === 'photodiode' && state.light > 0) {
+                            bandCtx.fillStyle = "#f59e0b"; bandCtx.textAlign = "right"; bandCtx.font = `italic ${14*dpr}px 'CMU Serif', serif`; 
+                            bandCtx.fillText("I = Iₛ [ exp(qV / nkT) - 1 ] - I_ph", bandW, 30*dpr);
+                            bandCtx.fillStyle = "#10b981";
+                            bandCtx.fillText(`I_ph (Photocurrent) = ${photoCurrent.toFixed(1)} mA`, bandW, 52*dpr);
+                        } else {
+                            bandCtx.fillStyle = "#10b981"; bandCtx.textAlign = "right"; bandCtx.font = `italic ${14*dpr}px 'CMU Serif', serif`; 
+                            bandCtx.fillText("I = Iₛ [ exp(qV / nkT) - 1 ]", bandW, 30*dpr); 
+                        }
+
+                        // Solid Green Simulated Curve
+        bandCtx.strokeStyle = "#10b981"; bandCtx.lineWidth = 3 * dpr; bandCtx.beginPath(); 
+        for (let x = 0; x < bandW; x+=2) {
+            let v = (x - ox) / vScale; let i = 0;
+            
+            if (v > 0) { 
+                i = p.visualIs * (Math.exp(v / p.visual_nVt) - 1) - photoCurrent;
+            } else { 
+                if (v < p.breakdownV) { 
+                    let slope = (state.type === 'zener') ? 12 : 8; 
+                    i = -p.visualIs - photoCurrent - slope * Math.pow(Math.abs(v) - Math.abs(p.breakdownV), 2); 
+                } else { 
+                    i = -p.visualIs - photoCurrent; 
+                } 
+            }
+            
+            let y = oy - (i * iScale * dpr); 
+            if (y < -100) y = -100; if (y > bH + 100) y = bH + 100; 
+            if (x === 0) bandCtx.moveTo(x, y); else bandCtx.lineTo(x, y);
+        }
+        bandCtx.stroke();
+
+        // NEW: Draw Explicit Breakdown Voltage Line & Text
+        let bx = ox + p.breakdownV * vScale;
+        if (bx > 0) {
+            bandCtx.strokeStyle = "rgba(239, 68, 68, 0.4)"; 
+            bandCtx.lineWidth = 1.5 * dpr;
+            bandCtx.setLineDash([4, 4]);
+            bandCtx.beginPath(); bandCtx.moveTo(bx, 0); bandCtx.lineTo(bx, bH); bandCtx.stroke();
+            bandCtx.setLineDash([]);
+
+            bandCtx.fillStyle = "#ef4444";
+            bandCtx.font = `bold ${10*dpr}px Inter`;
+            bandCtx.textAlign = "right";
+            bandCtx.fillText(`Breakdown: ${p.breakdownV.toFixed(1)} V`, bx - 5*dpr, 30*dpr);
+        }
+
+                        let px = ox + state.V_actual * vScale; let py = oy - (currentI_mA * iScale * dpr); 
+                        bandCtx.fillStyle = "#ef4444"; bandCtx.beginPath(); bandCtx.arc(px, py, 6*dpr, 0, Math.PI*2); bandCtx.fill(); 
+                        bandCtx.strokeStyle = "#fff"; bandCtx.lineWidth = 2; bandCtx.stroke();
+
+                        let probeV = ((hoverX * dpr) - pad - ox) / vScale; let probeI = 0; 
+                        if (probeV > 0) { probeI = p.visualIs * (Math.exp(probeV / p.visual_nVt) - 1) - photoCurrent;
+                        } else if (probeV < 0) { 
+                            if (probeV < p.breakdownV) { let slope = (state.type === 'zener') ? 12 : 8; probeI = -p.visualIs - photoCurrent - slope * Math.pow(Math.abs(probeV) - Math.abs(p.breakdownV), 2); } 
+                            else { probeI = -p.visualIs - photoCurrent; } 
+                        }
+                        hudText = `<span class="lbl">Probe V:</span> ${probeV.toFixed(2)} V<br><span class="lbl">Theor. I:</span> ${probeI.toFixed(3)} mA`;
+                        }
+                    }
+                } else if (state.graph === 'cv') {
+                    drawGridAndAxes("Reverse Voltage (Vr)", "Capacitance (C_j)", "C_j = A√(qε N_aN_d / 2(V_bi - V))");
+                    let ox = bandW - 60*dpr; let oy = bH - 30*dpr; let vScale = bandW * 0.15; bandCtx.strokeStyle = "#475569"; bandCtx.lineWidth = 2; bandCtx.beginPath(); bandCtx.moveTo(ox, 20*dpr); bandCtx.lineTo(ox, bH); bandCtx.stroke(); 
+                    
+                    bandCtx.strokeStyle = "#10b981"; bandCtx.lineWidth = 3*dpr; bandCtx.beginPath(); for(let x = 20; x <= ox; x+=5) { let v = (x - ox) / vScale; let c = 80 * dpr / Math.sqrt(p.Vbi - Math.min(0, v)); let y = oy - c; if(x===20) bandCtx.moveTo(x, y); else bandCtx.lineTo(x, y); } bandCtx.stroke();
+                    let currV = Math.min(0, state.V_actual); let px = ox + currV * vScale; let py = oy - (80 * dpr / Math.sqrt(p.Vbi - currV)); bandCtx.fillStyle = "#ef4444"; bandCtx.beginPath(); bandCtx.arc(px, py, 6*dpr, 0, Math.PI*2); bandCtx.fill(); bandCtx.strokeStyle = "#fff"; bandCtx.lineWidth = 2; bandCtx.stroke();
+
+                    let probeV = ((hoverX * dpr) - pad - ox) / vScale; if(probeV > 0) probeV = 0; let probeC = 1.0 / Math.sqrt(p.Vbi - probeV);
+                    hudText = `<span class="lbl">Probe Vr:</span> ${Math.abs(probeV).toFixed(2)} V<br><span class="lbl">Norm C_j:</span> ${probeC.toFixed(3)} pF`;
+                }
+
+                if (isHoveringGraph && hoverX > pad/dpr && hoverX < (bandW + pad)/dpr) { hudData.innerHTML = hudText; } else { hudProbe.style.opacity = 0; }
+
+            } else {
+                // --- MICROSCOPIC MATERIAL GRAPH BRANCHES ---
+                let m = MATERIALS[state.mat] || MATERIALS['Si']; let cb_bot = bH * 0.30 - (m.eg - 1.12)*20*dpr; let vb_top = bH * 0.70 + (m.eg - 1.12)*20*dpr; let tilt = state.V_actual * 15 * dpr; 
+                let ef_y = (cb_bot + vb_top) / 2; if(state.type === 'n-type') ef_y = cb_bot + 15*dpr; if(state.type === 'p-type') ef_y = vb_top - 15*dpr;
+
+                if (state.graph === 'energy') {
+                    drawGridAndAxes("Position x", "Energy E", "Uniform Extrinsic Material");
+                    
+                    let cbGrad = bandCtx.createLinearGradient(0,0, 0,cb_bot + Math.abs(tilt)); cbGrad.addColorStop(0, "rgba(56, 189, 248, 0.05)"); cbGrad.addColorStop(1, "rgba(56, 189, 248, 0.2)"); bandCtx.fillStyle = cbGrad; bandCtx.beginPath(); bandCtx.moveTo(0, 0); bandCtx.lineTo(bandW, tilt); bandCtx.lineTo(bandW, cb_bot + tilt); bandCtx.lineTo(0, cb_bot); bandCtx.fill(); bandCtx.strokeStyle = "#00e5ff"; bandCtx.lineWidth = 2; bandCtx.beginPath(); bandCtx.moveTo(0, cb_bot); bandCtx.lineTo(bandW, cb_bot + tilt); bandCtx.stroke();
+                    let vbGrad = bandCtx.createLinearGradient(0,vb_top - Math.abs(tilt), 0,bH); vbGrad.addColorStop(0, "rgba(239, 68, 68, 0.2)"); vbGrad.addColorStop(1, "rgba(239, 68, 68, 0.05)"); bandCtx.fillStyle = vbGrad; bandCtx.beginPath(); bandCtx.moveTo(0, vb_top); bandCtx.lineTo(bandW, vb_top + tilt); bandCtx.lineTo(bandW, bH); bandCtx.lineTo(0, bH); bandCtx.fill(); bandCtx.strokeStyle = "#ef4444"; bandCtx.beginPath(); bandCtx.moveTo(0, vb_top); bandCtx.lineTo(bandW, vb_top + tilt); bandCtx.stroke();
+                    bandCtx.strokeStyle = "#94a3b8"; bandCtx.setLineDash([5, 5]); bandCtx.lineWidth = 1.5; bandCtx.beginPath(); bandCtx.moveTo(0, ef_y); bandCtx.lineTo(bandW, ef_y + tilt); bandCtx.stroke(); bandCtx.fillStyle = "#cbd5e1"; bandCtx.textAlign="right"; bandCtx.font=`${12*dpr}px Inter`; bandCtx.fillText("Fermi Level (E_F)", bandW - 10, ef_y + tilt - 10*dpr); bandCtx.setLineDash([]);
+                    
+                    let matLabel = state.type === 'intrinsic' ? `Intrinsic ${state.mat}` : (state.type === 'n-type' ? `N-Type ${state.mat}` : `P-Type ${state.mat}`);
+                    hudText = `<span class="lbl">Material:</span> ${matLabel}<br><span class="lbl">Eg:</span> ${m.eg} eV`;
+
+                } else if (state.graph === 'carrier') {
+                    drawGridAndAxes("Position x", "log(p, n)", "n·p = n_i²");
+                    let yN = state.type === 'n-type' ? 40*dpr : (state.type === 'p-type' ? bH - 40*dpr : bH/2 - 10*dpr); let yP = state.type === 'p-type' ? 40*dpr : (state.type === 'n-type' ? bH - 40*dpr : bH/2 + 10*dpr);
+                    bandCtx.strokeStyle = "#00e5ff"; bandCtx.lineWidth = 3*dpr; bandCtx.beginPath(); bandCtx.moveTo(0, yN); bandCtx.lineTo(bandW, yN); bandCtx.stroke(); bandCtx.fillStyle = "#00e5ff"; bandCtx.textAlign="right"; bandCtx.fillText("Electrons n(x)", bandW - 20*dpr, yN - 10*dpr);
+                    bandCtx.strokeStyle = "#ef4444"; bandCtx.lineWidth = 3*dpr; bandCtx.beginPath(); bandCtx.moveTo(0, yP); bandCtx.lineTo(bandW, yP); bandCtx.stroke(); bandCtx.fillStyle = "#ef4444"; bandCtx.textAlign="right"; bandCtx.fillText("Holes p(x)", bandW - 20*dpr, yP - 10*dpr);
+                    hudText = `<span class="lbl">Material:</span> Uniform Doping<br><span class="lbl">n_i:</span> ${m.ni.toExponential(1)} cm⁻³`;
+
+                } else if (state.graph === 'efield') {
+                    drawGridAndAxes("Position x", "E(x)", "E = V / L");
+                    let eVal = bH/2 - state.V_actual * 10 * dpr;
+                    bandCtx.strokeStyle = "#00e5ff"; bandCtx.lineWidth = 3*dpr; bandCtx.beginPath(); bandCtx.moveTo(0, eVal); bandCtx.lineTo(bandW, eVal); bandCtx.stroke();
+                    hudText = `<span class="lbl">Uniform E-Field:</span> ${(state.V_actual * 100).toFixed(1)} V/cm`;
+
+                } else if (state.graph === 'potential') {
+                    drawGridAndAxes("Position x", "φ(x)", "dφ/dx = -E");
+                    bandCtx.strokeStyle = "#f59e0b"; bandCtx.lineWidth = 3*dpr; bandCtx.beginPath(); bandCtx.moveTo(0, bH/2 + tilt); bandCtx.lineTo(bandW, bH/2 - tilt); bandCtx.stroke();
+                    hudText = `<span class="lbl">Linear Potential Slope</span>`;
+
+                } else if (state.graph === 'charge') {
+                    drawGridAndAxes("Position x", "ρ(x)", "ρ(x) = 0 (Charge Neutrality)");
+                    bandCtx.strokeStyle = "#10b981"; bandCtx.lineWidth = 3*dpr; bandCtx.beginPath(); bandCtx.moveTo(0, bH/2); bandCtx.lineTo(bandW, bH/2); bandCtx.stroke();
+                    hudText = `<span class="lbl">Net Charge ρ:</span> 0 C/cm³ (Neutral)`;
+
+                } else {
+                    drawGridAndAxes("Voltage V", "Current I", "Ohm's Law Behavior");
+                    let ox = bandW / 2; let oy = bH / 2; bandCtx.strokeStyle = "#10b981"; bandCtx.lineWidth = 3*dpr; bandCtx.beginPath(); bandCtx.moveTo(0, oy + 40*dpr); bandCtx.lineTo(bandW, oy - 40*dpr); bandCtx.stroke();
+                    
+                    let px = ox + state.V_actual * (bandW * 0.08); let py = oy - state.V_actual * (8 * dpr);
+                    bandCtx.fillStyle = "#ef4444"; bandCtx.beginPath(); bandCtx.arc(px, py, 6*dpr, 0, Math.PI*2); bandCtx.fill(); bandCtx.strokeStyle = "#fff"; bandCtx.lineWidth = 2; bandCtx.stroke();
+                    hudText = `<span class="lbl">Mode:</span> Ohmic Resistance`;
+                }
+
+                if (isHoveringGraph && hoverX > pad/dpr && hoverX < (bandW + pad)/dpr) { hudData.innerHTML = hudText; } else { hudProbe.style.opacity = 0; }
+            }
+            requestAnimationFrame(drawScene);
+        }
+
+        // Boot Trigger
+initLattice();
+resizeCanvases();
+camera.scale = 0.48; // Zoom out the initial load
+camera.x = cwL / 2; 
+camera.y = (chL / 2) - 20; // Shift the camera slightly up
+requestAnimationFrame(drawScene);
+    </script>
+<script data-cfasync="false" id="plab-labcard">
+(function () {
+    var DATA = ["XII \u00b7 Semiconductors \u2014 Diodes", "A diode conducts one way: forward bias shrinks the depletion region and majority carriers flood across.", [["Why does a small reverse current still flow?", "Thermally-generated minority carriers drift across the junction \u2014 independent of reverse voltage."], ["What happens to the depletion width under forward bias?", "It narrows \u2014 the applied field opposes the built-in barrier, lowering the potential hill."], ["Why does a silicon diode turn on near 0.7 V?", "The barrier potential must be overcome before majority carriers cross in bulk."]], "Trace the forward I\u2013V curve \u2014 in which voltage region does resistance fall fastest, and why?"];
+    function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+    ready(function () {
+        var ov = document.getElementById('plabHelpOv');
+        var card = ov ? ov.querySelector('.plabHelpCard') : null;
+        if (!card) return;
+        var st = document.createElement('style');
+        st.textContent = '.plabLc{border-top:1px solid rgba(6,182,212,0.3);margin-top:14px;padding-top:12px;text-align:left}' +
+            '.plabLcTag{font-size:0.58rem;font-weight:800;letter-spacing:1.4px;color:#06B6D4;text-transform:uppercase;margin-bottom:6px}' +
+            '.plabLcCon{font-size:0.8rem;line-height:1.5;color:#F1F5F9;margin-bottom:10px}' +
+            '.plabLcViva{font-size:0.55rem;font-weight:800;letter-spacing:1.2px;color:#22D3EE;text-transform:uppercase;margin-bottom:5px}' +
+            '.plabLcQ{font-size:0.78rem;color:#CBD5E1;padding:6px 8px;border-radius:8px;cursor:pointer;list-style:none}' +
+            '.plabLcQ:hover{background:rgba(34,211,238,0.08)}' +
+            '.plabLcA{display:none;font-size:0.74rem;color:#7DD3FC;padding:2px 8px 8px 20px;line-height:1.5}' +
+            '.plabLcA.open{display:block}' +
+            '.plabLcQuest{font-size:0.74rem;line-height:1.5;color:#67E8F9;background:rgba(6,182,212,0.08);border:1px dashed rgba(6,182,212,0.4);border-radius:10px;padding:8px 10px;margin-top:10px}';
+        card.appendChild(st);
+        function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+        var box = el('div', 'plabLc');
+        box.appendChild(el('div', 'plabLcTag', '🎓 Lab Card — ' + DATA[0]));
+        box.appendChild(el('div', 'plabLcCon', DATA[1]));
+        box.appendChild(el('div', 'plabLcViva', 'Tap a question → the answer'));
+        DATA[2].forEach(function (qa) {
+            var q = el('div', 'plabLcQ', 'Q. ' + qa[0]);
+            var a = el('div', 'plabLcA', qa[1]);
+            q.addEventListener('click', function () { a.classList.toggle('open'); });
+            box.appendChild(q); box.appendChild(a);
+        });
+        var quest = el('div', 'plabLcQuest');
+        quest.appendChild(document.createTextNode('🎯 Try this: '));
+        quest.appendChild(document.createTextNode(DATA[3]));
+        box.appendChild(quest);
+        card.appendChild(box);
+    });
+})();
+</script>
+<script data-cfasync="false">
+(function () {
+    function ready(f) { if (document.readyState !== 'loading') f(); else document.addEventListener('DOMContentLoaded', f); }
+    ready(function () {
+        var bar = document.querySelector('.plabTopBar');
+        if (!bar || document.getElementById('plabSnapBtn')) return;
+        var b = document.createElement('button');
+        b.className = 'plabHome';
+        b.id = 'plabSnapBtn';
+        b.style.background = 'rgba(15,23,42,0.92)';
+        b.style.color = '#7DD3FC';
+        b.style.border = '1px solid rgba(56,189,248,0.5)';
+        b.style.boxShadow = 'none';
+        b.textContent = '📷 PNG';
+        b.addEventListener('click', function () {
+            try {
+                var cs = document.querySelectorAll('canvas'), best = null;
+                for (var i = 0; i < cs.length; i++) { if (!best || cs[i].width * cs[i].height > best.width * best.height) best = cs[i]; }
+                if (!best) return;
+                var a = document.createElement('a');
+                a.download = 'physicslab-' + location.pathname.split('/').pop().replace(/\.html$/, '') + '.png';
+                a.href = best.toDataURL('image/png');
+                a.click();
+            } catch (e) {}
+        });
+        bar.appendChild(b);
+    });
+})();
+</script>
+<script data-cfasync="false" src="../plab-redesign.js?v=304"></script>
+<script data-cfasync="false" src="../simulation-lab.js?v=304"></script>
+<script data-cfasync="false" src="../vendor/supabase.js?v=350"></script>
+<script data-cfasync="false" src="../access.js?v=800"></script>
+<script data-cfasync="false" src="../suba-intelligence.js?v=800"></script>
+<script src="../learning-progress.js?v=403"></script>
+<script src="lab-clean.js?v=414"></script>
+</body>
+</html>

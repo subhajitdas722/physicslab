@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard | PhysicsLab</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧑‍🎓</text></svg>">
+<meta name="description" content="Your PhysicsLab dashboard — classes, homework, attendance, doubts, XP and learning tools in one clean view.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<script src="vendor/supabase.js?v=362"></script>
+<script src="supabase-config.js?v=2"></script>
+<script src="account-core.js?v=1"></script>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Plus Jakarta Sans',sans-serif; }
+    :root {
+        --pri:#4F46E5; --violet:#8B5CF6; --sky:#38BDF8; --ok:#10B981; --warn:#F59E0B; --bad:#EF4444;
+        --page:#F1F5F9; --card:rgba(255,255,255,0.92); --border:rgba(15,23,42,0.08);
+        --text:#0F172A; --muted:#64748B; --input:#FFFFFF; --iborder:#E2E8F0;
+    }
+    body.dark-mode {
+        --page:#0B1220; --card:rgba(20,30,51,0.88); --border:rgba(255,255,255,0.09);
+        --text:#F8FAFC; --muted:#94A3B8; --input:rgba(11,18,32,0.75); --iborder:rgba(255,255,255,0.12);
+    }
+    body { background:var(--page); color:var(--text); min-height:100vh; }
+    .top { position:sticky; top:0; z-index:40; display:flex; justify-content:space-between; align-items:center;
+        padding:13px 22px; background:var(--card); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; text-decoration:none; color:var(--text); }
+    .brand i { width:36px; height:36px; border-radius:11px; background:linear-gradient(135deg,var(--pri),var(--violet));
+        color:#fff; display:flex; align-items:center; justify-content:center; }
+    .tbtn { background:var(--input); border:1px solid var(--iborder); color:var(--text); border-radius:10px; padding:9px 14px; font-weight:800; font-size:0.78rem; cursor:pointer; transition:0.15s; text-decoration:none; display:inline-flex; align-items:center; gap:7px; }
+    .tbtn:hover { border-color:var(--pri); color:var(--pri); }
+    .wrap { max-width:1020px; margin:0 auto; padding:22px 20px 70px; }
+
+    .gate { max-width:520px; margin:60px auto; text-align:center; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:40px 34px; }
+    .gate .big { font-size:2.6rem; margin-bottom:12px; }
+    .gate h2 { font-size:1.25rem; margin-bottom:8px; }
+    .gate p { color:var(--muted); font-size:0.88rem; margin-bottom:20px; }
+
+    /* Tabs */
+    .tabs { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+    .tab { background:var(--input); border:1px solid var(--iborder); color:var(--muted); border-radius:12px; padding:11px 20px; font-weight:800; font-size:0.84rem; cursor:pointer; transition:0.15s; }
+    .tab.active { background:linear-gradient(135deg,var(--pri),var(--violet)); color:#fff; border-color:transparent; box-shadow:0 4px 14px rgba(79,70,229,0.28); }
+    .pane { display:none; }
+    .pane.active { display:block; animation:fadein 0.25s ease; }
+    @keyframes fadein { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+    /* Hero */
+    .hero { position:relative; overflow:hidden; border-radius:22px; padding:26px; background:var(--card); border:1px solid var(--border); }
+    .hero::before { content:''; position:absolute; inset:0; pointer-events:none;
+        background:radial-gradient(600px 200px at 90% -20%, rgba(139,92,246,0.14), transparent), radial-gradient(500px 180px at 0% 120%, rgba(56,189,248,0.12), transparent); }
+    .hero-in { position:relative; display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+    .avatar-wrap { position:relative; width:92px; height:92px; flex-shrink:0; }
+    .avatar-wrap::before { content:''; position:absolute; inset:-5px; border-radius:50%; background:conic-gradient(var(--sky),var(--violet),var(--pri),var(--sky)); z-index:0; }
+    .avatar-wrap img { position:relative; z-index:1; width:100%; height:100%; border-radius:50%; border:3px solid var(--card); background:var(--input); }
+    .hero h1 { font-size:1.45rem; letter-spacing:-0.4px; }
+    .hero .wlcm { color:var(--muted); font-size:0.8rem; font-weight:600; }
+    .hero-meta { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
+    .badge { font-size:0.65rem; font-weight:800; padding:5px 11px; border-radius:999px; display:inline-block; }
+    .b-violet { background:rgba(139,92,246,0.12); color:#A78BFA; border:1px solid rgba(139,92,246,0.4); }
+    .b-sky { background:rgba(56,189,248,0.12); color:var(--sky); border:1px solid rgba(56,189,248,0.4); }
+    .b-green { background:rgba(16,185,129,0.12); color:var(--ok); border:1px solid rgba(16,185,129,0.4); }
+    .b-amber { background:rgba(245,158,11,0.14); color:var(--warn); border:1px solid rgba(245,158,11,0.45); }
+    .b-red { background:rgba(239,68,68,0.12); color:var(--bad); border:1px solid rgba(239,68,68,0.4); }
+    .b-gray { background:rgba(128,128,128,0.12); color:var(--muted); border:1px solid rgba(128,128,128,0.3); }
+    .xp-box { margin-left:auto; text-align:center; min-width:150px; }
+    @media (max-width:720px){ .xp-box { margin:0 auto; } .hero-in { justify-content:center; text-align:center; } }
+    .xp-box .num { font-size:2rem; font-weight:800; font-family:'Space Mono',monospace;
+        background:linear-gradient(90deg,var(--sky),var(--violet)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .xp-box small { color:var(--muted); font-weight:800; font-size:0.66rem; text-transform:uppercase; letter-spacing:0.06em; }
+    .tier-track { height:8px; border-radius:6px; background:rgba(128,128,128,0.18); overflow:hidden; margin-top:8px; }
+    .tier-fill { height:100%; border-radius:6px; background:linear-gradient(90deg,var(--sky),var(--violet)); width:0; transition:width 1.1s cubic-bezier(.22,1,.36,1); }
+    .tier-label { font-size:0.68rem; color:var(--muted); font-weight:700; margin-top:5px; }
+
+    /* Stat cards */
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px 18px; cursor:pointer; transition:0.15s; }
+    .stat:hover { border-color:var(--violet); transform:translateY(-2px); }
+    .stat .num { font-size:1.3rem; font-weight:800; font-family:'Space Mono',monospace;
+        background:linear-gradient(90deg,var(--sky),var(--violet)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .stat .num.warn { background:linear-gradient(90deg,var(--warn),var(--bad)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .stat .num.ok { background:linear-gradient(90deg,var(--ok),var(--sky)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .stat small { color:var(--muted); font-size:0.64rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; }
+
+    /* Panels */
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:21px; }
+    .panel h3 { font-size:0.92rem; margin-bottom:13px; display:flex; align-items:center; gap:8px; }
+    .panel h3 i { color:var(--violet); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:15px; }
+    @media (max-width:820px){ .grid2{grid-template-columns:1fr} }
+    .stack > * + * { margin-top:15px; }
+
+    /* Next class hero card */
+    .next-class { display:flex; gap:16px; align-items:center; margin-top:15px; padding:18px 20px;
+        border-radius:18px; background:linear-gradient(135deg,rgba(79,70,229,0.10),rgba(139,92,246,0.10)); border:1px solid rgba(139,92,246,0.3); }
+    .nc-date { text-align:center; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px 16px; min-width:74px; }
+    .nc-date b { display:block; font-size:1.5rem; font-family:'Space Mono',monospace; color:var(--pri); }
+    .nc-date small { color:var(--muted); font-weight:800; font-size:0.62rem; text-transform:uppercase; }
+    .nc-info b { font-size:1.02rem; display:block; }
+    .nc-info small { color:var(--muted); font-weight:600; }
+
+    .fld { margin-bottom:13px; }
+    .fld label { display:block; font-size:0.66rem; font-weight:800; letter-spacing:0.07em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+    .fld input, .fld select, .fld textarea { width:100%; background:var(--input); border:1.5px solid var(--iborder); color:var(--text);
+        border-radius:11px; padding:11px 13px; font-size:0.88rem; font-weight:600; outline:none; transition:0.2s; font-family:inherit; }
+    .fld textarea { min-height:74px; resize:vertical; }
+    .fld input:focus, .fld select:focus, .fld textarea:focus { border-color:var(--pri); box-shadow:0 0 0 3px rgba(79,70,229,0.13); }
+    .fld input[readonly] { opacity:0.6; cursor:not-allowed; }
+    .save-btn { width:100%; padding:13px; font-size:0.9rem; font-weight:800; color:#fff; border:none; cursor:pointer;
+        border-radius:12px; background:linear-gradient(135deg,var(--pri),var(--violet)); box-shadow:0 4px 0 #3730a3; transition:0.15s; margin-top:6px; }
+    .save-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #3730a3; }
+    .hint { font-size:0.7rem; color:var(--muted); margin-top:8px; }
+
+    .trophy-grid { display:flex; flex-wrap:wrap; gap:9px; }
+    .tcard { display:flex; align-items:center; gap:9px; background:var(--input); border:1px solid var(--iborder); border-radius:11px; padding:9px 13px; font-size:0.78rem; font-weight:800; }
+    .tcard.locked { opacity:0.4; filter:grayscale(1); }
+    .mission-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dashed var(--border); font-size:0.85rem; font-weight:700; }
+    .mission-row:last-child { border:none; }
+    .dot { width:12px; height:12px; border-radius:50%; background:rgba(128,128,128,0.25); }
+    .dot.done { background:var(--ok); box-shadow:0 0 8px rgba(16,185,129,0.5); }
+    .res-row { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--input); border:1px solid var(--iborder); border-radius:11px; padding:10px 13px; font-size:0.82rem; margin-bottom:7px; }
+    .res-row small { color:var(--muted); display:block; font-size:0.69rem; }
+    .hw-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(128,128,128,0.14); }
+    .hw-row:last-child { border-bottom:none; }
+    .hw-row label { display:flex; gap:7px; align-items:center; white-space:nowrap; font-size:0.72rem; font-weight:800; cursor:pointer; }
+    .hw-row input { accent-color:var(--ok); width:16px; height:16px; }
+    body.guest-mode .premium { display:none !important; }
+.doubt-add { display:flex; gap:8px; flex-wrap:wrap; }
+    .doubt-add textarea { flex:1; min-width:220px; background:var(--input); border:1.5px solid var(--iborder); color:var(--text); border-radius:11px; padding:10px 12px; font-size:0.84rem; font-weight:600; min-height:60px; outline:none; font-family:inherit; resize:vertical; }
+    .doubt-add button { align-self:flex-end; }
+    .mini-btn { border:none; border-radius:10px; padding:10px 16px; font-weight:800; font-size:0.78rem; cursor:pointer; color:#fff; font-family:inherit; background:var(--pri); }
+    .mini-btn:active { transform:translateY(2px); }
+    #toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(80px); background:#1E293B; border:1px solid var(--violet);
+        color:#F8FAFC; padding:11px 18px; border-radius:12px; font-size:0.82rem; font-weight:700; transition:0.3s; opacity:0; z-index:99; max-width:90vw; }
+    #toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+</style>
+<style data-plab="pico">.pico{font-style:normal}.plabSpin{display:inline-block;width:.9em;height:.9em;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:plabSpin .8s linear infinite;vertical-align:-.12em}@keyframes plabSpin{to{transform:rotate(360deg)}}</style>
+<script data-cfasync="false" src="theme-sync.js?v=304"></script>
+<link rel="stylesheet" href="plab-redesign.css?v=304">
+<link rel="stylesheet" href="dashboard-upgrade.css?v=362">
+<link rel="stylesheet" href="profile-studio.css?v=362">
+<link rel="stylesheet" href="student-profile-modern.css?v=2">
+</head>
+<body>
+<script>
+    (function () { let t = null; try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.body.classList.add('dark-mode'); })();
+</script>
+
+<header class="top">
+    <a class="brand" href="index.html"><i class="pico">⚛</i> PhysicsLab · <span style="color:var(--violet)">My Dashboard</span><span class="student-role-mark">STUDENT</span></a>
+    <div style="display:flex; gap:9px;">
+        <a class="tbtn" href="index.html#student-home"><i class="pico">◎</i> Study now</a>
+        <button class="tbtn" id="themeBtn">🌙</button>
+    </div>
+</header>
+
+<div class="wrap">
+    <div id="gate" class="gate" style="display:none;">
+        <div class="big">🔐</div>
+        <h2>Log in to see your dashboard</h2>
+        <p>Your XP, trophies and progress live in your account — that's how they follow you across devices.</p>
+        <a href="login.html" class="tbtn" style="justify-content:center;"><i class="pico">➤</i> Go to Login</a>
+    </div>
+
+    <div id="content" style="display:none;">
+        <!-- ═══ HERO ═══ -->
+        <div class="hero">
+            <div class="hero-in">
+                <button id="avatarEditButton" class="avatar-wrap avatar-edit-button" type="button" aria-label="Edit profile picture and learning identity"><img id="pAvatar" src="" alt="Your profile picture"><span aria-hidden="true">✎</span></button>
+                <div>
+                    <div class="wlcm">Welcome back, scientist 👋</div>
+                    <h1 id="pName">…</h1>
+                    <div class="hero-meta">
+                        <span class="badge b-violet" id="pBatch">Batch: —</span>
+                        <span class="badge b-sky" id="pClass">Class: —</span>
+                        <span class="badge b-green" id="pTarget">Target: —</span>
+                        <span class="badge b-violet" id="pAvatarName">🎭 Student</span>
+                        <span class="badge b-red" id="pExam" style="display:none;"></span>
+                        <span class="badge b-amber" id="pEnr" style="display:none;"></span>
+                    </div>
+                </div>
+                <div class="xp-box">
+                    <div class="num" id="pXp">0</div><small>XP</small>
+                    <div class="tier-track"><div class="tier-fill" id="tierFill"></div></div>
+                    <div class="tier-label" id="tierLabel"></div>
+                </div>
+            </div>
+        </div>
+
+        <section id="dashLaunch" class="dash-launch" aria-labelledby="dashLaunchTitle">
+            <div class="dash-launch-head"><div><span>YOUR STUDY WORKSPACE</span><h2 id="dashLaunchTitle">Start with one clear action</h2><p id="dashLaunchCopy">Loading the right tools for your class and exam…</p></div><a href="index.html#student-home">Open full learning home →</a></div>
+            <div id="dashContinue" class="dash-continue" hidden><span><i>↻</i><span><b>Continue where you stopped</b><small id="dashContinueTitle">Your last activity</small></span></span><a id="dashContinueLink" href="index.html">Continue →</a></div>
+            <div class="dash-launch-grid">
+                <a id="dashPrimary" class="dash-launch-card primary" href="index.html#student-home"><i>◎</i><span><b>Study</b><small>Open your class learning route</small></span><em>→</em></a>
+                <a id="dashPractice" class="dash-launch-card practice" href="index.html#student-home"><i>✓</i><span><b>Practise</b><small>Open the right paper or question lane</small></span><em>→</em></a>
+                <a id="dashLab" class="dash-launch-card lab" href="index.html#student-home"><i>⌁</i><span><b>Laboratory</b><small>See the current idea in action</small></span><em>→</em></a>
+                <a id="dashSuba" class="dash-launch-card suba" href="index.html#ai-dojo"><i>✦</i><span><b>Ask SUBA</b><small>Use your class-locked AI workspace</small></span><em>→</em></a>
+            </div>
+        </section>
+
+        <section id="profileCompetency" class="profile-competency" aria-labelledby="profileCompetencyTitle">
+            <div class="profile-competency-mark" aria-hidden="true">C</div>
+            <div class="profile-competency-copy">
+                <span>INDEPENDENT COMPETENCY PRACTICE</span>
+                <h2 id="profileCompetencyTitle">Competency-based questions</h2>
+                <p id="profileCompetencyText">Loading the application, analysis and case-study bank for your registered class…</p>
+                <div class="profile-competency-tags"><b id="profileCompetencyCount">— questions</b><small>Worked answers</small><small>Saved progress</small></div>
+            </div>
+            <a id="profileCompetencyLink" href="simulations/cbse-competency.html"><span>Open practice bank</span><b id="profileCompetencyClass">Class XII Physics</b><em>→</em></a>
+        </section>
+
+        <section id="physicsToday" class="physics-today" aria-labelledby="physicsTodayTitle">
+            <div class="physics-today-date"><b id="physicsTodayDay">04</b><span id="physicsTodayMonth">OCT</span></div>
+            <figure id="physicsTodayMedia" class="physics-today-media" hidden><img id="physicsTodayImage" alt=""><figcaption><a id="physicsTodayCredit" href="#" target="_blank" rel="noopener noreferrer"></a></figcaption></figure>
+            <div class="physics-today-copy"><span id="physicsTodayType">TODAY IN PHYSICS</span><h2 id="physicsTodayTitle">Opening today’s Physics Almanac…</h2><p id="physicsTodayText"></p><small id="physicsTodayStory"></small></div>
+            <div class="physics-today-actions"><a id="physicsTodaySource" href="#" target="_blank" rel="noopener noreferrer" hidden>Verified source ↗</a><button id="physicsCalendarOpen" type="button">Open Physics Almanac</button></div>
+        </section>
+
+        <section id="dailySignal" class="daily-signal" aria-labelledby="dailySignalTitle">
+            <div class="daily-signal-mark" aria-hidden="true">φ</div>
+            <div class="daily-signal-main"><span id="dailySignalDate">TODAY'S PHYSICS SIGNAL</span><h2 id="dailySignalTitle">A useful idea for today</h2><p id="dailySignalFact">Loading a class-appropriate physics spark…</p><button id="dailyChallengeButton" type="button">Try the 20-second challenge</button><div id="dailyChallenge" class="daily-challenge" hidden><b id="dailyChallengeQuestion"></b><button id="dailyAnswerButton" type="button">Reveal answer</button><p id="dailyChallengeAnswer" hidden></p></div></div>
+            <aside class="daily-smile"><span>PHYSICS SMILE</span><p id="dailySignalSmile">Even photons need a little space.</p></aside>
+        </section>
+
+        <!-- ═══ TABS ═══ -->
+        <div class="tabs" style="margin-top:18px;">
+            <button class="tab active" data-t="home" onclick="switchTab('home')">🏠 Home</button>
+            <button class="tab" data-t="studies" onclick="switchTab('studies')">📚 Studies</button>
+            <button class="tab" data-t="account" onclick="switchTab('account')">👤 My Account</button>
+        </div>
+
+        <!-- ══════ TAB 1: HOME ══════ -->
+        <div class="pane active" id="pane-home">
+            <div class="stats" style="margin-top:0;">
+                <div class="stat" onclick="switchTab('account')"><div class="num" id="stXp">0</div><small>XP earned</small></div>
+                <div class="stat" onclick="switchTab('studies')"><div class="num ok" id="stAtt">—</div><small>Attendance</small></div>
+                <div class="stat" onclick="switchTab('studies')"><div class="num" id="stAvg">—</div><small>Avg score</small></div>
+                
+            </div>
+
+            <div class="panel" id="shelfPanel" style="display:none; background:linear-gradient(135deg, rgba(245,158,11,0.14), rgba(245,158,11,0.03)); border:1px solid rgba(245,158,11,0.35);">
+                <h3><i class="pico" style="color:#F59E0B;">🔥</i> Exam-Ready Shelf <span class="badge" style="background:rgba(245,158,11,0.18); color:#F59E0B;">pinned by Sir</span></h3>
+                <div id="shelfBox"><small style="color:var(--muted)">Loading…</small></div>
+            </div>
+
+            <div class="panel" id="guestCard" style="display:none;"></div>
+
+            <div class="next-class" id="nextClass" style="display:none;">
+                <div class="nc-date"><b id="ncDay">—</b><small id="ncMon">—</small></div>
+                <div class="nc-info">
+                    <b id="ncTitle">Next class</b>
+                    <small id="ncWhen">—</small>
+                </div>
+                <span style="margin-left:auto;" id="ncBadge"></span>
+                <a id="ncJoin" href="#" target="_blank" rel="noopener" style="display:none; margin-left:8px; background:var(--ok); color:#fff; text-decoration:none; font-weight:800; font-size:0.7rem; padding:8px 12px; border-radius:9px;">🖥️ Join</a>
+            </div>
+
+            <div class="panel" id="dykPanel" style="display:none; background:linear-gradient(135deg, rgba(34,211,238,0.10), rgba(167,139,250,0.06)); border:1px solid rgba(103,232,249,0.3);">
+                <h3><i class="pico" style="color:#67E8F9;">💡</i> Did you know? <span class="badge b-sky" id="dykBadge" style="display:none;">⚡ fresh from SUBA AI</span></h3>
+                <div id="dykBox"><small style="color:var(--muted)">Loading…</small></div>
+            </div>
+            <div class="panel" id="qotdPanel" style="display:none;">
+                <h3><i class="pico">🧠</i> Question of the Day <span class="badge b-violet" id="qotdChapter" style="display:none;"></span></h3>
+                <div id="qotdBox"><small style="color:var(--muted)">Loading…</small></div>
+            </div>
+            <div class="panel" id="pollPanel" style="display:none;">
+                <h3><i class="pico">🗳️</i> Class poll</h3>
+                <div id="pollBox"><small style="color:var(--muted)">Loading…</small></div>
+            </div>
+
+            <div class="grid2">
+                <div class="panel">
+                    <h3><i class="pico">📖</i> Homework to do</h3>
+                    <div id="hwHome"><small style="color:var(--muted)">Loading…</small></div>
+                    <p class="hint" id="hwHomeCount"></p>
+                </div>
+                <div class="panel">
+                    <h3><i class="pico">💡</i> Quick actions</h3>
+                    <div class="res-row" style="cursor:pointer;" onclick="switchTab('studies')"><span>🧠 <b>I have a doubt</b><small>Ask Sir before the next class</small></span><span>›</span></div>
+                    <div class="res-row" style="cursor:pointer;" onclick="document.getElementById('fName').scrollIntoView({behavior:'smooth'}); switchTab('account');"><span>📱 <b>Update my WhatsApp number</b><small>So Sir can reach you</small></span><span>›</span></div>
+                    <div class="res-row" style="cursor:pointer;" onclick="window.open('index.html#ai-dojo','_self')"><span>🎮 <b>Continue mission</b><small>Earn XP in the AI Dojo</small></span><span>›</span></div>
+                    <div class="res-row" style="cursor:pointer;" onclick="switchTab('studies')"><span>📅 <b>Class calendar & attendance</b></span><span>›</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════ TAB 2: STUDIES ══════ -->
+        <div class="pane" id="pane-studies">
+            <div class="stack">
+                <div class="panel">
+                    <h3><i class="pico">📅</i> Upcoming classes</h3>
+                    <div id="myCal"><small style="color:var(--muted)">Loading…</small></div>
+                    <p class="hint">Extra classes and changes (postponed / cancelled) show here automatically.</p>
+                    <button class="mini-btn" style="background:var(--muted); margin-top:9px;" onclick="downloadMyICS()">📥 Add to my phone calendar (.ics)</button>
+                </div>
+                <div class="panel">
+                    <h3><i class="pico">✓</i> My attendance</h3>
+                    <div id="attMine"><small style="color:var(--muted)">Loading…</small></div>
+                </div>
+                <div class="panel">
+                    <h3><i class="pico">📕</i> All homework</h3>
+                    <div id="hwBox"><small style="color:var(--muted)">Loading…</small></div>
+                    <p class="hint">Tick the checkbox when you finish — Sir sees your progress live. 📚</p>
+                </div>
+                <details class="panel" style="margin-top:12px; padding:0; background:transparent; border:none;">
+                    <summary style="cursor:pointer; padding:15px 18px; background:var(--card); border:1px solid var(--iborder); border-radius:14px; font-weight:800; font-size:0.9rem; list-style:none;">📊 Scores, trophies &amp; missions <small style="color:var(--muted); font-weight:600;">(tap to open)</small></summary>
+                    <div class="grid2" style="margin-top:10px;">
+                    <div class="panel">
+                        <h3><i class="pico">📝</i> Recent test scores <span class="badge b-sky" id="goalChip" style="display:none;"></span></h3>
+                        <div id="resultsList"><small style="color:var(--muted)">Loading…</small></div>
+                    </div>
+                    <div class="panel">
+                        <h3><i class="pico">🎓</i> Trophies & missions</h3>
+                        <div class="trophy-grid" id="trophyGrid"></div>
+                        <div style="margin-top:12px;" id="missionList"></div>
+                        <p class="hint">Change your avatar in the <a href="index.html" style="color:var(--pri); font-weight:700;">Avatar Armory</a>. Mission history is stored on this device.</p>
+                    </div>
+                </div>
+                </details>
+                <div class="panel">
+                    <h3><i class="pico">📂</i> Resources — notes & formula sheets</h3>
+                    <div class="mini-form" style="margin:0 0 10px; gap:8px;">
+                        <button class="mini-btn" style="background:var(--pri);" id="chipAll" onclick="resFilter('all')">All</button>
+                        <button class="mini-btn" style="background:var(--muted);" id="chipDia" onclick="resFilter('img')">🖼️ Diagrams</button>
+                        <button class="mini-btn" style="background:var(--muted);" id="chipAud" onclick="resFilter('aud')">🎙️ Voice</button>
+                    </div>
+                    <div id="resBox"><small style="color:var(--muted)">Loading…</small></div>
+                </div>
+                <div class="panel">
+                    <h3><i class="pico">✏️</i> Tests <span class="badge b-sky">take them right here</span></h3>
+                    <div id="testBox"><small style="color:var(--muted)">Loading…</small></div>
+                    <div id="testArea" style="display:none; margin-top:10px;"></div>
+                </div>
+                <div class="panel">
+                    <h3><i class="pico">🎯</i> Practice mode <span class="badge b-violet">AI sets · instant AI check</span></h3>
+                    <div id="pracBox"><small style="color:var(--muted)">Loading…</small></div>
+                    <div id="pracArea" style="display:none; margin-top:10px;"></div>
+                </div>
+                <div class="panel">
+                    <h3><i class="pico">☑️</i> Syllabus progress</h3>
+                    <div id="sylMine"><small style="color:var(--muted)">Loading…</small></div>
+                </div>
+                <div class="panel">
+                    <h3><i class="pico">🧪</i> Physics Playground <span class="badge b-sky">free simulations</span></h3>
+                    <div id="simGrid" style="margin-top:4px;"><small style="color:var(--muted)">Loading…</small></div>
+                    <p class="hint">Interactive PhET simulations (free, University of Colorado) — play with the physics, not just read it. Works in the app too.</p>
+                </div>
+                <div class="panel">
+                    <h3><i class="pico">🧠</i> Ask Sir a doubt</h3>
+                    <div class="doubt-add">
+                        <textarea id="doubtText" placeholder="Type your doubt… If you attach a photo 📷, add one line about what it shows"></textarea>
+                        <button class="mini-btn" style="background:var(--violet);" onclick="document.getElementById('doubtPhoto').click()" title="Attach a photo of the question">📷</button>
+                        <input type="file" id="doubtPhoto" accept="image/*" style="display:none;">
+                        <button class="mini-btn" style="background:var(--ok);" onclick="document.getElementById('hwPhoto').click()" title="Send your SOLVED homework photo — AI checks it for mistakes">📚</button>
+                        <input type="file" id="hwPhoto" accept="image/*" style="display:none;">
+                        <button class="mini-btn" style="background:#8B5CF6;" onclick="document.getElementById('gradePhoto').click()" title="Upload your written board-style answer — the AI grades it like an examiner and shows how to improve">📝</button>
+                        <input type="file" id="gradePhoto" accept="image/*" style="display:none;">
+                        <div id="gradeOut" style="display:none; margin-top:9px;"></div>
+                        <button class="mini-btn" style="background:#0EA5E9;" id="micBtn" onclick="startVoiceDoubt()" title="Speak your doubt">🎙</button>
+                        <button class="mini-btn" onclick="sendDoubt()">📨 Send to Sir</button>
+                    </div>
+                    <div id="doubtPrev" style="display:none; margin-top:9px;"></div>
+                    <div style="margin-top:14px;" id="doubtList"><small style="color:var(--muted)">Loading…</small></div>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- ══════ TAB 3: MY ACCOUNT ══════ -->
+        <div class="pane" id="pane-account">
+            <div class="grid2" style="margin-top:0;">
+                <div class="panel">
+                    <h3><i class="pico">🪪</i> My details</h3>
+                    <div class="fld"><label>Full name</label><input id="fName" type="text" autocomplete="name"></div>
+                    <div class="fld"><label>Email (read-only)</label><input id="fEmail" type="email" readonly></div>
+                    <div class="fld"><label>WhatsApp number</label><input id="fPhone" type="tel" placeholder="10-digit number" inputmode="numeric"></div>
+                    <div class="fld"><label>Class</label>
+                        <select id="fClass">
+                            <option value="">— select —</option>
+                            <option value="10">Class X</option><option value="11">Class XI</option><option value="12">Class XII</option>
+                        </select>
+                    </div>
+                    <div class="fld"><label>Target</label>
+                        <select id="fTarget">
+                            <option value="">— select —</option>
+                            <option value="cbse">School / CBSE</option><option value="neet">NEET</option><option value="jee">JEE</option>
+                        </select>
+                    </div>
+                    <div class="fld"><label>Batch (assigned by your teacher)</label><input id="fBatch" type="text" readonly></div>
+                    <button class="save-btn" id="saveBtn"><i class="pico">💾</i> Save changes</button>
+                    <p class="hint">Batch changes are made by Subhajit Sir. Your phone number lets him reach you on WhatsApp.</p>
+                </div>
+                <div class="stack">
+                    <div class="panel">
+                        <h3><i class="pico">🕐</i> Class timing</h3>
+                        <div class="res-row" style="justify-content:center; font-weight:800; font-size:0.95rem;" id="timingBox">—</div>
+                    </div>
+                    <div class="panel">
+                        <h3><i class="pico">🔒</i> Change my password</h3>
+                        <div class="fld"><label>New password</label><input id="newPw1" type="password" placeholder="Minimum 6 characters" minlength="6" autocomplete="new-password"></div>
+                        <div class="fld"><label>Confirm new password</label><input id="newPw2" type="password" placeholder="Repeat it" minlength="6" autocomplete="new-password"></div>
+                        <button class="save-btn" id="pwBtn"><i class="pico">🔑</i> Update password</button>
+                        <p class="hint">Forgotten your current password? Log out and use "Forgot password?" on the login page.</p>
+                    </div>
+                    <div class="panel">
+                        <h3><i class="pico">🛡️</i> My recent logins</h3>
+                        <div id="loginList"><small style="color:var(--muted)">Loading…</small></div>
+                        <p class="hint">See a login you don't recognise? Tell Sir and change your password.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const sb = window.getSupabase();
+window.PLAB_DASHBOARD_SB = sb;
+const TIERS = [{ seed: 'Student', req: 0 }, { seed: 'Curie', req: 100 }, { seed: 'Newton', req: 300 }, { seed: 'Einstein', req: 500 }, { seed: 'Tesla', req: 1000 }];
+const TROPHY_NAMES = { first_experiment: '👁️ First Vision', boss_slayer: '👹 Paradox Broken', circuit_master: '⚡ Current Flow' };
+const MISSION_STAGES = [['learn','📖 Learn a topic'],['drill','🎯 Drill equations'],['test','📝 Take a mock test'],['boss','👹 Fight the Boss'],['cards','🃏 Flashcards']];
+
+const themeBtn = document.getElementById('themeBtn');
+const setIc = () => themeBtn.innerText = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+setIc();
+themeBtn.addEventListener('click', () => { document.body.classList.toggle('dark-mode'); try { localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light'); } catch(e){} setIc(); });
+
+function toast(m) { const t = document.getElementById('toast'); t.innerText = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2600); }
+function escapeHTML(str) { return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+window.callAI = async function(provider, model, payload) {
+    const usageToken = ((window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}));
+    const legacyUrl = provider === 'groq'
+        ? 'https://api.groq.com/openai/v1/chat/completions'
+        : 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
+    const attempt = async (body, label) => {
+        try {
+            body.usage_token = usageToken;
+            const { data, error } = await sb.functions.invoke('ai-proxy', { body });
+            if (error) {
+                let detail = error.message || 'Edge Function error';
+                try {
+                    if (error.context && typeof error.context.json === 'function') {
+                        const eb = await error.context.json();
+                        const extra = eb && eb.error ? (eb.error.message || eb.error) : null;
+                        if (extra) detail += ' — ' + String(extra).slice(0, 120);
+                    }
+                } catch (e2) {}
+                return { ok: false, diag: '[' + label + '] ' + detail };
+            }
+            if (data && data.status !== 200) {
+                const um = data.data && data.data.error ? ((data.data.error.message || data.data.error) + '').slice(0, 140) : 'HTTP ' + data.status;
+                return { ok: false, diag: '[' + label + '] ' + um };
+            }
+            return { ok: true, body: (data && data.data) || {} };
+        } catch (err) {
+            return { ok: false, diag: '[' + label + '] ' + ((err && err.message) || 'connection failed') };
+        }
+    };
+    let r = await attempt({ provider, model, payload }, 'v2');
+    if (!r.ok) r = await attempt({ provider, url: legacyUrl, payload }, 'legacy');
+    if (!r.ok) return r;
+    const b = r.body || {};
+    let text = '';
+    if (b.choices && b.choices[0] && b.choices[0].message) text = b.choices[0].message.content || '';
+    else if (b.candidates && b.candidates[0] && b.candidates[0].content && b.candidates[0].content.parts) text = b.candidates[0].content.parts.map(pp => pp.text || '').join('');
+    return text ? { ok: true, text } : { ok: false, diag: 'empty reply' };
+};
+
+function deLaTeX(s) {
+    if (!s || !/[\\$]/.test(String(s))) return s || '';
+    return String(s)
+        .replace(/\$\$([\s\S]*?)\$\$/g, '$1')
+        .replace(/\$([^$]*?)\$/g, '$1')
+        .replace(/\\text\s*\{([^{}]*)\}/g, '$1')
+        .replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)')
+        .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)')
+        .replace(/\\times/g, '×').replace(/\\cdot/g, '·')
+        .replace(/\\lambda/g, 'λ').replace(/\\alpha/g, 'α').replace(/\\pi/g, 'π')
+        .replace(/\^\{([^{}]*)\}/g, '^($1)')
+        .replace(/_\{([^{}]*)\}/g, '_($1)')
+        .replace(/\\[a-zA-Z]+/g, '')
+        .replace(/[{}]/g, '')
+        .replace(/\$/g, '');
+}
+function fmtAnswer(s) {
+    let h = escapeHTML(s)
+        .replace(/^\s*Sir\s*:?\s*/i, '')
+        .replace(/^#{1,6}\s*(.+)$/gm, '<b style="display:block; margin:6px 0 2px;">$1</b>')
+        .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+        .replace(/^\s*[-*]\s+/gm, '• ');
+    return h.replace(/\n/g, '<br>');
+}
+function switchTab(t) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + t));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+window.switchTab = switchTab;
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const fmtT = tm => { if (!tm) return ''; const hm = String(tm).split(':').map(Number); if (isNaN(hm[0])) return ''; let h = hm[0]; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(hm[1] || 0).padStart(2, '0') + ' ' + ap; };
+
+async function init() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { document.getElementById('gate').style.display = 'block'; return; }
+    const user = session.user;
+    const { data: p, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+    if (error) { document.getElementById('gate').style.display = 'block';
+        document.querySelector('#gate p').innerHTML = 'Could not load your profile. Ask Sir to run <code>database/01-students-database.sql</code>.'; return; }
+    if (p && (p.role === 'teacher' || p.role === 'admin')) {
+        window.location.replace('staff-profile.html');
+        return;
+    }
+
+    // ping the teacher's dashboard (fresh last_active = "Active this week")
+    sb.rpc('touch_last_active').then(() => {}, () => {});
+
+    const profile = p || { xp: 0, unlocked_trophies: [], current_avatar: 'Student' };
+
+    // All learning content is temporarily available without enrolment/payment gates.
+    const isEnrolled = !!(profile.batch && profile.enrollment_status !== 'left');
+    document.body.classList.remove('guest-mode');
+    document.querySelectorAll('#content .premium').forEach(pl => pl.classList.remove('premium'));
+    const pb = document.getElementById('pEnr');
+    if (pb && profile.join_date) { pb.style.display = ''; pb.innerText = '🎓 joined ' + profile.join_date; }
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+
+    // ── hero ──
+    const avatar = profile.current_avatar || 'Student';
+    document.getElementById('pAvatar').src = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(avatar)}`;
+    document.getElementById('pName').innerText = profile.full_name || user.user_metadata?.full_name || 'Young Scientist';
+    document.getElementById('pBatch').innerText = 'Batch: ' + (profile.batch || 'not assigned yet');
+    const profileClassRaw = String(profile.class_level || '');
+    const profileClassLabel = /12|XII/i.test(profileClassRaw) ? 'Class XII' : /11|XI/i.test(profileClassRaw) ? 'Class XI' : /10|\bX\b/i.test(profileClassRaw) ? 'Class X' : '—';
+    document.getElementById('pClass').innerText = profileClassLabel;
+    document.getElementById('pTarget').innerText = 'Target: ' + (profile.exam_goal || profile.target_exam || '—');
+    document.getElementById('pAvatarName').innerText = '🎭 ' + avatar;
+    window.PLAB_DASHBOARD_CONTEXT = { userId:user.id, classLevel:String(profile.class_level || ''), examGoal:String(profile.exam_goal || profile.target_exam || 'school').toLowerCase(), enrolled:isEnrolled, name:profile.full_name || user.user_metadata?.full_name || 'Student', currentAvatar:avatar, avatarPath:profile.avatar_path || '', learningStyle:profile.learning_style || '', curiosityTopic:profile.curiosity_topic || '' };
+    document.dispatchEvent(new CustomEvent('plab:dashboard-ready',{detail:window.PLAB_DASHBOARD_CONTEXT}));
+    const xp = profile.xp || 0;
+    document.getElementById('pXp').innerText = xp;
+    document.getElementById('stXp').innerText = xp;
+    const next = TIERS.find(t => t.req > xp);
+    const cur = [...TIERS].reverse().find(t => xp >= t.req);
+    if (next) {
+        const pct = Math.min(100, Math.round((xp - cur.req) / (next.req - cur.req) * 100));
+        document.getElementById('tierFill').style.width = Math.max(3, pct) + '%';
+        document.getElementById('tierLabel').innerText = `${next.req - xp} XP to unlock ${next.seed}`;
+    } else {
+        document.getElementById('tierFill').style.width = '100%';
+        document.getElementById('tierLabel').innerText = 'Max tier — you are Tesla-level! ⚡';
+    }
+    if (profile.goal_pct) {
+        const gc = document.getElementById('goalChip');
+        gc.style.display = 'inline-block';
+        gc.innerText = '🎯 Goal: ' + profile.goal_pct + '%';
+    }
+    // ⭐ v4.1: exam countdown chip
+    if (profile.exam_name && profile.exam_date) {
+        const dday = Math.ceil((new Date(profile.exam_date + 'T00:00:00') - new Date()) / 86400000);
+        if (dday >= 0) {
+            const eb = document.getElementById('pExam');
+            eb.style.display = 'inline-block';
+            eb.innerText = '⏳ ' + profile.exam_name + ': ' + dday + ' day' + (dday === 1 ? '' : 's');
+        }
+    }
+
+    // ── account form ──
+    document.getElementById('fName').value = profile.full_name || '';
+    document.getElementById('fEmail').value = user.email || '';
+    document.getElementById('fPhone').value = profile.phone || '';
+    const classRaw = String(profile.class_level || '');
+    document.getElementById('fClass').value = /12|XII/i.test(classRaw) ? '12' : /11|XI/i.test(classRaw) ? '11' : /10|\bX\b/i.test(classRaw) ? '10' : '';
+    const goalRaw = String(profile.exam_goal || profile.target_exam || '').toLowerCase();
+    document.getElementById('fTarget').value = goalRaw.includes('jee') ? 'jee' : goalRaw.includes('neet') ? 'neet' : goalRaw ? 'cbse' : '';
+    document.getElementById('fBatch').value = profile.batch || '';
+
+    // ── trophies & missions ──
+    const got = profile.unlocked_trophies || [];
+    document.getElementById('trophyGrid').innerHTML = Object.entries(TROPHY_NAMES).map(([id, label]) =>
+        `<span class="tcard ${got.includes(id) ? '' : 'locked'}">${label}${got.includes(id) ? ' ✓' : ''}</span>`).join('');
+    let done = [];
+    try { done = JSON.parse(localStorage.getItem('suba-mission-progress') || '[]'); } catch (e) {}
+    document.getElementById('missionList').innerHTML = MISSION_STAGES.map(([k, label]) =>
+        `<div class="mission-row"><span class="dot ${done.includes(k) ? 'done' : ''}"></span> ${label} ${done.includes(k) ? '<span style="margin-left:auto; color:var(--ok);">✓</span>' : ''}</div>`).join('');
+
+    // ── timing ──
+    document.getElementById('timingBox').innerText = profile.tuition_timing || 'Timing to be announced — ask Sir';
+
+    // ── results (shared: studies list + home avg) ──
+    let avgPct = null;
+    const { data: results } = await sb.from('test_results').select('*').eq('student_id', user.id).order('created_at', { ascending: false }).limit(8);
+    const rBox = document.getElementById('resultsList');
+    if (!results || !results.length) {
+        rBox.innerHTML = '<small style="color:var(--muted)">No test scores yet — they appear after Sir adds them or your AI mock tests are checked.</small>';
+    } else {
+        const pcts = results.map(r => r.max_marks ? Math.round(r.marks / r.max_marks * 100) : 0);
+        avgPct = Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length);
+        document.getElementById('stAvg').innerText = avgPct + '%';
+        rBox.innerHTML = results.map(r => {
+            const pct = r.max_marks ? Math.round(r.marks / r.max_marks * 100) : 0;
+            const col = pct >= 75 ? 'var(--ok)' : pct >= 40 ? 'var(--warn)' : 'var(--bad)';
+            const goal = profile.goal_pct ? (pct >= profile.goal_pct ? ' 🎯' : '') : '';
+            return `<div class="res-row"><span>${escapeHTML(r.title)}</span><b style="color:${col}">${r.marks}/${r.max_marks} · ${pct}%${goal}</b></div>`;
+        }).join('');
+    }
+
+    // ── password change ──
+    document.getElementById('pwBtn').addEventListener('click', async () => {
+        const p1 = document.getElementById('newPw1').value, p2v = document.getElementById('newPw2').value;
+        if (p1.length < 6) return toast('⚠️ Password must be at least 6 characters');
+        if (p1 !== p2v) return toast('⚠️ The two passwords do not match');
+        const btn = document.getElementById('pwBtn');
+        btn.innerHTML = '<i class="plabSpin"></i> Updating…';
+        const { error: pwErr } = await sb.auth.updateUser({ password: p1 });
+        btn.innerHTML = '<i class="pico">🔑</i> Update password';
+        if (pwErr) return toast('⚠️ ' + pwErr.message);
+        document.getElementById('newPw1').value = ''; document.getElementById('newPw2').value = '';
+        toast('✅ Password updated!');
+    });
+
+    // ── profile save ──
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+        const phone = document.getElementById('fPhone').value.replace(/\D/g, '');
+        if (phone && phone.length !== 10) return toast('⚠️ Phone must be a 10-digit number');
+        const btn = document.getElementById('saveBtn');
+        btn.innerHTML = '<i class="plabSpin"></i> Saving…';
+        const { error: upErr } = await sb.from('profiles').update({
+            full_name: document.getElementById('fName').value.trim(),
+            phone: phone || null,
+            class_level: document.getElementById('fClass').value || null,
+            exam_goal: document.getElementById('fTarget').value || null,
+            target_exam: document.getElementById('fTarget').selectedOptions[0]?.textContent || null
+        }).eq('id', user.id);
+        btn.innerHTML = '<i class="pico">💾</i> Save changes';
+        toast(upErr ? '⚠️ Save failed: ' + upErr.message : '✅ Profile saved!');
+        if (!upErr) document.getElementById('pName').innerText = document.getElementById('fName').value.trim() || document.getElementById('pName').innerText;
+    });
+
+    // ── homework (shared: studies full list + home pending) ──
+    (async () => {
+        try {
+            const { data: hw, error } = await sb.from('homework').select('*').order('created_at', { ascending: false }).limit(20);
+            if (error) throw error;
+            const { data: subs } = await sb.from('homework_submissions').select('*').eq('student_id', user.id);
+            const mine = (profile.batch) ? (hw || []).filter(h => h.batch === profile.batch) : (hw || []);
+            if (!mine.length) {
+                document.getElementById('hwBox').innerHTML = '<small style="color:var(--muted)">' + (profile.batch ? 'No homework for your batch yet. 🎉' : 'No homework assigned yet. 🎉') + '</small>';
+                document.getElementById('hwHome').innerHTML = '<small style="color:var(--muted)">Nothing pending. 🎉</small>';
+                return;
+            }
+            window.toggleHwMine = async function(hid, cb) {
+                const { error: e2 } = await sb.from('homework_submissions').upsert({ homework_id: hid, student_id: user.id, done: cb.checked, done_at: cb.checked ? new Date().toISOString() : null }, { onConflict: 'homework_id,student_id' });
+                if (e2) { cb.checked = !cb.checked; toast('⚠️ Could not save — try again'); }
+            };
+            const hwRow = h => {
+                const sub = (subs || []).find(x => x.homework_id === h.id);
+                const od = h.due_date && !sub && h.due_date < new Date().toISOString().slice(0, 10);
+                const meta = h.due_date ? '<span style="font-weight:800; color:' + (od ? '#EF4444' : 'inherit') + ';">' + (od ? '⚠ OVERDUE' : 'due') + ' ' + h.due_date + '</span>' : '';
+                return '<div class="hw-row"><span style="font-size:0.84rem; font-weight:600; min-width:0;"><b>' + escapeHTML(h.title) + '</b>' +
+                    (meta ? ' <small style="opacity:0.65; font-weight:700;">· ' + meta + '</small>' : '') +
+                    (h.details ? '<br><small style="opacity:0.65;">' + escapeHTML(h.details) + '</small>' : '') + '</span>' +
+                    '<label><input type="checkbox" ' + (sub && sub.done ? 'checked' : '') + ' onchange="toggleHwMine(\'' + h.id + '\', this)"> ✓ Done</label></div>';
+            };
+            document.getElementById('hwBox').innerHTML = mine.map(hwRow).join('');
+            const pending = mine.filter(h => !(subs || []).find(x => x.homework_id === h.id && x.done));
+            document.getElementById('hwHome').innerHTML = pending.length ? pending.slice(0, 4).map(hwRow).join('') : '<small style="color:var(--muted)">All done — legend! 🏆</small>';
+            document.getElementById('hwHomeCount').innerText = pending.length ? (mine.length - pending.length) + ' of ' + mine.length + ' done · ' + pending.length + ' to go' : 'Everything ticked off — amazing! ✨';
+        } catch (e) {
+            document.getElementById('hwBox').innerHTML = '<small style="color:var(--muted)">Homework will appear here once Sir assigns it.</small>';
+            document.getElementById('hwHome').innerHTML = '<small style="color:var(--muted)">—</small>';
+        }
+    })();
+
+    // ── classes + attendance (shared: studies + home next-class + home stat) ──
+    (async () => {
+        try {
+            if (profile.batch) {
+                const today = ymd(new Date());
+                const { data: sess } = await sb.from('class_sessions').select('*').eq('batch', profile.batch).gte('class_date', today).order('class_date').order('start_time').limit(6);
+                const list = sess || [];
+                if (list.length) {
+                    const s = list[0];
+                    const d = new Date(s.class_date + 'T00:00:00');
+                    document.getElementById('ncDay').innerText = d.getDate();
+                    document.getElementById('ncMon').innerText = d.toLocaleDateString('en-IN', { month: 'short' });
+                    document.getElementById('ncTitle').innerText = (s.kind === 'extra' ? '➕ Extra class' : '📚 Physics class') + ' · ' + profile.batch;
+                    document.getElementById('ncWhen').innerText = d.toLocaleDateString('en-IN', { weekday: 'long' }) + ' · ' + fmtT(s.start_time) + ' IST' + (s.note ? ' · ' + s.note : '');
+                    document.getElementById('ncBadge').innerHTML = s.status === 'postponed' ? '<span class="badge b-amber">Moved ↪ ' + (s.moved_to_date ? new Date(s.moved_to_date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '') + '</span>' : s.status === 'cancelled' ? '<span class="badge b-red">Cancelled</span>' : s.kind === 'extra' ? '<span class="badge b-green">Extra</span>' : '';
+                    document.getElementById('nextClass').style.display = 'flex';
+                }
+                document.getElementById('myCal').innerHTML = list.length ? list.map(s => {
+                    const when = new Date(s.class_date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+                    const badge = s.kind === 'extra' ? '<span class="badge b-green">Extra</span>' : s.status === 'postponed' ? '<span class="badge b-amber">Moved</span>' : s.status === 'cancelled' ? '<span class="badge b-red">Cancelled</span>' : s.status === 'done' ? '<span class="badge b-gray">Done</span>' : '';
+                    const moved = (s.status === 'postponed' && s.moved_to_date) ? '<small>↪ ' + new Date(s.moved_to_date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + fmtT(s.moved_to_time) + '</small>' : '';
+                    const note = s.note ? '<small style="display:block; opacity:0.65;">' + escapeHTML(s.note) + '</small>' : '';
+                    return '<div class="res-row"><span style="min-width:0;">' + escapeHTML(when) + ' · ' + fmtT(s.start_time) + ' IST ' + badge + note + '</span>' + moved + '</div>';
+                }).join('') : '<small style="color:var(--muted)">No upcoming classes on the calendar yet.</small>';
+            } else {
+                document.getElementById('myCal').innerHTML = '<small style="color:var(--muted)">Sir will assign your batch — then your class calendar appears here.</small>';
+            }
+        } catch (e) { document.getElementById('myCal').innerHTML = '<small style="color:var(--muted)">Calendar coming soon.</small>'; }
+        try {
+            const { data: att, error: attErr } = await sb.from('attendance').select('status, marked_at, class_sessions(class_date)').eq('student_id', user.id).order('marked_at', { ascending: false }).limit(100);
+            if (attErr || !att || !att.length) {
+                document.getElementById('attMine').innerHTML = '<small style="color:var(--muted)">Attendance will appear here once Sir starts marking it.</small>';
+                document.getElementById('stAtt').innerText = '—';
+            } else {
+                const present = att.filter(a => a.status === 'present').length;
+                const pct = Math.round(present / att.length * 100);
+                document.getElementById('stAtt').innerText = pct + '%';
+                const col = pct >= 75 ? 'var(--ok)' : pct >= 50 ? 'var(--warn)' : 'var(--bad)';
+                const dots = att.slice(0, 12).map(a => {
+                    const d = a.class_sessions && a.class_sessions.class_date ? new Date(a.class_sessions.class_date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
+                    const ic = a.status === 'present' ? '🟢' : a.status === 'absent' ? '🔴' : '🟡';
+                    const label = a.status === 'present' ? 'Present' : a.status === 'absent' ? 'Absent' : 'Leave';
+                    return '<span title="' + label + ' · ' + d + '" style="font-size:0.95rem; cursor:default;">' + ic + '</span>';
+                }).join(' ');
+                document.getElementById('attMine').innerHTML = '<div class="res-row"><span>Overall<small>' + present + ' of ' + att.length + ' classes</small></span><b style="color:' + col + '; font-size:1.25rem;">' + pct + '%</b></div>' +
+                    '<div style="margin-top:9px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;"><small style="color:var(--muted); font-weight:700;">Recent:</small>' + dots + '</div>';
+            }
+        } catch (e) { document.getElementById('attMine').innerHTML = '<small style="color:var(--muted)">Attendance coming soon.</small>'; }
+    })();
+
+    // ⭐ v4.1 + v5.2: my resources — Exam-Ready Shelf · 👍 reactions · 👁 views · filters · lightbox
+    window.RESMAP = {};
+    window.RESLIKES = [];
+    let MINE = [];
+    const KIND = u => { const s = String(u || '').toLowerCase().split('?')[0];
+        if (/\.(png|jpe?g|webp|gif)$/.test(s)) return 'img';
+        if (/\.(webm|m4a|mp3|wav|ogg)$/.test(s)) return 'aud';
+        return 'lnk'; };
+    const RICON = { img: '🖼️', aud: '🎙️', lnk: '🔗' };
+    window.resFilter = function(f) {
+        window.RESFILTER = f;
+        [['chipAll', 'all'], ['chipDia', 'img'], ['chipAud', 'aud']].forEach(pair => { const b = document.getElementById(pair[0]); if (b) b.style.background = pair[1] === f ? 'var(--pri)' : 'var(--muted)'; });
+        window.renderRes();
+    };
+    window.resZoomId = function(id) {
+        const m = window.RESMAP[id];
+        const lb = document.getElementById('resLightbox');
+        if (!m || !lb) return;
+        document.getElementById('lbImg').src = m.u;
+        document.getElementById('lbCap').innerText = m.c || '';
+        lb.style.display = 'flex';
+    };
+    window.renderRes = function() {
+        const rbox = document.getElementById('resBox');
+        if (!rbox) return;
+        const f = window.RESFILTER || 'all';
+        const list = MINE.filter(r => f === 'all' || KIND(r.url) === f);
+        rbox.innerHTML = list.length ? list.map(r => {
+            const k = KIND(r.url);
+            window.RESMAP[r.id] = { u: r.url, c: (r.note || r.title || '') };
+            return '<div class="res-row" style="flex-wrap:wrap;"><span style="min-width:0;"><b>' + (RICON[k] || '🔗') + ' ' + escapeHTML(r.title) + '</b> <span class="badge b-violet">' + escapeHTML(r.batch || 'All batches') + '</span>' +
+                (r._likes ? '<small>👍 ' + r._likes + '</small>' : '') +
+                (r.note ? '<small>' + escapeHTML(r.note) + '</small>' : '') + '</span>' +
+                (r.url ? '<a class="mini-btn" style="text-decoration:none; padding:8px 14px; font-size:0.72rem; flex-shrink:0;" href="' + escapeHTML(r.url) + '" target="_blank" rel="noopener">Open</a>' : '') +
+                '<button class="mini-btn" style="flex-shrink:0; background:var(--muted);" onclick="likeRes(\'' + r.id + '\')" title="This helped me">👍</button>' +
+                (k === 'img' ? '<a href="' + escapeHTML(r.url) + '" onclick="resZoomId(\'' + r.id + '\'); return false;" style="flex-basis:100%;"><img src="' + escapeHTML(r.url) + '" alt="" loading="lazy" style="max-height:130px; max-width:100%; border-radius:10px; border:1px solid var(--iborder); object-fit:cover; cursor:zoom-in;"></a>' : '') +
+                (k === 'aud' ? '<audio controls preload="none" src="' + escapeHTML(r.url) + '" style="flex-basis:100%; height:36px;"></audio>' : '') + '</div>';
+        }).join('')
+            : '<small style="color:var(--muted)">' + (f === 'all' ? 'No notes or formula sheets yet — Sir will add them here.' : 'Nothing in this category yet.') + '</small>';
+    };
+    window.likeRes = async function(id) {
+        try {
+            const mine = MINE.find(r => String(r.id) === String(id));
+            const ex = window.RESLIKES.find(x => x.resource_id === id && x.student_id === user.id);
+            if (ex) {
+                await sb.from('resource_likes').delete().eq('id', ex.id);
+                window.RESLIKES = window.RESLIKES.filter(x => x.id !== ex.id);
+                if (mine) mine._likes = Math.max(0, (mine._likes || 1) - 1);
+                toast('👍 removed');
+            } else {
+                const ins = await sb.from('resource_likes').insert({ resource_id: id, student_id: user.id });
+                if (ins.error) throw ins.error;
+                window.RESLIKES.push({ id: 'x' + Date.now(), resource_id: id, student_id: user.id });
+                if (mine) mine._likes = (mine._likes || 0) + 1;
+                toast('👍 Nice! Sir can see which resources actually help');
+            }
+            window.renderRes();
+        } catch (e2) { toast('⚠️ Could not save your 👍 — run database/10 SQL'); }
+    };
+    (async () => {
+        try {
+            const { data: res } = await sb.from('resources').select('*').order('created_at', { ascending: false }).limit(30);
+            const all = res || [];
+            MINE = all.filter(r => !r.batch || r.batch === profile.batch);
+            try {
+                const lk = await sb.from('resource_likes').select('*');
+                window.RESLIKES = lk.data || [];
+                const cc = {};
+                window.RESLIKES.forEach(x => { cc[x.resource_id] = (cc[x.resource_id] || 0) + 1; });
+                MINE.forEach(r => { r._likes = cc[r.id] || 0; });
+            } catch (e5) {}
+            window.renderRes();
+            // 🔥 Exam-Ready Shelf on Home (pinned by Sir, any batch)
+            const pins = all.filter(r => r.pinned).slice(0, 3);
+            const sp = document.getElementById('shelfPanel'), sbx = document.getElementById('shelfBox');
+            if (sp && sbx && pins.length) {
+                sp.style.display = 'block';
+                sbx.innerHTML = pins.map(r => '<div class="res-row" style="border-color:rgba(245,158,11,0.4);"><span style="min-width:0;"><b>⭐ ' + escapeHTML(r.title) + '</b>' + (r.note ? '<small>' + escapeHTML(r.note) + '</small>' : '') + '</span>' + (r.url ? '<a class="mini-btn" style="background:#F59E0B; color:#111; text-decoration:none; flex-shrink:0;" href="' + escapeHTML(r.url) + '" target="_blank" rel="noopener">Open</a>' : '') + '</div>').join('');
+            }
+            // 👁 count a view once per resource per session
+            try { MINE.forEach(r => { const k2 = 'rv-' + r.id; if (r.url && !sessionStorage.getItem(k2)) { sessionStorage.setItem(k2, '1'); sb.rpc('bump_resource_view', { p_id: r.id }); } }); } catch (e6) {}
+        } catch (e) { const rbox = document.getElementById('resBox'); if (rbox) rbox.innerHTML = '<small style="color:var(--muted)">Resources coming soon.</small>'; }
+    })();
+    // ⚗️ Physics Playground — curated free PhET simulations (open in a new tab)
+    (function () {
+        const g = document.getElementById('simGrid');
+        if (!g) return;
+        const SIMS = [
+            ['🎯', 'Projectile motion', 'Mechanics · Class XI', 'projectile-motion'],
+            ['🪐', 'Gravity & orbits', 'Gravitation · Class XI', 'gravity-and-orbits'],
+            ['🌀', 'Masses & springs', 'SHM · Class XI', 'masses-and-springs'],
+            ['🌊', 'Wave on a string', 'Waves · Class XI', 'wave-on-a-string'],
+            ['🌡️', 'Gas properties', 'Kinetic theory · Class XI', 'gas-properties'],
+            ['🧊', 'States of matter', 'Thermodynamics · Class XI', 'states-of-matter'],
+            ['⚡', 'Circuit builder', 'Current electricity · XII', 'circuit-construction-kit-dc-virtual-lab'],
+            ['🧲', 'Magnets & electromagnets', 'Magnetism · Class XII', 'magnets-and-electromagnets'],
+            ['🔌', "Faraday's law", 'EMI · Class XII', 'faradays-law'],
+            ['🎶', 'Wave interference', 'Wave optics · Class XII', 'wave-interference'],
+            ['💎', 'Bending light', 'Ray optics · Class XII', 'bending-light'],
+            ['💡', 'Photoelectric effect', 'Dual nature · Class XII', 'photoelectric-effect'],
+            ['⚛️', 'Rutherford scattering', 'Atoms · Class XII', 'rutherford-scattering'],
+            ['🌌', 'Hydrogen atom models', 'Atoms · Class XII', 'models-of-the-hydrogen-atom'],
+            ['🔴', 'Blackbody spectrum', 'Dual nature · Class XII', 'blackbody-spectrum']
+        ];
+        g.innerHTML = SIMS.map(s => '<div class="res-row" style="cursor:pointer;" onclick="window.open(\'https://phet.colorado.edu/sims/html/' + s[3] + '/latest/' + s[3] + '_en.html\', \'_blank\')"><span style="min-width:0;"><b>' + s[0] + ' ' + s[1] + '</b><small>' + s[2] + '</small></span><span>▶</span></div>').join('');
+    })();
+    // 💡 v6.5: DID YOU KNOW — daily rotating fact (AI-fed, same for every student that day)
+    (async () => {
+        const panel = document.getElementById('dykPanel');
+        const box = document.getElementById('dykBox');
+        if (!panel || !box) return;
+        const SEEDS = [
+            '⚡ Lightning is 5× hotter than the Sun\u2019s surface',
+            '🪐 A day on Venus is longer than its year',
+            '💧 Hot water can freeze faster than cold — the Mpemba effect',
+            '🌌 You are made of stardust — atoms forged inside dying stars',
+            '🔦 Light could circle Earth 7.5 times in one second',
+            '🧲 Earth\u2019s magnetic poles flip every ~300,000 years',
+            '🔊 Space is silent — no air, no sound',
+            '⚛️ Your phone has more power than the Apollo 11 computer',
+            '🐝 A bee\u2019s wingbeat is too fast for its nerves — it thinks in muscle echoes',
+            '🧊 Ice is one of very few solids that float on their own liquid',
+            '🌈 Rainbows are full circles — the ground just hides the bottom half',
+            '🍌 Bananas are slightly radioactive — potassium-40 (totally harmless!)',
+            '🌌 There are more stars in the universe than grains of sand on Earth',
+            '⏱ A day on Mercury lasts 59 Earth days — twice its year',
+            '🌡 The coldest place in the universe may be laboratories on Earth',
+            '🚀 A teaspoon of neutron star weighs about a mountain on Earth'
+        ];
+        let pool = SEEDS.slice(), fromAI = false;
+        try {
+            const fr = await sb.from('fun_facts').select('fact').order('created_at', { ascending: false }).limit(30);
+            const rows = (fr.data || []).map(x => x.fact);
+            if (rows.length) { pool = rows.concat(SEEDS); fromAI = true; }
+        } catch (eF) {}
+        const day = Math.floor(Date.now() / 86400000);
+        const fact = pool[day % pool.length];
+        panel.style.display = 'block';
+        if (fromAI) document.getElementById('dykBadge').style.display = '';
+        const seen = Number(localStorage.getItem('plab-dyk-count') || 0);
+        box.innerHTML = '<p style="font-size:0.95rem; font-weight:700; line-height:1.7; margin:2px 0 8px;">' + escapeHTML(fact) + '</p>' +
+            '<small style="color:var(--muted); display:block;">Fact of the day · you have read ' + (seen + 1) + ' in total · a new one arrives tomorrow</small>';
+        // +2 XP once per day for reading it
+        const xpKey = 'plab-dykxp-' + new Date().toISOString().slice(0, 10);
+        if (!localStorage.getItem(xpKey)) {
+            localStorage.setItem(xpKey, '1');
+            localStorage.setItem('plab-dyk-count', String(seen + 1));
+            try {
+                profile.xp = (profile.xp || 0) + 2;
+                sb.from('profiles').update({ xp: profile.xp }).eq('id', user.id).then(() => {});
+                const xpEl = document.getElementById('pXp');
+                if (xpEl) xpEl.innerText = profile.xp;
+                toast('💡 Daily fact read — +2 XP');
+            } catch (eX) {}
+        }
+    })();
+
+    // ══════ v6.0: NOTIFICATIONS · MCQ TESTS · PRACTICE+AI · AI EXAMINER · SYLLABUS · JOIN ══════
+    // 🔔 notification bell (floating, unread badge, batch-aware feed)
+    (function () {
+        if (document.getElementById('nbBell')) return;
+        document.body.insertAdjacentHTML('beforeend', '<button id="nbBell" title="Notifications" style="position:fixed; top:14px; right:14px; z-index:9998; width:44px; height:44px; border-radius:50%; border:1px solid var(--iborder); background:var(--card); color:var(--text); font-size:1.05rem; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.35);">🔔</button><div id="nbPanel" style="display:none; position:fixed; top:64px; right:14px; z-index:9998; width:min(340px, 92vw); max-height:65vh; overflow:auto; background:var(--card); border:1px solid var(--iborder); border-radius:14px; padding:12px; box-shadow:0 10px 30px rgba(0,0,0,0.45);"></div>');
+        const bell = document.getElementById('nbBell'), panel = document.getElementById('nbPanel');
+        const seenKey = 'nbSeen-' + user.id;
+        const paint = (rows) => {
+            const seen = Number(localStorage.getItem(seenKey) || 0);
+            const mine = (rows || []).filter(n => n.batch === null || n.batch === profile.batch);
+            const unread = mine.filter(n => new Date(n.created_at).getTime() > seen).length;
+            bell.innerText = unread ? '🔔' + Math.min(unread, 9) : '🔔';
+            bell.style.borderColor = unread ? 'var(--warn)' : 'var(--iborder)';
+            panel.innerHTML = '<b style="font-size:0.85rem;">Notifications</b>' + (mine.length ? mine.slice(0, 15).map(n =>
+                '<div class="res-row" style="flex-direction:column; align-items:flex-start;"><span><b>' + escapeHTML(n.title) + '</b><small>' + escapeHTML(n.body || '') + ' · ' + new Date(n.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + '</small></span></div>').join('')
+                : '<small style="color:var(--muted)">Nothing yet — homework, tests and QOTD announcements land here.</small>');
+            if (unread) localStorage.setItem(seenKey, String(Date.now()));
+        };
+        const load = async () => { try { const r = await sb.from('notifications').select('*').or('student_id.eq.' + user.id + ',student_id.is.null').order('created_at', { ascending: false }).limit(25); paint(r.data); } catch (e) {} };
+        bell.addEventListener('click', () => { panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; if (panel.style.display === 'block') load(); });
+        load(); setInterval(load, 120000);
+    })();
+
+    // 🖥️ join button on the next-class card
+    (async () => {
+        try {
+            const jl = await sb.from('batch_schedule').select('join_link').eq('batch', profile.batch).maybeSingle();
+            if (jl.data && jl.data.join_link) { const a = document.getElementById('ncJoin'); a.href = jl.data.join_link; a.style.display = 'inline-block'; }
+        } catch (e) {}
+    })();
+
+    // 🧪 MCQ TESTS — list, timer, auto-score, XP
+    (async () => {
+        const box = document.getElementById('testBox');
+        if (!box) return;
+        try {
+            const [tr, ar] = await Promise.all([
+                sb.from('mcq_tests').select('*').eq('batch', profile.batch).eq('active', true).order('created_at', { ascending: false }).limit(8),
+                sb.from('mcq_attempts').select('test_id, score, total').eq('student_id', user.id).limit(100)
+            ]);
+            if (tr.error) { box.innerHTML = '<small style="color:var(--muted)">No tests yet — Sir publishes them here.</small>'; return; }
+            const tests = tr.data || [], atts = ar.data || [];
+            if (!tests.length) { box.innerHTML = '<small style="color:var(--muted)">No tests yet — Sir publishes them here.</small>'; return; }
+            box.innerHTML = tests.map(x => {
+                const a = atts.find(y => y.test_id === x.id);
+                return '<div class="res-row"><span style="min-width:0;"><b>🧪 ' + escapeHTML(x.title) + '</b><small>' + x.questions.length + ' questions · ' + x.duration_min + ' min' + (a ? ' · your score: ' + a.score + '/' + a.total : '') + '</small></span>' +
+                    (a ? '<span class="badge b-green">done ✓</span>' : '<button class="mini-btn" style="background:var(--pri);" onclick="takeMcq(\'' + x.id + '\')">Start</button>') + '</div>';
+            }).join('');
+            window._tests = tests;
+        } catch (e) { box.innerHTML = '<small style="color:var(--muted)">Tests coming soon.</small>'; }
+    })();
+    window.takeMcq = function (tid) {
+        const x = (window._tests || []).find(y => y.id === tid);
+        const area = document.getElementById('testArea');
+        if (!x || !area) return;
+        area.style.display = 'block';
+        let left = x.duration_min * 60, timer = null;
+        const render = () => {
+            area.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center;"><b>' + escapeHTML(x.title) + '</b><span class="badge b-red" id="mcqClock">⏱ ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '</span></div>' +
+                x.questions.map((q, i) => '<div class="res-row" style="flex-direction:column; align-items:flex-start;"><span><b>' + (i + 1) + '. ' + escapeHTML(q.q) + '</b></span><span style="display:grid; gap:5px; margin-top:6px;">' +
+                    (q.opts || []).map((o, k) => '<label style="display:flex; gap:8px; cursor:pointer; font-size:0.8rem;"><input type="radio" name="mq' + i + '" value="' + k + '"> ' + escapeHTML(o) + '</label>').join('') + '</span></div>').join('') +
+                '<button class="mini-btn" style="background:var(--ok); width:100%; margin-top:10px;" onclick="submitMcq()">✅ Submit test</button>';
+            timer = setInterval(() => {
+                left--;
+                const c = document.getElementById('mcqClock');
+                if (c) c.innerText = '⏱ ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+                if (left <= 0) { clearInterval(timer); toast('⏰ Time up — auto-submitting'); submitMcq(); }
+            }, 1000);
+        };
+        window.submitMcq = () => {
+            if (timer) clearInterval(timer);
+            let score = 0;
+            const answers = x.questions.map((q, i) => {
+                const sel = (document.querySelector('input[name="mq' + i + '"]:checked') || {}).value;
+                const v = sel === undefined ? -1 : Number(sel);
+                if (v === q.ans) score++;
+                return v;
+            });
+            sb.from('mcq_attempts').insert({ test_id: x.id, student_id: user.id, score, total: x.questions.length, answers }).then(() => {});
+            const newXP = (profile.xp || 0) + score * 10;
+            sb.from('profiles').update({ xp: newXP }).eq('id', user.id).then(() => {});
+            profile.xp = newXP;
+            const xpEl = document.getElementById('pXp'); if (xpEl) xpEl.innerText = newXP;
+            area.innerHTML = '<div style="text-align:center; padding:14px;"><div style="font-size:2rem;">' + (score === x.questions.length ? '🏆' : score >= x.questions.length / 2 ? '🎉' : '💪') + '</div><h3 style="margin:8px 0;">' + score + ' / ' + x.questions.length + '</h3><p style="color:var(--muted); font-size:0.8rem;">⭐ +' + (score * 10) + ' XP earned' + (score === x.questions.length ? ' — perfect score!' : ' — review the chapter and try the practice set below.') + '</p></div>';
+            toast('🧪 Submitted: ' + score + '/' + x.questions.length + ' (+' + (score * 10) + ' XP)');
+        };
+        render();
+        area.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    // 🎯 PRACTICE MODE — AI sets + instant AI verdict
+    (async () => {
+        const box = document.getElementById('pracBox');
+        if (!box) return;
+        try {
+            const pr = await sb.from('practice_sets').select('*').or('batch.eq.' + profile.batch + ',batch.is.null').order('created_at', { ascending: false }).limit(8);
+            const sets = pr.data || [];
+            if (pr.error || !sets.length) { box.innerHTML = '<small style="color:var(--muted)">No practice sets yet — Sir generates them per chapter.</small>'; return; }
+            box.innerHTML = sets.map(x => '<div class="res-row"><span style="min-width:0;"><b>🎯 ' + escapeHTML(x.chapter) + '</b><small>' + x.items.length + ' questions · self-check with AI</small></span><button class="mini-btn" style="background:var(--violet);" onclick="openPractice(\'' + x.id + '\')">Practice</button></div>').join('');
+            window._psets = sets;
+        } catch (e) { box.innerHTML = '<small style="color:var(--muted)">Practice coming soon.</small>'; }
+    })();
+    window.openPractice = function (pid) {
+        const x = (window._psets || []).find(y => y.id === pid);
+        const area = document.getElementById('pracArea');
+        if (!x || !area) return;
+        area.style.display = 'block';
+        const st = { i: 0, right: 0, checked: [] };
+        const show = () => {
+            if (st.i >= x.items.length) {
+                area.innerHTML = '<div style="text-align:center; padding:14px;"><div style="font-size:2rem;">' + (st.right === x.items.length ? '🏆' : st.right >= x.items.length / 2 ? '🎉' : '💪') + '</div><h3 style="margin:8px 0;">' + st.right + ' / ' + x.items.length + ' correct</h3><p style="color:var(--muted); font-size:0.8rem;">' + (st.right === x.items.length ? 'Chapter mastered — tell Sir!' : 'Re-read the tricky ones and try again tomorrow.') + '</p><button class="mini-btn" onclick="document.getElementById(\'pracArea\').style.display=\'none\'">Close</button></div>';
+                area.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            const it = x.items[st.i];
+            area.innerHTML = '<div style="display:flex; justify-content:space-between;"><b>Q' + (st.i + 1) + '/' + x.items.length + '</b><small style="color:var(--muted)">' + escapeHTML(x.chapter) + '</small></div>' +
+                '<p style="font-weight:700; font-size:0.9rem; margin:8px 0;">' + escapeHTML(it.q) + '</p>' +
+                '<textarea id="paAns" rows="2" placeholder="Type your answer…" style="width:100%; background:var(--page); border:1px solid var(--iborder); color:var(--text); border-radius:10px; padding:9px; font-family:inherit;"></textarea>' +
+                '<div style="display:flex; gap:7px; margin-top:8px; flex-wrap:wrap;"><button class="mini-btn" style="background:var(--violet);" onclick="aiCheckPractice()">🤖 AI check</button><button class="mini-btn" style="background:var(--muted);" onclick="document.getElementById(\'paModel\').style.display=\'block\'">👁 Model answer</button><button class="mini-btn" style="background:var(--ok); margin-left:auto;" onclick="pracNext()">Next →</button></div>' +
+                '<div id="paVerdict" style="margin-top:8px;"></div>' +
+                '<div id="paModel" style="display:none; margin-top:8px; padding:9px 12px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.3); border-radius:10px; font-size:0.8rem;"><b>Model:</b> ' + escapeHTML(it.a) + '</div>';
+        };
+        window.aiCheckPractice = async () => {
+            const it = x.items[st.i];
+            const ans = (document.getElementById('paAns') || {}).value || '';
+            if (!ans.trim()) return toast('⚠️ Type your answer first');
+            const v = document.getElementById('paVerdict');
+            v.innerHTML = '<small style="color:var(--muted)">🤖 Checking…</small>';
+            try {
+                const r = await window.callAI('groq', 'openai/gpt-oss-120b', { model: 'openai/gpt-oss-120b', messages: [
+                    { role: 'system', content: 'You check physics answers. Compare the student answer to the model answer. Reply EXACTLY one line: either "✅ CORRECT" (equivalent and complete) or "🟡 PARTIAL: <the missing bit, max 10 words>" or "❌ WRONG: <correct idea, max 12 words>". No other text.' },
+                    { role: 'user', content: 'Question: ' + it.q + '\nModel answer: ' + it.a + '\nStudent answer: ' + ans }
+                ], temperature: 0.1, max_tokens: 60 });
+                const txt = (r.ok && r.text ? r.text.trim() : '⚠️ AI busy — compare with the model answer.');
+                if (txt.indexOf('✅') === 0) st.right++;
+                v.innerHTML = '<small style="font-weight:800;">' + txt + '</small>';
+            } catch (e) { v.innerHTML = '<small>⚠️ AI busy — compare with the model answer.</small>'; }
+        };
+        window.pracNext = () => { st.i++; show(); };
+        show();
+        area.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    // 📚 SYLLABUS PROGRESS (my batch)
+    (async () => {
+        const el = document.getElementById('sylMine');
+        if (!el) return;
+        try {
+            const r = await sb.from('syllabus').select('*').eq('batch', profile.batch).order('ord').limit(60);
+            const rows = r.data || [];
+            if (r.error || !rows.length) { el.innerHTML = '<small style="color:var(--muted)">Syllabus map coming soon.</small>'; return; }
+            const done = rows.filter(s => s.done).length;
+            const pct = Math.round(100 * done / rows.length);
+            const recent = rows.filter(s => s.done).slice(-2).map(s => s.chapter).join(', ');
+            el.innerHTML = '<div class="tier-track" style="max-width:300px;"><div class="tier-fill" style="width:' + pct + '%;"></div></div><p style="margin:8px 0 0; font-size:0.84rem;"><b>' + done + ' / ' + rows.length + ' chapters done (' + pct + '%)</b>' + (recent ? '<small style="display:block; color:var(--muted); margin-top:4px;">Recently finished: ' + escapeHTML(recent) + '</small>' : '') + '</p>';
+        } catch (e) { el.innerHTML = '<small style="color:var(--muted)">Syllabus map coming soon.</small>'; }
+    })();
+
+    // 🎓 v6.1 ENROLLMENT GATE — no batch → no doubt composer, show Enroll card instead
+    (function () {
+        const composer = document.querySelector('.doubt-add');
+        const panel = composer ? composer.closest('.panel') : null;
+        if (!composer || !panel) return;
+        if (profile.batch && profile.enrollment_status !== 'left') return;
+        composer.style.display = 'none';
+        const card = document.createElement('div');
+        card.innerHTML = '<div class="res-row" style="flex-direction:column; align-items:flex-start;">' +
+            '<span><b>🎓 Asking doubts is for enrolled students</b>' +
+            '<small>You are exploring PhysicsLab as a guest. Once Subhajit Sir enrolls you in a batch, doubts, homework, tests and everything else unlock instantly.</small></span>' +
+            '<a href="admission.html" target="_blank" rel="noopener" class="mini-btn" style="background:var(--pri); color:#fff; text-decoration:none; margin-top:8px;">🎓 How to enroll</a></div>';
+        panel.insertBefore(card, composer);
+    })();
+
+    // 📝 AI EXAMINER — photo of your written answer, graded like a board checker
+    (function () {
+        const inp = document.getElementById('gradePhoto');
+        if (!inp) return;
+        inp.addEventListener('change', async () => {
+            const f = inp.files && inp.files[0];
+            if (!f) return;
+            const out = document.getElementById('gradeOut');
+            out.style.display = 'block';
+            out.innerHTML = '<small style="color:var(--muted)">🤖 Examiner is checking your answer…</small>';
+            try {
+                const dataUrl = await new Promise((res, rej) => {
+                    const rd = new FileReader();
+                    rd.onload = () => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const sc = Math.min(1, 1000 / Math.max(img.width, img.height));
+                            const cv = document.createElement('canvas');
+                            cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+                            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+                            res(cv.toDataURL('image/jpeg', 0.85));
+                        };
+                        img.onerror = rej;
+                        img.src = rd.result;
+                    };
+                    rd.onerror = rej;
+                    rd.readAsDataURL(f);
+                });
+                const r = await window.callAI('gemini', 'gemini-3.5-flash', { contents: [{ parts: [
+                    { text: 'You are a strict but kind CBSE board examiner. The photo shows a student\'s handwritten physics answer. Grade it out of 5. Reply PLAIN TEXT exactly in this shape (no greetings, max 80 words):\nScore: n/5\nWhat earned marks: <one line>\nLost marks: <one line>\nOne improvement: <one line>' },
+                    { inline_data: { mime_type: 'image/jpeg', data: dataUrl.split(',')[1] } }
+                ] }], generationConfig: { temperature: 0.3, maxOutputTokens: 400 } });
+                out.innerHTML = '<div class="res-row" style="flex-direction:column; align-items:flex-start;"><span>' + (r.ok ? fmtAnswer(r.text.trim()) : '⚠️ The examiner is busy — try again in a minute.') + '</span></div>';
+                if (window.renderMathInElement) { try { renderMathInElement(out, { delimiters: [{ left: '$$', right: '$$', display: false }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e3) {} }
+            } catch (e) { out.innerHTML = '<small>⚠️ Could not read that photo — try a clearer, well-lit shot.</small>'; }
+            inp.value = '';
+        });
+    })();
+
+    // ── login history ──
+    (async () => {
+        const { data: myLogs } = await sb.from('login_activity').select('*').eq('student_id', user.id).order('created_at', { ascending: false }).limit(5);
+        const lBox = document.getElementById('loginList');
+        if (myLogs && myLogs.length) {
+            lBox.innerHTML = myLogs.map(l => {
+                const dev = (l.device || '').includes('Mobile') ? '📱 Mobile' : (l.device ? '💻 Desktop' : '');
+                return `<div class="res-row"><span>${l.event === 'signup' ? '🆕 Account created' : '🔑 Logged in'} ${dev}<small>${new Date(l.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span></div>`;
+            }).join('');
+        } else {
+            lBox.innerHTML = '<small style="color:var(--muted)">No login history recorded yet.</small>';
+        }
+    })();
+
+    // ── ⭐ v4.0 my doubts ──
+    let doubtFile = null;
+    document.getElementById('doubtPhoto').addEventListener('change', e => {
+        doubtFile = e.target.files[0] || null;
+        const prev = document.getElementById('doubtPrev');
+        if (doubtFile) {
+            const rd = new FileReader();
+            rd.onload = ev => {
+                prev.innerHTML = '<img src="' + ev.target.result + '" alt="preview" style="max-height:90px; border-radius:10px; border:1px solid var(--iborder);"> <small style="color:var(--muted); font-weight:700;">photo attached ✓</small>';
+                prev.style.display = 'block';
+            };
+            rd.readAsDataURL(doubtFile);
+        } else { prev.style.display = 'none'; prev.innerHTML = ''; }
+    });
+    window.sendDoubt = async function() {
+        // v6.1 enrollment gate: doubts need a batch (guests cannot send)
+        const txt = document.getElementById('doubtText').value.trim();
+        if (txt.length < 5 && !doubtFile) return toast('⚠️ Write your doubt (or attach a photo of the question)');
+        let photo_url = null;
+        if (doubtFile) {
+            const path = user.id + '/' + Date.now() + '-' + doubtFile.name.replace(/[^a-zA-Z0-9.]/g, '_');
+            const { error: upErr } = await sb.storage.from('doubt-photos').upload(path, doubtFile, { cacheControl: '3600', upsert: false });
+            if (upErr) return toast('⚠️ Photo upload failed: ' + upErr.message + ' — ask Sir to run database/07 SQL');
+            const { data: pub } = sb.storage.from('doubt-photos').getPublicUrl(path);
+            photo_url = pub ? pub.publicUrl : null;
+        }
+        const { error } = await sb.from('student_doubts').insert({ student_id: user.id, batch: profile.batch || null, doubt: txt || '(see attached photo)', photo_url });
+        if (error) return toast('⚠️ ' + error.message + ' — ask Sir to run database/06 & 07 SQL');
+        document.getElementById('doubtText').value = '';
+        document.getElementById('doubtPhoto').value = '';
+        document.getElementById('doubtPrev').style.display = 'none';
+        doubtFile = null;
+        toast('📨 Doubt sent to Sir!');
+        loadDoubts();
+    };
+    async function loadDoubts() {
+        const box = document.getElementById('doubtList');
+        try {
+            const { data: mine, error } = await sb.from('student_doubts').select('*').eq('student_id', user.id).order('created_at', { ascending: false }).limit(10);
+            if (error) throw error;
+            if (!mine || !mine.length) { box.innerHTML = '<small style="color:var(--muted)">No doubts asked yet — use the box above, Sir gets them instantly.</small>'; return; }
+            box.innerHTML = mine.map(d => {
+                const when = new Date(d.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                const chip = d.status === 'resolved' ? '<span class="badge b-green">✅ Answered</span>' : '<span class="badge b-amber">🟡 Waiting for class</span>';
+                const ans = d.answer ? '<div style="margin-top:7px; padding:9px 12px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.3); border-radius:10px; font-size:0.8rem;"><b>Sir:</b> ' + fmtAnswer(d.answer) + '</div>' : '';
+                const photo = d.photo_url ? '<a href="' + escapeHTML(d.photo_url) + '" target="_blank" rel="noopener" style="display:inline-block; margin-top:8px;"><img src="' + escapeHTML(d.photo_url) + '" alt="photo" style="max-width:130px; max-height:80px; border-radius:8px; border:1px solid var(--iborder);"></a>' : '';
+                return '<div class="res-row" style="flex-direction:column; align-items:flex-start;"><span style="width:100%; display:flex; justify-content:space-between; gap:10px;"><span style="min-width:0;"><b style="font-size:0.84rem;">' + escapeHTML(d.doubt) + '</b><small>' + when + '</small></span>' + chip + '</span>' + photo + ans + '</div>';
+            }).join('');
+            if (window.renderMathInElement) { try { renderMathInElement(box, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e2) {} }
+        } catch (e) { box.innerHTML = '<small style="color:var(--muted)">Doubts coming soon — ask Sir to enable the doubts feature.</small>'; }
+    }
+    loadDoubts();
+
+// ══════ v5.0: VOICE DOUBTS · HW CHECK · QOTD · POLLS · STREAKS · MISTAKE NOTEBOOK · ICS ══════
+// 🎙 voice doubts (Chrome/Edge; the button hides itself elsewhere)
+window.startVoiceDoubt = function() {
+        // v6.1 enrollment gate
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('⚠️ Voice input needs Chrome or Edge — please type instead'); return; }
+    const rec = new SR();
+    rec.lang = 'en-IN';
+    rec.onstart = () => { const b = document.getElementById('micBtn'); b.style.background = 'var(--bad)'; toast('🎙 Listening… speak now'); };
+    rec.onend = () => { const b = document.getElementById('micBtn'); if (b) b.style.background = '#0EA5E9'; };
+    rec.onerror = () => { toast('⚠️ Could not hear you — try again or type'); };
+    rec.onresult = (e) => {
+        const said = e.results[0][0].transcript;
+        const box = document.getElementById('doubtText');
+        box.value = (box.value ? box.value + ' ' : '') + said;
+        toast('🎙 Added: ' + said.slice(0, 60));
+    };
+    rec.start();
+};
+// 📚 homework check upload
+document.getElementById('hwPhoto').addEventListener('change', async (e) => {
+        // v6.1 enrollment gate: homework-check submissions are doubts too
+    const f = e.target.files[0];
+    if (!f) return;
+    toast('📚 Uploading your homework…');
+    try {
+        const path = user.id + '/hw-' + Date.now() + '-' + f.name.replace(/[^a-zA-Z0-9.]/g, '_');
+        const { error: up } = await sb.storage.from('doubt-photos').upload(path, f, { cacheControl: '3600', upsert: false });
+        if (up) throw up;
+        const { data: pub } = sb.storage.from('doubt-photos').getPublicUrl(path);
+        const { error } = await sb.from('student_doubts').insert({ student_id: user.id, batch: profile.batch || null, topic: 'homework-check', doubt: '📚 Please check my solved homework', photo_url: pub ? pub.publicUrl : null });
+        if (error) throw error;
+        toast('✅ Homework sent for checking — open the reply here soon!');
+        if (window.loadDoubts) loadDoubts();
+    } catch (err) {
+        toast('⚠️ Upload failed: ' + ((err && err.message) || 'try again') + ' — ask Sir to run database/07 SQL');
+    }
+});
+// 🧠 Question of the Day
+(async () => {
+    try {
+        const today = ymd(new Date());
+        const { data: qs } = await sb.from('qotd').select('*').eq('for_date', today).limit(3);
+        const q = (qs || []).find(x => x.batch && x.batch === profile.batch) || (qs || []).find(x => !x.batch) || (qs || []).find(x => x.batch); // v5.0.5: batch match first, then global, then any
+        if (!q) return;
+        document.getElementById('qotdPanel').style.display = 'block';
+        const chEl = document.getElementById('qotdChapter');
+        if (q.chapter) { chEl.style.display = 'inline-block'; chEl.innerText = q.chapter; }
+        const { data: att0 } = await sb.from('qotd_attempts').select('*').eq('qotd_id', q.id).eq('student_id', user.id).maybeSingle();
+        const box = document.getElementById('qotdBox');
+        window.submitQotd = async function() {
+            const val = document.getElementById('qotdAns').value.trim();
+            if (!val) return toast('⚠️ Write your answer first');
+            const kws = (q.keywords || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+            const low = val.toLowerCase();
+            const correct = kws.length ? kws.some(k => low.includes(k) || k.includes(low)) : low.includes((q.answer || '').toLowerCase().slice(0, 8));
+            await sb.from('qotd_attempts').insert({ qotd_id: q.id, student_id: user.id, answer_text: val, correct, xp_awarded: correct ? (q.xp_reward || 10) : 0 });
+            box.innerHTML = (correct
+                ? '<div class="res-row"><span>🎉 <b>Correct!</b> ⭐ +' + (q.xp_reward || 10) + ' points</span></div>'
+                : '<div class="res-row"><span>🙋 <b>Not quite this time</b> — attempt noted for Sir</span></div>') +
+                '<div class="res-row" style="flex-direction:column; align-items:flex-start;"><span><b>Model answer:</b> ' + escapeHTML(q.answer) + '</span></div>';
+            if (correct) toast('⭐ +' + (q.xp_reward || 10) + ' points!');
+        };
+        box.innerHTML = att0
+            ? (att0.correct ? '<div class="res-row"><span>✅ You answered today — ⭐ +' + att0.xp_awarded + '</span></div>' : '<div class="res-row"><span>🙋 You attempted today — check back tomorrow!</span></div>') +
+              '<div class="res-row" style="flex-direction:column; align-items:flex-start;"><span><b>Model answer:</b> ' + escapeHTML(deLaTeX(q.answer)) + '</span></div>'
+            : '<p style="font-size:0.88rem; font-weight:600; margin-bottom:9px;">' + escapeHTML(deLaTeX(q.question)) + '</p>' +
+              '<div class="doubt-add"><textarea id="qotdAns" style="min-height:52px;" placeholder="Your answer… one line is enough"></textarea><button class="mini-btn mb-ok" onclick="submitQotd()">Submit</button></div>' +
+              '<p class="hint">Correct answer = ⭐ +' + (q.xp_reward || 10) + ' points. Model answer appears after you try.</p>';
+        if (window.renderMathInElement) { try { renderMathInElement(box, { delimiters: [{ left: '$$', right: '$$', display: false }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e3) {} }
+    } catch (e) { /* QOTD stays hidden */ }
+})();
+// 🗳️ Class polls
+(async () => {
+    try {
+        const { data: polls } = await sb.from('polls').select('*').eq('active', true).order('created_at', { ascending: false }).limit(4);
+        const mine = (polls || []).filter(pp => !pp.batch || pp.batch === profile.batch);
+        if (!mine.length) return;
+        document.getElementById('pollPanel').style.display = 'block';
+        const { data: votes } = await sb.from('poll_votes').select('*');
+        const box = document.getElementById('pollBox');
+        window.votePoll = async function(pid, idx) {
+            const { error } = await sb.from('poll_votes').insert({ poll_id: pid, student_id: user.id, choice: idx });
+            if (error) return toast('⚠️ ' + (error.message || 'You may have already voted'));
+            toast('🗳️ Vote counted!');
+            location.reload();
+        };
+        box.innerHTML = mine.map(pp => {
+            const opts = pp.options || [];
+            const myVote = (votes || []).find(v => v.poll_id === pp.id && v.student_id === user.id);
+            const all = (votes || []).filter(v => v.poll_id === pp.id);
+            if (myVote) {
+                const total = all.length || 1;
+                return '<div style="margin-bottom:12px;"><b style="font-size:0.88rem;">' + escapeHTML(pp.question) + '</b>' +
+                    '<div style="margin-top:8px;">' + opts.map((o, i) => {
+                        const n = all.filter(v => v.choice === i).length;
+                        const pct = Math.round(n / total * 100);
+                        return '<div style="display:flex; align-items:center; gap:8px; margin:4px 0;"><span style="flex:1; font-size:0.8rem; font-weight:' + (myVote.choice === i ? '800' : '600') + ';">' + (myVote.choice === i ? '✅ ' : '') + escapeHTML(o) + '</span><div class="tier-track" style="flex:1; margin:0;"><div class="tier-fill" style="width:' + pct + '%"></div></div><small style="min-width:44px; text-align:right; color:var(--muted); font-weight:800;">' + pct + '%</small></div>';
+                    }).join('') + '</div></div>';
+            }
+            return '<div style="margin-bottom:12px;"><b style="font-size:0.88rem;">' + escapeHTML(pp.question) + '</b>' +
+                '<div style="margin-top:8px;">' + opts.map((o, i) =>
+                    '<button class="tbtn" style="width:100%; justify-content:flex-start; margin-bottom:6px;" onclick="votePoll(\'' + pp.id + '\',' + i + ')">' + escapeHTML(o) + '</button>').join('') + '</div></div>';
+        }).join('');
+    } catch (e) { /* polls stay hidden */ }
+})();
+// 🔥 Streaks (attendance + homework weeks)
+(async () => {
+    try {
+        const { data: att } = await sb.from('attendance').select('status, marked_at, class_sessions(class_date)').eq('student_id', user.id).order('marked_at', { ascending: false }).limit(100);
+        const weeks = {};
+        (att || []).forEach(a => {
+            const d = a.class_sessions && a.class_sessions.class_date;
+            if (!d) return;
+            if (a.status === 'present') {
+                const dt = new Date(d + 'T00:00:00');
+                const wk = Math.floor((dt - new Date(dt.getFullYear(), 0, 1)) / 604800000);
+                weeks[dt.getFullYear() + '-w' + wk] = true;
+            }
+        });
+        // count consecutive present-weeks ending this week or last
+        let streak = 0;
+        let probe = new Date();
+        for (let i = 0; i < 30; i++) {
+            const dt = probe;
+            const wk = Math.floor((dt - new Date(dt.getFullYear(), 0, 1)) / 604800000);
+            if (weeks[dt.getFullYear() + '-w' + wk]) { streak++; probe = new Date(dt.getTime() - 7 * 86400000); }
+            else if (i === 0) { probe = new Date(dt.getTime() - 7 * 86400000); }
+            else break;
+        }
+        const el = document.getElementById('attMine');
+        if (el && streak >= 2) el.insertAdjacentHTML('beforeend', '<div class="res-row" style="margin-top:9px;"><span>🔥 <b>' + streak + ' weeks in a row</b><small>keep the flame alive — 90%+ attendance wins trophies</small></span></div>');
+    } catch (e) { /* silent */ }
+})();
+
+// 📥 student .ics for own batch
+window.downloadMyICS = async function() {
+    if (!profile.batch) return toast('⚠️ Ask Sir to assign your batch first');
+    const today = ymd(new Date());
+    const { data: sess } = await sb.from('class_sessions').select('*').eq('batch', profile.batch).gte('class_date', today).limit(60);
+    if (!sess || !sess.length) return toast('⚠️ No upcoming classes on the calendar yet');
+    const pad = n => String(n).padStart(2, '0');
+    const dtEnd = (d, tm) => { const hm = String(tm).split(':').map(Number); const st = new Date(d + 'T00:00:00'); st.setMinutes(st.getMinutes() + hm[0] * 60 + hm[1] + 90); return st.getFullYear() + pad(st.getMonth() + 1) + pad(st.getDate()) + 'T' + pad(st.getHours()) + pad(st.getMinutes()) + '00'; };
+    let out = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//PhysicsLab//EN\r\n';
+    sess.forEach(sm => {
+        out += 'BEGIN:VEVENT\r\nUID:' + sm.id + '@physicslab\r\n';
+        out += 'DTSTART:' + sm.class_date.replace(/-/g, '') + 'T' + pad(Number(String(sm.start_time).split(':')[0])) + pad(Number(String(sm.start_time).split(':')[1] || 0)) + '00\r\n';
+        out += 'DTEND:' + dtEnd(sm.class_date, sm.start_time) + '\r\n';
+        out += 'SUMMARY:' + (sm.kind === 'extra' ? 'Extra ' : '') + 'Physics — ' + profile.batch + '\r\nEND:VEVENT\r\n';
+    });
+    out += 'END:VCALENDAR';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out], { type: 'text/calendar' }));
+    a.download = 'my-physics-classes.ics';
+    a.click();
+    toast('📥 Calendar downloaded — open it to add all your classes');
+};
+// 📲 PWA service worker
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+}
+
+
+init();
+</script>
+<div id="resLightbox" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.93); z-index:9999; align-items:center; justify-content:center; flex-direction:column; cursor:zoom-out;" onclick="this.style.display='none'">
+    <img id="lbImg" style="max-width:94%; max-height:84%; border-radius:12px;" alt="">
+    <p id="lbCap" style="color:#cbd5e1; font-size:0.9rem; margin-top:10px;"></p>
+</div>
+<script data-cfasync="false" src="dashboard-upgrade.js?v=568"></script>
+<script data-cfasync="false" src="plab-redesign.js?v=304"></script>
+</body>
+</html>

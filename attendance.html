@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attendance — PhysicsLab</title>
+<script src="vendor/supabase.js?v=350"></script>
+<style>
+:root { --page:#0B1220; --card:#111A2E; --text:#E5E7EB; --muted:#94A3B8; --pri:#6366F1; --ok:#10B981; --warn:#F59E0B; --iborder:#24304A; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Segoe UI', system-ui, sans-serif; background:radial-gradient(1200px 600px at 50% -10%, #1E1B4B, var(--page)); color:var(--text); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:22px; }
+.card { width:100%; max-width:420px; background:var(--card); border:1px solid var(--iborder); border-radius:22px; padding:30px; text-align:center; }
+.big { font-size:3rem; }
+h1 { font-size:1.3rem; margin:12px 0 8px; }
+p { color:var(--muted); font-size:0.88rem; line-height:1.6; }
+.btn { display:inline-block; margin-top:18px; background:linear-gradient(135deg, var(--pri), #8B5CF6); color:#fff; text-decoration:none; border-radius:12px; padding:12px 22px; font-weight:800; font-size:0.9rem; }
+</style>
+<script data-cfasync="false" src="theme-sync.js?v=304"></script>
+<link rel="stylesheet" href="plab-redesign.css?v=304">
+</head>
+<body>
+<div class="card">
+    <div class="big" id="ic">⏳</div>
+    <h1 id="ttl">Marking your attendance…</h1>
+    <p id="msg">Talking to the class register.</p>
+    <a class="btn" href="profile.html" id="go" style="display:none;">Open my dashboard</a>
+</div>
+<script>
+    const sb = window.supabase.createClient('https://seqafrzlsvbzhswoemgi.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlcWFmcnpsc3Ziemhzd29lbWdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1ODQ1MDcsImV4cCI6MjEwMzE2MDUwN30.tUDIYAM0R4dZjjMdTv2vM87uPsRRZ_k9uMk1SsgMVxk');
+    const params = new URLSearchParams(location.search);
+    const token = params.get('t');
+    const set = (icon, title, msg, showGo) => {
+        document.getElementById('ic').innerText = icon;
+        document.getElementById('ttl').innerText = title;
+        document.getElementById('msg').innerText = msg;
+        document.getElementById('go').style.display = showGo ? 'inline-block' : 'none';
+    };
+    (async () => {
+        if (!token) return set('❓', 'No QR code detected', 'Open this page by scanning the QR Sir shows in class.', false);
+        const ses = await sb.auth.getSession();
+        if (!ses || !ses.data || !ses.data.session) return set('🔐', 'Login needed', 'Log in first, then scan the QR again — attendance only counts for logged-in students of this batch.', true);
+        const r = await sb.rpc('mark_qr_attendance', { p_token: token });
+        const v = typeof r.data === 'string' ? r.data : (r.data && r.data[0]) || null;
+        if (v === 'ok') set('✅', 'You are marked PRESENT', 'See you in class — have a great session!', true);
+        else if (v === 'wrong-batch') set('🚫', 'Different batch', 'This QR is for another batch. Please scan the QR shown in your own class.', false);
+        else set('⌛', 'QR expired', 'Ask Sir to show the QR code again — each one is valid for 15 minutes.', false);
+    })();
+</script>
+<script data-cfasync="false" src="plab-redesign.js?v=304"></script>
+</body>
+</html>

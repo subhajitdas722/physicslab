@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hall of Fame | PhysicsLab</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌟</text></svg>">
+<meta name="description" content="PhysicsLab Hall of Fame — celebrating our brightest physics stars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="vendor/supabase.js?v=350"></script>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Plus Jakarta Sans',sans-serif; }
+    body { min-height:100vh; background:linear-gradient(160deg,#0B1220 0%,#101A2E 55%,#1E1B4B 100%); color:#F8FAFC; padding:40px 18px 70px; }
+    .wrap { max-width:760px; margin:0 auto; }
+    .hero { text-align:center; margin-bottom:30px; }
+    .hero .star { font-size:2.6rem; }
+    .hero h1 { font-size:1.9rem; letter-spacing:-0.5px; margin:6px 0; }
+    .hero h1 span { background:linear-gradient(90deg,#38BDF8,#A78BFA); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero p { color:#94A3B8; font-size:0.9rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:14px; }
+    .fame-card { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:18px; padding:22px 18px; text-align:center; transition:0.2s; }
+    .fame-card:hover { transform:translateY(-4px); border-color:rgba(167,139,250,0.6); }
+    .fame-card img { width:74px; height:74px; border-radius:50%; border:3px solid #A78BFA; background:rgba(255,255,255,0.08); }
+    .fame-card h3 { font-size:1rem; margin:11px 0 2px; }
+    .fame-card .batch { color:#94A3B8; font-size:0.7rem; font-weight:700; }
+    .fame-card .title { display:inline-block; margin-top:9px; font-size:0.66rem; font-weight:800; color:#C4B5FD; background:rgba(139,92,246,0.16); border:1px solid rgba(139,92,246,0.4); padding:5px 11px; border-radius:999px; }
+    .fame-card p { color:#CBD5E1; font-size:0.76rem; margin-top:9px; line-height:1.5; }
+    .empty { text-align:center; color:#94A3B8; padding:50px 20px; background:rgba(255,255,255,0.04); border:1px dashed rgba(255,255,255,0.15); border-radius:18px; }
+    .foot { text-align:center; margin-top:36px; color:#64748B; font-size:0.76rem; }
+    .foot a { color:#A78BFA; font-weight:700; text-decoration:none; }
+</style>
+<script data-cfasync="false" src="theme-sync.js?v=304"></script>
+<link rel="stylesheet" href="plab-redesign.css?v=304">
+</head>
+<body>
+<div class="wrap">
+    <div class="hero">
+        <div class="star">🌟</div>
+        <h1>PhysicsLab <span>Hall of Fame</span></h1>
+        <p>Celebrating the effort, streaks and breakthroughs of our young physicists.</p>
+    </div>
+    <div class="grid" id="grid"><div class="empty">Loading our stars…</div></div>
+
+    <div class="hero" style="margin-top:26px;">
+        <h1>🏆 XP Champions</h1>
+        <p>The semester leaderboard — earn XP in tests, QOTD and the AI Dojo to climb up.</p>
+    </div>
+    <div id="lbList" style="max-width:560px; margin:18px auto;"><div class="empty">Loading the leaderboard…</div></div>
+    <div class="foot">Want your name here? Join PhysicsLab — <a href="index.html">physicslab.in</a> · Subhajit Sir</div>
+</div>
+<script>
+const sb = window.supabase.createClient('https://seqafrzlsvbzhswoemgi.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlcWFmcnpsc3Ziemhzd29lbWdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1ODQ1MDcsImV4cCI6MjEwMzE2MDUwN30.tUDIYAM0R4dZjjMdTv2vM87uPsRRZ_k9uMk1SsgMVxk');
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+(async () => {
+    const { data, error } = await sb.from('fame').select('*').eq('visible', true).order('created_at', { ascending: false }).limit(60);
+    const grid = document.getElementById('grid');
+    if (error || !data || !data.length) {
+        grid.innerHTML = '<div class="empty">🌟 The first stars will appear here soon.<br>Hard work gets celebrated at PhysicsLab!</div>';
+        return;
+    }
+    grid.innerHTML = data.map(f => `
+        <div class="fame-card">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(f.avatar_seed || f.student_name)}" alt="">
+            <h3>${esc(f.student_name)}</h3>
+            <div class="batch">${esc(f.batch || 'PhysicsLab')}</div>
+            <div class="title">${esc(f.title)}</div>
+            ${f.note ? '<p>' + esc(f.note) + '</p>' : ''}
+        </div>`).join('');
+})();
+
+    // 🏆 v6.0: semester XP leaderboard (public, safe columns only)
+    (async () => {
+        try {
+            const r = await sb.rpc('get_xp_leaderboard');
+            const rows = (r.data || []);
+            const medals = ['🥇', '🥈', '🥉'];
+            document.getElementById('lbList').innerHTML = r.error ? '<div class="empty">Run database/11 SQL to enable the leaderboard.</div>'
+                : rows.length ? rows.map((x, i) =>
+                    '<div style="display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:10px 14px; margin-bottom:8px;">' +
+                    '<span style="font-size:1.2rem; width:34px;">' + (medals[i] || ('#' + (i + 1))) + '</span>' +
+                    '<span style="flex:1; min-width:0;"><b>' + String(x.full_name || 'Student').replace(/</g, '&lt;') + '</b><small style="display:block; color:#94A3B8;">' + String(x.batch || '') + '</small></span>' +
+                    '<span style="color:#38BDF8; font-weight:800;">' + (x.xp || 0) + ' XP</span></div>').join('')
+                : '<div class="empty">The leaderboard starts as soon as students earn XP.</div>';
+        } catch (e) { document.getElementById('lbList').innerHTML = '<div class="empty">Leaderboard coming soon.</div>'; }
+    })();
+</script>
+<script data-cfasync="false" src="plab-redesign.js?v=304"></script>
+</body>
+</html>
